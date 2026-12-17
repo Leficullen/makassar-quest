@@ -5,6 +5,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
 import 'auth_client.dart';
+import 'quest/api.dart';
+import 'quest/shell.dart';
 
 const _maroon = Color(0xff8b1e1e);
 const _brown = Color(0xff4a2b1a);
@@ -39,7 +41,25 @@ class _AuthScreenState extends State<AuthScreen> {
     _http,
     const FlutterSecureStorage(),
   );
+  late final _quest = QuestApi(
+    widget.baseUrl,
+    _http,
+    _auth.readToken,
+    _sessionExpired,
+  );
   Future<void>? _googleInitialization;
+
+  Future<void> _sessionExpired() async {
+    await _auth.forgetSession();
+    if (!mounted) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    setState(() {
+      _user = null;
+      _page = _Page.options;
+      _error = 'Sesi berakhir. Silakan masuk lagi.';
+    });
+  }
+
   _Page _page = _Page.options;
   AuthUser? _user;
   String? _error;
@@ -358,31 +378,24 @@ class _AuthScreenState extends State<AuthScreen> {
     ),
   );
 
-  Widget _profile() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (_user!.isDemo) const Text('SIMULASI'),
-      Text(
-        _user!.displayName,
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      Text(_user!.email),
-      Text(_user!.isMerchant ? 'Akun merchant' : 'Akun wisatawan'),
-      const SizedBox(height: 20),
-      OutlinedButton(
-        onPressed: _busy
-            ? null
-            : () => _perform(() async {
-                await _auth.logout();
-                return null;
-              }),
-        child: const Text('Keluar'),
-      ),
-    ],
-  );
-
   @override
   Widget build(BuildContext context) {
+    if (!_restoring &&
+        !_restoreFailed &&
+        (_page == _Page.profile || _page == _Page.guest)) {
+      return QuestShell(
+        api: _quest,
+        user: _user,
+        signIn: () => _navigate(_Page.options),
+        logout: () => _perform(() async {
+          await _auth.logout();
+          return null;
+        }),
+        healthPage: widget.healthPage,
+        authError: _error,
+        signingOut: _busy,
+      );
+    }
     final title = switch (_page) {
       _Page.options => 'Masuk atau daftar',
       _Page.email => 'Masuk dengan email',
@@ -462,14 +475,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     _Page.email ||
                     _Page.register ||
                     _Page.merchant => _credentials(),
-                    _Page.profile => _profile(),
-                    _Page.guest => OutlinedButton(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: widget.healthPage),
-                      ),
-                      child: const Text('Periksa koneksi'),
-                    ),
+                    _Page.profile || _Page.guest => const SizedBox.shrink(),
                     _Page.welcome => FilledButton(
                       onPressed: () => _navigate(_Page.options),
                       child: const Text('Masuk atau daftar'),
