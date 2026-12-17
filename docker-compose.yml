@@ -1,51 +1,37 @@
-# Docker Compose for makassar-quest
-# Full-stack container orchestration
-
 name: makassar-quest
 
 services:
   server:
+    profiles: [app]
     build:
       context: .
       dockerfile: apps/server/Dockerfile
-    env_file:
-      - apps/server/.env
-    container_name: makassar-quest-server
+    env_file: apps/server/.env
     ports:
-      - "3001:3000"
+      - "127.0.0.1:${API_HOST_PORT:-3000}:3000"
     environment:
-      - NODE_ENV=production
-      - PORT=3000
-      - DATABASE_URL=postgresql://postgres:password@db:5432/makassar-quest
-    restart: unless-stopped
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
     depends_on:
-      - db
-    networks:
-      - makassar-quest-network
+      db:
+        condition: service_healthy
 
   db:
     image: postgres:16-alpine
-    container_name: makassar-quest-postgres
     environment:
-      POSTGRES_DB: makassar-quest
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+      POSTGRES_DB: makassar_quest_dev
+      POSTGRES_USER: makassar_quest
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the Compose environment}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${PG_HOST_PORT:-55432}:5432"
     volumes:
-      - makassar-quest_postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U makassar_quest -d makassar_quest_dev"]
+      interval: 5s
       timeout: 5s
-      retries: 5
-    restart: unless-stopped
-    networks:
-      - makassar-quest-network
-
-networks:
-  makassar-quest-network:
-    driver: bridge
+      retries: 10
 
 volumes:
-  makassar-quest_postgres_data:
+  postgres_data:
