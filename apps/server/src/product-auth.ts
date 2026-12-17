@@ -3,6 +3,7 @@ import { env } from "@makassar-quest/env/server";
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { sendError, validateBody } from "./http";
+import { bearerHeaders } from "./product-access";
 
 const login = z.strictObject({
   email: z.string().trim().toLowerCase().pipe(z.email()),
@@ -23,12 +24,6 @@ function productUser(user: ActiveUser) {
     merchantId: user.merchantId,
     isDemo: user.isDemo,
   };
-}
-
-function bearerHeaders(req: Request) {
-  const value = req.get("authorization");
-  if (!value || !/^Bearer [^\s,]+$/i.test(value)) return null;
-  return new Headers({ authorization: value });
 }
 
 function authRequest(req: Request, path: string, body?: object, bearer?: Headers) {

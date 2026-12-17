@@ -7,6 +7,8 @@ import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import cors from "cors";
 import express from "express";
 import { productAuth } from "./product-auth";
+import { checkinRouter } from "./modules/checkins/router";
+import { preferencesRouter } from "./modules/preferences/router";
 import { catalogRouter } from "./modules/catalog/router";
 
 import { errorHandler, requestId, sendError } from "./http";
@@ -34,7 +36,7 @@ app.all("/api/auth{/*path}", (req, res) => {
 
 app.use(express.json());
 app.use("/api/v1/auth", productAuth);
-app.use("/api/v1", catalogRouter);
+app.use("/api/v1", catalogRouter, preferencesRouter, checkinRouter);
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
