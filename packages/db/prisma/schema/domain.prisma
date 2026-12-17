@@ -1,0 +1,269 @@
+enum Role {
+  TOURIST
+  DEMO_MERCHANT
+}
+
+enum RecognitionStatus {
+  PENDING
+  READY
+  CONFIRMED
+  FAILED
+  EXPIRED
+}
+
+enum RecognitionSource {
+  AI
+  MANUAL
+}
+
+enum VoucherStatus {
+  CLAIMED
+  REDEEMED
+}
+
+model Preference {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @unique @map("user_id") @db.Uuid
+  user            User     @relation(fields: [userId], references: [id])
+  interests       String[]
+  durationMinutes Int?     @map("duration_minutes")
+  budgetMaxIdr    Int?     @map("budget_max_idr")
+  area            String?
+  travelerType    String?  @map("traveler_type")
+  partyType       String?  @map("party_type")
+  travelStyle     String?  @map("travel_style")
+
+  @@map("preference")
+}
+
+model Merchant {
+  id          String     @id @default(uuid()) @db.Uuid
+  name        String
+  area        String?
+  description String
+  isDemo      Boolean    @default(false) @map("is_demo")
+  active      Boolean    @default(true)
+  users       User[]
+  campaigns   Campaign[]
+
+  @@index([active])
+  @@map("merchant")
+}
+
+model Category {
+  code        String       @id
+  label       String
+  sortOrder   Int          @map("sort_order")
+  experiences Experience[]
+
+  @@map("category")
+}
+
+model Experience {
+  id              String                @id @default(uuid()) @db.Uuid
+  categoryCode    String                @map("category_code")
+  category        Category              @relation(fields: [categoryCode], references: [code])
+  name            String
+  description     String
+  area            String?
+  latitude        Float?
+  longitude       Float?
+  durationMinutes Int?                  @map("duration_minutes")
+  priceMinIdr     Int?                  @map("price_min_idr")
+  priceMaxIdr     Int?                  @map("price_max_idr")
+  imageAsset      String?               @map("image_asset")
+  recognitionHint String?               @map("recognition_hint")
+  active          Boolean               @default(true)
+  isDemo          Boolean               @default(false) @map("is_demo")
+  collectible     Collectible?
+  recognitions    Recognition[]
+  memories        Memory[]
+  challenges      CheckinChallenge[]
+  visits          VerifiedVisit[]
+  requirements    CampaignRequirement[]
+
+  @@index([categoryCode, active])
+  @@map("experience")
+}
+
+model Collectible {
+  id           String          @id @default(uuid()) @db.Uuid
+  experienceId String          @unique @map("experience_id") @db.Uuid
+  experience   Experience      @relation(fields: [experienceId], references: [id])
+  name         String
+  collection   String
+  assetKey     String?         @map("asset_key")
+  stamps       PassportStamp[]
+
+  @@map("collectible")
+}
+
+model Recognition {
+  id                    String            @id @default(uuid()) @db.Uuid
+  userId                String            @map("user_id") @db.Uuid
+  user                  User              @relation(fields: [userId], references: [id])
+  candidateIds          Json              @map("candidate_ids")
+  status                RecognitionStatus @default(PENDING)
+  source                RecognitionSource
+  stagingRef            String?           @map("staging_ref")
+  confirmedExperienceId String?           @map("confirmed_experience_id") @db.Uuid
+  confirmedExperience   Experience?       @relation(fields: [confirmedExperienceId], references: [id], onDelete: Restrict)
+  expiresAt             DateTime          @map("expires_at") @db.Timestamptz
+  failureCode           String?           @map("failure_code")
+  memory                Memory?
+
+  @@index([userId])
+  @@map("recognition")
+}
+
+model Memory {
+  id              String            @id @default(uuid()) @db.Uuid
+  userId          String            @map("user_id") @db.Uuid
+  user            User              @relation(fields: [userId], references: [id])
+  experienceId    String            @map("experience_id") @db.Uuid
+  experience      Experience        @relation(fields: [experienceId], references: [id])
+  recognitionId   String            @unique @map("recognition_id") @db.Uuid
+  recognition     Recognition       @relation(fields: [recognitionId], references: [id])
+  privateMediaRef String            @map("private_media_ref")
+  capturedAt      DateTime          @map("captured_at") @db.Timestamptz
+  source          RecognitionSource
+  firstStamp      PassportStamp?
+
+  @@unique([id, userId])
+  @@index([userId, capturedAt])
+  @@map("memory")
+}
+
+model PassportStamp {
+  id            String      @id @default(uuid()) @db.Uuid
+  userId        String      @map("user_id") @db.Uuid
+  user          User        @relation(fields: [userId], references: [id])
+  collectibleId String      @map("collectible_id") @db.Uuid
+  collectible   Collectible @relation(fields: [collectibleId], references: [id])
+  firstMemoryId String      @unique @map("first_memory_id") @db.Uuid
+  firstMemory   Memory      @relation(fields: [firstMemoryId, userId], references: [id, userId])
+  collectedAt   DateTime    @map("collected_at") @db.Timestamptz
+
+  @@unique([firstMemoryId, userId])
+  @@unique([userId, collectibleId])
+  @@map("passport_stamp")
+}
+
+model CheckinChallenge {
+  id           String          @id @default(uuid()) @db.Uuid
+  experienceId String          @map("experience_id") @db.Uuid
+  experience   Experience      @relation(fields: [experienceId], references: [id])
+  codeHash     String          @unique @map("code_hash")
+  opensAt      DateTime        @map("opens_at") @db.Timestamptz
+  expiresAt    DateTime        @map("expires_at") @db.Timestamptz
+  active       Boolean         @default(true)
+  isDemo       Boolean         @default(false) @map("is_demo")
+  visits       VerifiedVisit[]
+
+  @@unique([id, experienceId])
+  @@map("checkin_challenge")
+}
+
+model VerifiedVisit {
+  id           String           @id @default(uuid()) @db.Uuid
+  userId       String           @map("user_id") @db.Uuid
+  user         User             @relation(fields: [userId], references: [id])
+  experienceId String           @map("experience_id") @db.Uuid
+  experience   Experience       @relation(fields: [experienceId], references: [id])
+  challengeId  String           @map("challenge_id") @db.Uuid
+  challenge    CheckinChallenge @relation(fields: [challengeId, experienceId], references: [id, experienceId])
+  verifiedAt   DateTime         @map("verified_at") @db.Timestamptz
+  isDemo       Boolean          @default(false) @map("is_demo")
+
+  @@unique([userId, experienceId])
+  @@map("verified_visit")
+}
+
+model Campaign {
+  id              String                @id @default(uuid()) @db.Uuid
+  merchantId      String                @map("merchant_id") @db.Uuid
+  merchant        Merchant              @relation(fields: [merchantId], references: [id])
+  title           String
+  discountPercent Int                   @map("discount_percent")
+  minSpendIdr     Int                   @map("min_spend_idr")
+  quotaTotal      Int                   @map("quota_total")
+  quotaRemaining  Int                   @map("quota_remaining")
+  startsAt        DateTime              @map("starts_at") @db.Timestamptz
+  endsAt          DateTime              @map("ends_at") @db.Timestamptz
+  active          Boolean               @default(true)
+  isDemo          Boolean               @default(false) @map("is_demo")
+  requirements    CampaignRequirement[]
+  vouchers        Voucher[]
+
+  @@map("campaign")
+}
+
+model CampaignRequirement {
+  id           String     @id @default(uuid()) @db.Uuid
+  campaignId   String     @map("campaign_id") @db.Uuid
+  campaign     Campaign   @relation(fields: [campaignId], references: [id])
+  experienceId String     @map("experience_id") @db.Uuid
+  experience   Experience @relation(fields: [experienceId], references: [id])
+
+  @@unique([campaignId, experienceId])
+  @@map("campaign_requirement")
+}
+
+model Voucher {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @map("user_id") @db.Uuid
+  user            User          @relation(fields: [userId], references: [id])
+  campaignId      String        @map("campaign_id") @db.Uuid
+  campaign        Campaign      @relation(fields: [campaignId], references: [id])
+  tokenHash       String        @unique @map("token_hash")
+  tokenCiphertext String        @map("token_ciphertext")
+  status          VoucherStatus @default(CLAIMED)
+  claimedAt       DateTime      @map("claimed_at") @db.Timestamptz
+  expiresAt       DateTime      @map("expires_at") @db.Timestamptz
+  redeemedAt      DateTime?     @map("redeemed_at") @db.Timestamptz
+  redemption      Redemption?
+
+  @@unique([userId, campaignId])
+  @@map("voucher")
+}
+
+model Redemption {
+  id          String   @id @default(uuid()) @db.Uuid
+  voucherId   String   @unique @map("voucher_id") @db.Uuid
+  voucher     Voucher  @relation(fields: [voucherId], references: [id])
+  actorUserId String   @map("actor_user_id") @db.Uuid
+  actor       User     @relation(fields: [actorUserId], references: [id])
+  redeemedAt  DateTime @map("redeemed_at") @db.Timestamptz
+
+  @@index([actorUserId, redeemedAt])
+  @@map("redemption")
+}
+
+model Idempotency {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  user        User     @relation(fields: [userId], references: [id])
+  action      String
+  key         String
+  requestHash String   @map("request_hash")
+  resourceId  String?  @map("resource_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([userId, action, key])
+  @@map("idempotency")
+}
+
+model AuditEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String?  @map("user_id") @db.Uuid
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type         String
+  entityId     String?  @map("entity_id") @db.Uuid
+  categoryCode String?  @map("category_code")
+  isDemo       Boolean  @default(false) @map("is_demo")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  metadata     Json?
+
+  @@index([type, createdAt])
+  @@map("audit_event")
+}

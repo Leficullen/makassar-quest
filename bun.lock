@@ -11,6 +11,7 @@
       },
       "devDependencies": {
         "@makassar-quest/config": "workspace:*",
+        "@types/node": "26.6.12",
         "turbo": "2.10.11",
         "typescript": "catalog:",
       },
@@ -89,6 +90,7 @@
       "devDependencies": {
         "@makassar-quest/config": "workspace:*",
         "@types/pg": "^8.23.1",
+        "better-auth": "catalog:",
         "prisma": "^7.10.0",
         "typescript": "catalog:",
       },
