@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import 'auth_screen.dart';
 import 'health_client.dart';
 
 const apiBaseUrl = String.fromEnvironment(
@@ -20,9 +21,14 @@ class BetterFullstackApp extends StatelessWidget {
     return MaterialApp(
       title: 'Makassar Quest',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff8b1e1e)),
       ),
-      home: HomePage(checkHealth: checkHealth),
+      home: checkHealth != null
+          ? HomePage(checkHealth: checkHealth)
+          : AuthScreen(
+              baseUrl: apiBaseUrl,
+              healthPage: (_) => const HomePage(),
+            ),
     );
   }
 }
