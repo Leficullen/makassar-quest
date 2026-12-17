@@ -18,6 +18,8 @@ Alfi mengizinkan development dimulai sebelum Hacking Day. Target masuk Hacking D
 
 Setelah T01 lulus, tech lead menyiapkan worktree Backend, AI, dan Flutter dari commit fondasi yang sama. AI dan Flutter dapat mulai dengan fixture yang mengikuti kontrak. Bukti integrasi AI membutuhkan katalog asli dan uji Gemini. Bukti integrasi Flutter membutuhkan endpoint nyata. Pendefinisian antarmuka, prioritas dan ownership ada di [AGENTS.md](../AGENTS.md) serta [prompt agent](../prompts/README.md).
 
+Status 17 Desember 2026: T01 terverifikasi, termasuk [build dan smoke test emulator Android API 36](../apps/native/README.md#hasil-verifikasi-android-t01). T02 menunggu dimulai.
+
 Iin menyiapkan skrip acceptance, pitch dan checklist panitia. Nadhira menyiapkan aset yang disetujui, variasi check-in, form login, consent dan label SIMULASI. Alfi memastikan perangkat Android, konfigurasi OAuth yang disetujui, jaringan demo, foto milik tim dengan persetujuan, dan bukti penggunaan Antigravity sesuai ketentuan.
 
 ## Hacking Day
