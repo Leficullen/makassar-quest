@@ -19,12 +19,20 @@ Use tourist_a, merchant_user_1. Explore culinary, use a team-owned consented pho
 1. Guard DEMO_MODE=true, explicit seed command and isolated demo DB name. Do not run in production / against unknown DB.
 2. Translate aliases to deterministic UUIDs via a fixed namespace, or find IDs by a persisted seed mapping; never use aliases as API UUIDs. Resolve all FK links. Upsert catalog and accounts without resetting quota or user data on ordinary rerun.
 3. Resolve campaign/challenge offsets relative to a single seed time (UTC). On ordinary rerun preserve existing starts/expiry and issued quota. For a fresh run, use a new isolated demo database.
-4. Password values come from process environment or are generated locally. Provision credential accounts through Better Auth so it hashes passwords server-side. Fail on missing or weak inputs. example.invalid emails are intentionally undeliverable. No passwords in seed file or repo.
-5. Generate random demo challenge tokens at seed time, hash in DB; make raw values available ONLY to operator through private local demo instructions (not committed, not logged to public server). If re-run existing challenge, use original private token if available; regenerate explicitly for test after confirmation, never silently change.
+4. Password values come from process environment or are generated locally. Use Better Auth’s password hasher and its credential account format inside the seed transaction. Fail on missing or weak inputs. example.invalid emails are intentionally undeliverable. No passwords in seed file or repo.
+5. Derive pseudorandom demo codes from a locally generated `DEMO_CHALLENGE_SECRET`, database name and fixture alias. Store SHA-256 hashes in PostgreSQL. Keep the secret local and stable across reruns. The importer rejects a secret that would change existing codes. To recover a code privately, use the example below.
 6. Seed category/experience/collectible links, merchants, campaigns/requirements, users/preferences, challenges in dependency order. No preloaded results.
 7. All fake points are explicitly synthetic near a rough Makassar map view; **do not navigate to them**. Disable directions CTA in demo mode or offer simulated map view with explanation. Use verified coordinates and source data only in future pilot.
 8. imageAsset / assetKey are suggested paths, not supplied assets. Agent must map approved designer assets or show neutral icon; use own sample photo for real recognition test. Avoid claiming a real store photo depicts fictional merchant.
 9. All screens displaying demo data show a visible SIMULASI label and explain offers have no monetary value. Merchant UI must not claim real verification/partnership.
+
+## Read a code on the operator machine
+
+With the original `DEMO_CHALLENGE_SECRET` and `DATABASE_URL` exported, run from repository root in a private terminal. The example prints the Coto demo code locally.
+
+```sh
+bun -e 'import { demoChallengeCode } from "./packages/db/src/seed-challenge"; const { DEMO_CHALLENGE_SECRET, DATABASE_URL } = process.env; if (!DEMO_CHALLENGE_SECRET || !DATABASE_URL) process.exit(1); console.log(demoChallengeCode(DEMO_CHALLENGE_SECRET, new URL(DATABASE_URL).pathname, "challenge_exp_coto"))'
+```
 
 ## Negative test data
 - Campaign_3 quota 1: verify exp_pinisi for tourist_a and tourist_b, race claim in DB; assert 1 issued.

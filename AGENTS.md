@@ -29,7 +29,8 @@ Setiap specialist memakai worktree sendiri dari commit fondasi yang sama. Backen
 ## Perintah relevan
 
 - `bun run --filter @makassar-quest/api openapi:verify` memeriksa OpenAPI scaffold.
-- `bun run db:generate` membuat Prisma Client, dengan `DATABASE_URL` tersedia bagi workspace DB.
+- `bun run db:generate` membuat Prisma Client. Jalankan `db:deploy`, `db:status`, dan `db:seed` dengan URL database dev/test yang eksplisit.
+- `bun run dev:server` menjalankan Express. Gunakan `GET /api/v1/health` untuk kesiapan PostgreSQL.
 - Dari `apps/native`, jalankan `flutter pub get`, `flutter analyze` dan `flutter test`.
 
 ## Better Fullstack project context
