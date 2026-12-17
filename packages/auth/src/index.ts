@@ -10,13 +10,24 @@ export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   trustedOrigins: [env.CORS_ORIGIN],
-  emailAndPassword: { enabled: true },
+  emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
+  rateLimit: {
+    enabled: true,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 15 },
+      "/sign-up/email": { window: 60, max: 10 },
+      "/sign-in/social": { window: 60, max: 15 },
+    },
+  },
   socialProviders: env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
     ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
     : undefined,
   account: { accountLinking: { enabled: false } },
   session: { disableSessionRefresh: true },
-  advanced: { database: { generateId: () => randomUUID() } },
+  advanced: {
+    database: { generateId: () => randomUUID() },
+    ipAddress: { ipAddressHeaders: ["x-mq-client-ip"] },
+  },
   logger: {
     level: "error",
     log: () => console.error("Better Auth internal error"),
@@ -25,7 +36,7 @@ export const auth = betterAuth({
   plugins: [bearer({ requireSignature: true })],
 });
 
-type ActiveUser = {
+export type ActiveUser = {
   id: string;
   name: string;
   email: string;
@@ -35,7 +46,7 @@ type ActiveUser = {
   active: boolean;
 };
 
-export async function getActiveSession(
+export async function loadSession(
   headers: Headers,
 ): Promise<{ session: typeof auth.$Infer.Session; user: ActiveUser } | null> {
   const session = await auth.api.getSession({ headers });
@@ -45,5 +56,12 @@ export async function getActiveSession(
     where: { id: session.user.id },
     select: { id: true, name: true, email: true, role: true, merchantId: true, isDemo: true, active: true },
   });
-  return user?.active ? { session, user } : null;
+  return user ? { session, user } : null;
+}
+
+export async function getActiveSession(
+  headers: Headers,
+): ReturnType<typeof loadSession> {
+  const session = await loadSession(headers);
+  return session?.user.active ? session : null;
 }

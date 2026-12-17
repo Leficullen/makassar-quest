@@ -6,6 +6,7 @@ import { apiReference } from "@scalar/express-api-reference";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import cors from "cors";
 import express from "express";
+import { productAuth } from "./product-auth";
 import { errorHandler, requestId, sendError } from "./http";
 
 const app = express();
@@ -22,9 +23,15 @@ app.use(
   }),
 );
 
-app.all("/api/auth{/*path}", toNodeHandler(auth));
+const scaffoldAuthHandler = toNodeHandler(auth);
+app.all("/api/auth{/*path}", (req, res) => {
+  // Derive the rate-limit key from Express, with no client-supplied forwarding headers.
+  req.headers["x-mq-client-ip"] = req.ip;
+  return scaffoldAuthHandler(req, res);
+});
 
 app.use(express.json());
+app.use("/api/v1/auth", productAuth);
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
