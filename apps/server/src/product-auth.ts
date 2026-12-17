@@ -160,5 +160,10 @@ productAuth.post("/logout", async (req, res) => {
     await sendAuthFailure(res, reply, "logout");
     return;
   }
+  // Better Auth can acknowledge sign-out after a failed database deletion.
+  if (await auth.api.getSession({ headers })) {
+    sendError(res, 503, "SERVICE_UNAVAILABLE", "Sesi belum dapat dicabut. Coba lagi.");
+    return;
+  }
   res.status(204).end();
 });
