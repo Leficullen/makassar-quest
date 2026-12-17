@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -56,26 +57,45 @@ class QuestApi {
     return _send(request);
   }
 
-  Future<Map<String, String>> mediaHeaders() async {
-    final token = await _readToken();
-    return {if (token != null) 'Authorization': 'Bearer $token'};
+  Future<Uint8List> privatePhoto(String memoryId) async {
+    final response = await _response(
+      http.Request('GET', _uri('memories/$memoryId/media')),
+      accept: 'image/jpeg',
+    );
+    return response.bodyBytes;
   }
 
-  Uri privateMediaUri(String memoryId) => _uri('memories/$memoryId/media');
-
   Future<Json> _send(http.BaseRequest request) async {
+    final response = await _response(request);
     try {
-      request.headers.addAll(await mediaHeaders());
-      request.headers['accept'] = 'application/json';
+      return jsonDecode(utf8.decode(response.bodyBytes)) as Json;
+    } on FormatException {
+      throw const QuestFailure('Respons server tidak dapat dibaca. Coba lagi.');
+    }
+  }
+
+  Future<http.Response> _response(
+    http.BaseRequest request, {
+    String accept = 'application/json',
+  }) async {
+    try {
+      final token = await _readToken();
+      if (token != null) request.headers['authorization'] = 'Bearer $token';
+      request.headers['accept'] = accept;
       final response = await _client
           .send(request)
           .then(http.Response.fromStream)
           .timeout(const Duration(seconds: 28));
-      final data = jsonDecode(response.body) as Json;
-      if (response.statusCode >= 200 && response.statusCode < 300) return data;
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        return response;
+      }
+      final data = jsonDecode(utf8.decode(response.bodyBytes)) as Json;
       final error = data['error'] as Json?;
       final code = error?['code'] as String?;
-      if (response.statusCode == 401 && code == 'SESSION_EXPIRED') {
+      if (response.statusCode == 401 &&
+          code == 'SESSION_EXPIRED' &&
+          token != null &&
+          token == await _readToken()) {
         await _onSessionExpired();
       }
       throw QuestFailure(

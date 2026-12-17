@@ -83,7 +83,9 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
     appBar: AppBar(title: const Text('Detail pengalaman')),
     body: RemoteContent(
       future: _experience,
-      retry: () => setState(() => _experience = _load()),
+      retry: () => setState(() {
+        _experience = _load();
+      }),
       builder: (item) => ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
@@ -178,7 +180,9 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
           ] else ...[
             RemoteContent(
               future: _visit,
-              retry: () => setState(() => _visit = _readVisit()),
+              retry: () => setState(() {
+                _visit = _readVisit();
+              }),
               builder: (verified) => verified
                   ? const Text('Kunjungan terverifikasi · SIMULASI')
                   : const SizedBox.shrink(),

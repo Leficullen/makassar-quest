@@ -1,4 +1,5 @@
 import 'package:better_fullstack_app/main.dart' as app;
+import 'package:better_fullstack_app/quest/components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,11 @@ Future<void> tapVisible(WidgetTester tester, Finder target) async {
   await tester.tap(target);
   await tester.pumpAndSettle();
 }
+
+Finder campaignButton(Finder title, String action) => find.descendant(
+  of: find.ancestor(of: title, matching: find.byType(QuestCard)),
+  matching: find.text(action),
+);
 
 Future<void> fillCode(WidgetTester tester, String code) async {
   final field = find.widgetWithText(TextField, 'Masukkan kode');
@@ -67,7 +73,7 @@ void main() {
 
       await tapVisible(tester, find.text('Rewards'));
       final campaign = find.text('Voucher Demo Pisang Ijo');
-      await tapVisible(tester, campaign);
+      await tapVisible(tester, campaignButton(campaign, 'Lihat syarat'));
       await tapVisible(tester, find.text('Klaim voucher'));
       await tapVisible(tester, find.text('Klaim'));
       await waitFor(tester, find.text('Salin kode'));
@@ -105,7 +111,8 @@ void main() {
       await waitFor(tester, find.byTooltip('Profil'));
       await tapVisible(tester, find.text('Rewards'));
       await tapVisible(tester, find.text('Riwayat'));
-      await tapVisible(tester, campaign);
+      await tapVisible(tester, campaignButton(campaign, 'Lihat voucher'));
+      await waitFor(tester, find.text('Voucher'));
       await waitFor(tester, find.text('Ditukar'));
       expect(find.text('Salin kode'), findsNothing);
     },

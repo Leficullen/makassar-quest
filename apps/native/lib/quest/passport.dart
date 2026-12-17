@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -269,7 +270,9 @@ class _PassportScreenState extends State<PassportScreen> {
     );
   }
 
-  void _refresh() => setState(() => _passport = _load());
+  void _refresh() => setState(() {
+    _passport = _load();
+  });
 
   @override
   Widget build(BuildContext context) => RemoteContent(
@@ -474,21 +477,20 @@ class _StampDetail extends StatefulWidget {
 }
 
 class _StampDetailState extends State<_StampDetail> {
-  late Future<(Json, Map<String, String>)> _data = _load();
+  late Future<Json> _data = _load();
 
-  Future<(Json, Map<String, String>)> _load() async => (
-    await widget.api.get('passport/stamps/${widget.stamp['id']}'),
-    await widget.api.mediaHeaders(),
-  );
+  Future<Json> _load() =>
+      widget.api.get('passport/stamps/${widget.stamp['id']}');
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Detail stamp')),
     body: RemoteContent(
       future: _data,
-      retry: () => setState(() => _data = _load()),
-      builder: (result) {
-        final (data, headers) = result;
+      retry: () => setState(() {
+        _data = _load();
+      }),
+      builder: (data) {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -509,16 +511,10 @@ class _StampDetailState extends State<_StampDetail> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Image.network(
-                        widget.api
-                            .privateMediaUri(memory['id'] as String)
-                            .toString(),
-                        headers: headers,
-                        height: 180,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const Center(
-                          child: Text('Foto tidak dapat dimuat.'),
-                        ),
+                      _MemoryPhoto(
+                        key: ValueKey(memory['id']),
+                        api: widget.api,
+                        memoryId: memory['id'] as String,
                       ),
                       Text(displayWita(memory['capturedAt'] as String)),
                       Text(
@@ -534,5 +530,29 @@ class _StampDetailState extends State<_StampDetail> {
         );
       },
     ),
+  );
+}
+
+class _MemoryPhoto extends StatefulWidget {
+  const _MemoryPhoto({super.key, required this.api, required this.memoryId});
+  final QuestApi api;
+  final String memoryId;
+
+  @override
+  State<_MemoryPhoto> createState() => _MemoryPhotoState();
+}
+
+class _MemoryPhotoState extends State<_MemoryPhoto> {
+  late Future<Uint8List> _photo = _load();
+
+  Future<Uint8List> _load() => widget.api.privatePhoto(widget.memoryId);
+
+  @override
+  Widget build(BuildContext context) => RemoteContent(
+    future: _photo,
+    retry: () => setState(() {
+      _photo = _load();
+    }),
+    builder: (bytes) => Image.memory(bytes, height: 180, fit: BoxFit.contain),
   );
 }

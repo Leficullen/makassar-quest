@@ -175,7 +175,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
       })
       .then((data) => jsonItems(data).map(Experience.new).toList());
 
-  void _reload() => setState(() => _items = _load());
+  void _reload() => setState(() {
+    _items = _load();
+  });
 
   @override
   void dispose() {
@@ -225,9 +227,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
           height: 48,
           child: RemoteContent(
             future: _categories,
-            retry: () => setState(
-              () => _categories = widget.api.get('categories').then(jsonItems),
-            ),
+            retry: () => setState(() {
+              _categories = widget.api.get('categories').then(jsonItems);
+            }),
             builder: (rows) => ListView(
               scrollDirection: Axis.horizontal,
               children: [
