@@ -10,6 +10,12 @@ void main() {
   ) async {
     app.main();
     await tester.pumpAndSettle();
+    final guest = find.text('Lanjut sebagai Tamu');
+    await tester.ensureVisible(guest);
+    await tester.tap(guest);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Periksa koneksi'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Periksa koneksi'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('Backend terhubung'), findsOneWidget);

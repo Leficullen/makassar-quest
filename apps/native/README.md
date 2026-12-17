@@ -47,3 +47,15 @@ Pada 17 Desember 2026, emulator `makassar-quest-api36` boot dengan Android API 3
 | `flutter build apk --debug --no-pub --dart-define=API_BASE_URL=http://10.0.2.2:58430` | `assembleDebug` selesai dalam 100,2 detik dan menghasilkan APK debug |
 | `adb install -r` dan uji tombol di APK hasil build | Instalasi berhasil dan layar menampilkan **Backend terhubung** |
 | `flutter test --no-pub integration_test/readiness_test.dart -d emulator-5562 --dart-define=API_BASE_URL=http://10.0.2.2:58430` | 1 integration test lulus di emulator Android |
+
+## Autentikasi T02
+
+Jalankan Express dari worktree Backend T02 dengan database test terisolasi. Flutter memakai Bearer session melalui `/api/v1/auth` dan menyimpannya dengan `flutter_secure_storage`. Form merchant memakai endpoint login yang sama dan memeriksa role dari respons server.
+
+Untuk login Google di Android, siapkan OAuth client Android untuk application ID serta sidik jari debug yang benar. Gunakan OAuth client ID tipe Web sebagai `GOOGLE_SERVER_CLIENT_ID` pada build Flutter dan sebagai `GOOGLE_CLIENT_ID` di server. `GOOGLE_CLIENT_SECRET` hanya dipasang di server. Tombol Google tersedia ketika client ID build ditetapkan.
+
+Gunakan file parameter test di luar repository untuk `API_BASE_URL`, `MQ_TOURIST_TEST_PASSWORD`, dan `MQ_MERCHANT_TEST_PASSWORD`. Isi password dari akun seed sintetis, lalu jalankan:
+
+```sh
+flutter test --no-pub integration_test/auth_test.dart -d emulator-5562 --dart-define-from-file=/tmp/mq-auth-test.json
+```
