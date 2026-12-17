@@ -19,6 +19,8 @@ Baca [Blueprint](docs/README.md), [OpenAPI produk](docs/openapi.json), [aturan b
 
 Setiap specialist memakai worktree sendiri dari commit fondasi yang sama. Backend memiliki route dan wiring untuk AI. Bekukan interface katalog, request AI dan respons sebelum integrasi. Minta perubahan di luar ownership kepada pemilik path. Backend mengusulkan perubahan OpenAPI produk dan tech lead menyetujui serta mengintegrasikannya sebelum Flutter bergantung pada perubahan tersebut. Saat perubahan manifest TypeScript membutuhkan Bun lockfile, tech lead mengintegrasikan pembaruannya sebelum merge.
 
+Gunakan prefix `feat/` untuk branch feature dan specialist di repo ini.
+
 ## Batas implementasi
 
 - Pertahankan scaffold Express, Flutter dan paket yang berfungsi. Kontrak produk ada di `docs/openapi.json`. Kontrak contoh scaffold ada di `packages/api/src/openapi.json`.
