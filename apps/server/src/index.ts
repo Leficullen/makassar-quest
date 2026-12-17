@@ -7,6 +7,17 @@ import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import cors from "cors";
 import express from "express";
 import { productAuth } from "./product-auth";
+import { checkinRouter } from "./modules/checkins/router";
+import { passportRouter } from "./modules/passport/router";
+import { schedulePhotoCleanup } from "./modules/passport/media";
+
+import { discoveryRouter } from "./modules/discovery/router";
+
+import { rewardsRouter } from "./modules/rewards/router";
+
+import { preferencesRouter } from "./modules/preferences/router";
+import { catalogRouter } from "./modules/catalog/router";
+
 import { errorHandler, requestId, sendError } from "./http";
 
 const app = express();
@@ -32,6 +43,8 @@ app.all("/api/auth{/*path}", (req, res) => {
 
 app.use(express.json());
 app.use("/api/v1/auth", productAuth);
+app.use("/api/v1", catalogRouter, preferencesRouter, checkinRouter, rewardsRouter, discoveryRouter, passportRouter);
+
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
@@ -74,6 +87,7 @@ app.use("/api/v1", (_req, res) => {
 });
 app.use(errorHandler);
 
+schedulePhotoCleanup();
 app.listen(env.PORT, env.HOST, () => {
   console.log(`Express listening at http://${env.HOST}:${env.PORT}`);
 });

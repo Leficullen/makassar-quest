@@ -25,7 +25,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000
 
 `10.0.2.2` mengarah ke mesin host dari emulator Android. Gunakan `http://127.0.0.1:3000` untuk simulator iOS. Untuk perangkat fisik, gunakan endpoint HTTPS yang dapat diakses perangkat atau host LAN yang sengaja diaktifkan pada build debug. Pada Android, izin HTTP cleartext hanya tersedia di build debug.
 
-Dari layar awal, tekan **Periksa koneksi**. Status **Backend terhubung** berarti endpoint readiness Express merespons dan PostgreSQL tersedia.
+Lanjut sebagai tamu, buka **Profil**, lalu pilih **Periksa koneksi**. Status **Backend terhubung** berarti endpoint readiness Express merespons dan PostgreSQL tersedia.
 
 ```sh
 flutter analyze
@@ -50,7 +50,7 @@ Pada 17 Desember 2026, emulator `makassar-quest-api36` boot dengan Android API 3
 
 ## Autentikasi T02
 
-Jalankan Express dari worktree Backend T02 dengan database test terisolasi. Flutter memakai Bearer session melalui `/api/v1/auth` dan menyimpannya dengan `flutter_secure_storage`. Form merchant memakai endpoint login yang sama dan memeriksa role dari respons server.
+Jalankan Express dari branch integrasi dengan database test terisolasi. Flutter memakai Bearer session melalui `/api/v1/auth` dan menyimpannya dengan `flutter_secure_storage`. Form merchant memakai endpoint login yang sama dan memeriksa role dari respons server.
 
 Untuk login Google di Android, siapkan OAuth client Android untuk application ID serta sidik jari debug yang benar. Gunakan OAuth client ID tipe Web sebagai `GOOGLE_SERVER_CLIENT_ID` pada build Flutter dan sebagai `GOOGLE_CLIENT_ID` di server. `GOOGLE_CLIENT_SECRET` hanya dipasang di server. Tombol Google tersedia ketika client ID build ditetapkan.
 
@@ -59,3 +59,16 @@ Gunakan file parameter test di luar repository untuk `API_BASE_URL`, `MQ_TOURIST
 ```sh
 flutter test --no-pub integration_test/auth_test.dart -d emulator-5562 --dart-define-from-file=/tmp/mq-auth-test.json
 ```
+
+
+## Katalog, Maps, dan demo Coto
+
+Aplikasi memakai daftar katalog saat Maps belum diaktifkan. Untuk menyiapkan Maps di Android, gunakan key Maps SDK for Android yang dibatasi untuk application ID serta sidik jari build yang dipakai. Aplikasi mengambil konfigurasi key dari environment Gradle.
+
+```sh
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000 --dart-define=GOOGLE_MAPS_ENABLED=true
+```
+
+Set `GOOGLE_MAPS_API_KEY` di environment shell sebelum menjalankan build. Lokasi perkiraan diminta saat wisatawan memilihnya di Discovery. Titik demo dilabeli SIMULASI dan detailnya memakai data katalog.
+
+Dari root monorepo, jalankan `bash scripts/verify-mvp.sh --android <device-id>` untuk menguji mode tamu, login, check-in manual, klaim, penukaran sebagai merchant, dan pembaruan status dari backend sementara. Untuk penggunaan kamera dan scanner, gunakan foto milik tim serta QR demo di Android. Input kode manual dan galeri juga tersedia.

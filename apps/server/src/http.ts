@@ -8,8 +8,23 @@ export const requestId: RequestHandler = (_req, res, next) => {
   next();
 };
 
-export function sendError(res: Response, status: number, code: string, message: string) {
-  res.status(status).json({ error: { code, message, requestId: res.locals.requestId } });
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly details?: Record<string, unknown>;
+
+  constructor(status: number, code: string, message: string, details?: Record<string, unknown>) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+export function sendError(
+  res: Response, status: number, code: string, message: string, details?: Record<string, unknown>,
+) {
+  res.status(status).json({ error: { code, message, requestId: res.locals.requestId, details } });
 }
 
 export function validateBody(schema: z.ZodType): RequestHandler {
@@ -27,6 +42,10 @@ export function validateBody(schema: z.ZodType): RequestHandler {
 export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) {
     next(error);
+    return;
+  }
+  if (error instanceof ApiError) {
+    sendError(res, error.status, error.code, error.message, error.details);
     return;
   }
   if (error.type === "entity.parse.failed" || error instanceof z.ZodError) {

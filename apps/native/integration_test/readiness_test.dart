@@ -5,7 +5,7 @@ import 'package:integration_test/integration_test.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('installed Flutter app reaches Express and PostgreSQL', (
+  testWidgets('guest opens the app and reaches Express and PostgreSQL', (
     tester,
   ) async {
     app.main();
@@ -13,6 +13,8 @@ void main() {
     final guest = find.text('Lanjut sebagai Tamu');
     await tester.ensureVisible(guest);
     await tester.tap(guest);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Periksa koneksi'));
     await tester.pumpAndSettle();

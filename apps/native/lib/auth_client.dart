@@ -33,6 +33,10 @@ class AuthClient {
   final http.Client client;
   final FlutterSecureStorage storage;
 
+  Future<String?> readToken() => storage.read(key: _credentialKey);
+
+  Future<void> forgetSession() => storage.delete(key: _credentialKey);
+
   Future<AuthUser?> restore() async {
     final token = await storage.read(key: _credentialKey);
     if (token == null) return null;

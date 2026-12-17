@@ -1,5 +1,5 @@
 # 02 — REST API Contract
-The machine-readable source is [openapi.json](openapi.json) (OpenAPI 3.1, contract version 2.0.0). It defines 28 product operations under /api/v1. Discovery uses POST so transient location and prompts stay out of query strings. Implement the exact operationIds and payloads. The generated scaffold API is tracked separately in packages/api/src/openapi.json.
+The machine-readable source is [openapi.json](openapi.json) (OpenAPI 3.1, contract version 2.1.0). It defines 29 product operations under /api/v1. Discovery uses POST so transient location and prompts stay out of query strings. Implement the exact operationIds and payloads. The generated scaffold API is tracked separately in packages/api/src/openapi.json.
 
 ## HTTP conventions
 - JSON UTF-8; upload multipart only. Success returns declared object directly (lists {items:[...]}); no extra envelope. 204 logout no body.
@@ -39,6 +39,8 @@ Response contains items[] each experience + reason + score + distanceKm(null if 
 Recognition: multipart consent=true and image; return id, status READY/FAILED, candidateIds, source, message, expiresAt. Confirmation returns memory, stamp, isNewStamp. Source MANUAL if outside candidates or failed AI.
 Rewards response includes computed state, missingExperienceIds, lockedReasons[], voucherId, quota. Claim no body; voucher token displayed only for owner CLAIMED and unexpired.
 Merchant validation response intentionally contains no customer email/photo. Redemption returns id, voucherId, title, redeemedAt, status, isDemo.
+Read `Memory.mediaUrl` with the tourist's Bearer session. The API returns an owned JPEG with `Cache-Control: no-store` and keeps the storage reference server-side.
+
 See openapi.json for complete schema for each operation.
 
 ## Contract decisions

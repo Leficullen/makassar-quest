@@ -54,10 +54,17 @@ void main() {
       'tourist.a@example.invalid',
       touristPassword,
     );
+    final profile = find.byTooltip('Profil');
+    await waitFor(tester, profile);
+    await tester.tap(profile);
+    await tester.pumpAndSettle();
     await waitFor(tester, find.text('Akun wisatawan'));
 
     await tester.pumpWidget(const SizedBox.shrink());
     app.main();
+    await waitFor(tester, profile);
+    await tester.tap(profile);
+    await tester.pumpAndSettle();
     await waitFor(tester, find.text('Akun wisatawan'));
     await tester.tap(find.text('Keluar'));
     await waitFor(tester, emailLogin);

@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 
 import 'auth_screen.dart';
 import 'health_client.dart';
+import 'quest/components.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
@@ -20,8 +21,43 @@ class BetterFullstackApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Makassar Quest',
+      debugShowCheckedModeBanner: false,
+
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff8b1e1e)),
+        colorScheme: ColorScheme.fromSeed(seedColor: questMaroon).copyWith(
+          primary: questMaroon,
+          onPrimary: Colors.white,
+          secondaryContainer: const Color(0xfffbe5ab),
+          surface: questSurface,
+          onSurface: questBrown,
+        ),
+        scaffoldBackgroundColor: questSurface,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: questSurface,
+          foregroundColor: questBrown,
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: const BorderSide(color: questBorder),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: const BorderSide(color: questBorder),
+          ),
+        ),
+        chipTheme: const ChipThemeData(
+          backgroundColor: Colors.white,
+          side: BorderSide(color: questBorder),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
+        ),
       ),
       home: checkHealth != null
           ? HomePage(checkHealth: checkHealth)

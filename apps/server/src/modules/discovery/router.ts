@@ -1,0 +1,72 @@
+import type { ActiveUser } from "@makassar-quest/auth";
+import prisma from "@makassar-quest/db";
+import { env } from "@makassar-quest/env/server";
+import { Router, type Request, type Response } from "express";
+import { z } from "zod";
+import { gemini } from "../../lib/gemini";
+import { productAccess } from "../../product-access";
+import { rateLimit } from "../../rate-limit";
+import { type DiscoveryContext, rankExperiences } from "../ai/discovery";
+import { GeminiFailure } from "../ai/gemini";
+import { interpretIntent } from "../ai/interpretation";
+import { catalogRows, categoryCode, experienceView } from "../catalog/repository";
+import { emptyPreferences, preferenceSchema, readPreferences } from "../preferences/router";
+
+const input = z.strictObject({
+  preferences: preferenceSchema.optional(),
+  location: z.strictObject({
+    latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180),
+  }).nullish(),
+  prompt: z.string().trim().max(500).nullish(),
+});
+
+const limitDiscovery = rateLimit(20);
+
+async function discovery(req: Request, res: Response, user: ActiveUser | null) {
+  limitDiscovery(user?.id ?? req.ip ?? "guest");
+  const { location, prompt, preferences } = input.parse(req.body ?? {});
+  const now = new Date();
+  const [rows, saved, memories, visits, upcoming] = await Promise.all([
+    catalogRows(),
+    user && !preferences ? readPreferences(user.id) : emptyPreferences,
+    user ? prisma.memory.findMany({ where: { userId: user.id }, distinct: ["experienceId"], select: { experienceId: true } }) : [],
+    user ? prisma.verifiedVisit.findMany({ where: { userId: user.id }, select: { experienceId: true } }) : [],
+    env.DEMO_MODE ? prisma.campaignRequirement.findMany({
+      where: { campaign: {
+        active: true, isDemo: true, quotaRemaining: { gt: 0 },
+        startsAt: { lte: now }, endsAt: { gt: now }, merchant: { active: true, isDemo: true },
+      } },
+      select: { experienceId: true },
+    }) : [],
+  ]);
+  const current: DiscoveryContext = preferences ?? saved;
+  let fallbackReason: string | null = null;
+  let source = "RULE";
+  let context = current;
+  if (prompt && rows.length) {
+    try {
+      const inferred = await interpretIntent(gemini, prompt, categoryCode.options,
+        [...new Set(rows.flatMap(({ area }) => area ? [area] : []))]);
+      context = {
+        interests: current.interests.length ? current.interests : inferred.interests,
+        durationMinutes: current.durationMinutes ?? inferred.durationMinutes,
+        budgetMaxIdr: current.budgetMaxIdr ?? inferred.budgetMaxIdr,
+        area: current.area || inferred.area,
+      };
+      source = "AI";
+    } catch (error) {
+      fallbackReason = error instanceof GeminiFailure ? error.code : "GEMINI_UNAVAILABLE";
+    }
+  }
+  const explored = user ? new Set([...memories, ...visits].map(({ experienceId }) => experienceId)) : null;
+  const rewarding = new Set(upcoming.map(({ experienceId }) => experienceId));
+  const items = rankExperiences(rows.map(experienceView), context, location ?? null, explored, rewarding);
+  res.json({
+    items, source, fallbackReason,
+    emptyReason: items.length ? null : rows.length ? "FILTERS_TOO_STRICT" : "NO_ACTIVE_EXPERIENCES",
+  });
+}
+
+export const discoveryRouter: Router = Router();
+discoveryRouter.post("/discovery", productAccess("guest-or-tourist", discovery));
+discoveryRouter.post("/discovery/next", productAccess("TOURIST", discovery));
