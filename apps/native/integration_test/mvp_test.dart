@@ -1,5 +1,6 @@
 import 'package:better_fullstack_app/main.dart' as app;
 import 'package:better_fullstack_app/quest/components.dart';
+import 'package:better_fullstack_app/quest/experience_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,21 @@ Future<void> tapVisible(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
   await tester.tap(target);
   await tester.pumpAndSettle();
+}
+
+Future<void> tapCheckIn(WidgetTester tester) async {
+  final button = find.text('Masukkan kode check-in');
+  final details = find.byType(ExperienceDetail);
+  await waitFor(
+    tester,
+    find.descendant(of: details, matching: find.byType(Scrollable)),
+  );
+  await tester.scrollUntilVisible(
+    button,
+    150,
+    scrollable: find.descendant(of: details, matching: find.byType(Scrollable)),
+  );
+  await tapVisible(tester, button);
 }
 
 Finder campaignButton(Finder title, String action) => find.descendant(
@@ -51,7 +67,7 @@ void main() {
       final coto = find.text('Coto Makassar — Pos Kuliner Demo');
       await tapVisible(tester, coto);
       await waitFor(tester, find.text('Detail pengalaman'));
-      await tapVisible(tester, find.text('Masukkan kode check-in'));
+      await tapCheckIn(tester);
       await tapVisible(tester, find.text('Masuk dengan email'));
       await enterCredentials(
         tester,
@@ -65,7 +81,7 @@ void main() {
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump(const Duration(milliseconds: 400));
       await tapVisible(tester, coto);
-      await tapVisible(tester, find.text('Masukkan kode check-in'));
+      await tapCheckIn(tester);
       await fillCode(tester, checkinCode);
       await waitFor(tester, find.text('Kunjungan terverifikasi · SIMULASI'));
       await tester.pageBack();
