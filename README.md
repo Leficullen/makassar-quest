@@ -1,49 +1,24 @@
-# makassar-quest
+# Makassar Quest
 
-Created with [Better Fullstack](https://github.com/Marve10s/Better-Fullstack).
+Aplikasi Android-first untuk eksplorasi wisata Makassar, pengumpulan stamp dan reward simulasi. Monorepo ini memakai [Better Fullstack](https://github.com/Marve10s/Better-Fullstack) sebagai scaffold.
 
-## Applications and resources
+| Path | Tanggung jawab |
+| --- | --- |
+| `apps/server` | Express dan TypeScript, route, middleware, integrasi layanan |
+| `apps/native` | Flutter dan Dart, aplikasi Android-first |
+| `packages/db` | PostgreSQL, Prisma, skema, migrasi dan seed |
+| `packages/auth` | Better Auth dan adapter Prisma |
+| `packages/api` | Helper OpenAPI dan kontrak bawaan scaffold |
+| `packages/env`, `packages/config` | Validasi env dan konfigurasi TypeScript bersama |
 
-- **express** (typescript, backend): `apps/server`; part `backend:typescript:express`
-- **postgres** (universal, database): `packages/db`; part `database:universal:postgres`
-- **flutter** (dart, mobile): `apps/native`; part `mobile:dart:flutter`
-- **turborepo** (universal, workspaceRunner): `.`; part `workspacerunner:universal:turborepo`
+## Blueprint dan handoff
 
-## Setup
+Mulai dari [Technical Blueprint](docs/README.md), [OpenAPI produk](docs/openapi.json), [rencana eksekusi](docs/06_HACKING_DAY_TASKS.md), dan [aturan kepemilikan](AGENTS.md). Per 17 Desember 2026, tim memulai development sebelum Hacking Day dan memakai Hacking Day untuk integrasi akhir, perbaikan, pengujian, demo dan submission.
 
-Install the SDKs for the selected languages before preparing dependencies. SwiftUI needs macOS, Xcode, and XcodeGen; Kotlin Android apps need a JDK and Android SDK; Flutter needs the Flutter SDK. Rust web apps also need the WebAssembly target and Trunk or Dioxus CLI.
+## Menjalankan scaffold
 
-JavaScript dependencies are installed at the workspace root. Each native application keeps its own toolchain. Native package scripts require `bash` on PATH; install Git Bash on Windows. Run the shell commands below in Bash.
+Siapkan Bun, Node, Flutter SDK, Android SDK atau perangkat Android, dan PostgreSQL. Untuk membuat Prisma Client saat instalasi, sediakan `DATABASE_URL` melalui environment atau `apps/server/.env` lokal sebelum menjalankan `bun install --frozen-lockfile`. Konfigurasi Express saat ini membaca `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, dan `CORS_ORIGIN`. Simpan nilai lokal di file yang diabaikan Git.
 
-If dependencies were not prepared during creation, run:
+Setelah dependensi dan env siap, jalankan Express melalui `cd apps/server && bun src/index.ts`. Scaffold memakai port `3000`, dengan `GET /health` untuk liveness. Skrip root `dev:server` masih menunggu perbaikan task `dev` pada paket server. Untuk Flutter, jalankan `flutter pub get` dan `flutter run` dari `apps/native`. Host Android/iOS sudah tersedia.
 
-```sh
-bun install
-(cd 'apps/native' && flutter create --platforms=android,ios . && flutter pub get)
-```
-
-Copy each application's `.env.example` to `.env` when present and configure database credentials before starting database-backed services.
-
-## Local development
-
-Start the selected web applications and backend services together:
-
-```sh
-bun run dev
-```
-
-The supervisor stops the other services when one exits. Native mobile applications run separately so you can choose a simulator or device. Open Kotlin applications in Android Studio.
-
-### flutter
-
-Run independently from the project root:
-
-```sh
-cd 'apps/native' && flutter run
-```
-
-## Connections
-
-See each application's README and environment file for its local endpoint.
-
-Cross-language clients communicate over HTTP. Framework-specific clients such as tRPC are used only with compatible backends. Generated connection files identify the default backend; additional services retain their own paths and endpoints.
+`bun run --filter @makassar-quest/api openapi:verify` memeriksa konsistensi dokumen scaffold. Spesifikasi produk di `docs/openapi.json` mendefinisikan target `/api/v1`. Status dan bukti runtime akan dicatat pada tahap verifikasi fondasi.

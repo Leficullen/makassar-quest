@@ -2,15 +2,35 @@
 
 This file provides context about the project for AI assistants.
 
-## Project Overview
+## Project overview
 
-- **Ecosystem**: React-native
+Makassar Quest adalah aplikasi Flutter/Dart Android-first dengan Express/TypeScript, PostgreSQL/Prisma, Better Auth, REST/OpenAPI dan Zod. Bun dan Turborepo mengelola workspace. Integrasi produk mencakup Gemini, Google Maps dan Cloudinary. Docker dan Nginx melayani rencana deployment backend.
 
-## Tech Stack
+Baca [Blueprint](docs/README.md), [OpenAPI produk](docs/openapi.json), [aturan bisnis](docs/03_BUSINESS_LOGIC.md), [rencana eksekusi](docs/06_HACKING_DAY_TASKS.md) dan [prompt specialist](prompts/README.md). Development boleh dimulai sebelum Hacking Day. Hacking Day difokuskan pada penyempurnaan produk, QA, demo dan submission.
 
-## Project Structure
+## Struktur dan kepemilikan file
 
-## Common Commands
+| Owner | Path eksklusif setelah fondasi terverifikasi |
+| --- | --- |
+| Backend Agent | `apps/server/**` kecuali `apps/server/src/modules/ai/**`, serta `packages/db/**`, `packages/auth/**`, `packages/api/**` |
+| AI Agent | `apps/server/src/modules/ai/**`, termasuk tes dan fixture modul |
+| Flutter Agent | `apps/native/**`, termasuk dependency dan lockfile Flutter |
+| Tech lead | `docs/**`, `prompts/**`, `packages/env/**`, `packages/config/**`, `scripts/**` dan konfigurasi root, termasuk Docker Compose, Bun lockfile dan Stack Graph |
+
+Setiap specialist memakai worktree sendiri dari commit fondasi yang sama. Backend memiliki route dan wiring untuk AI. Bekukan interface katalog, request AI dan respons sebelum integrasi. Minta perubahan di luar ownership kepada pemilik path. Backend mengusulkan perubahan OpenAPI produk dan tech lead menyetujui serta mengintegrasikannya sebelum Flutter bergantung pada perubahan tersebut. Saat perubahan manifest TypeScript membutuhkan Bun lockfile, tech lead mengintegrasikan pembaruannya sebelum merge.
+
+## Batas implementasi
+
+- Pertahankan scaffold Express, Flutter dan paket yang berfungsi. Kontrak produk ada di `docs/openapi.json`. Kontrak contoh scaffold ada di `packages/api/src/openapi.json`.
+- Better Auth memakai satu sesi PostgreSQL dan Bearer token opaque. Backend menentukan role, status akun dan scope merchant. Flutter memulihkan sesi lewat `me` dan menyimpan credential di secure storage.
+- Gunakan fixture sintetis di `docs/demo.seed.json`, database demo/test terisolasi dan label SIMULASI. Stamp berasal dari konfirmasi foto, sedangkan eligibility reward bergantung pada verified visit. Claim dan redemption harus atomik.
+- Simpan rahasia di luar Git. Validasi perubahan dengan perintah yang sesuai dan catat hasil aktual. Minta konfirmasi sebelum perubahan mendasar, deployment eksternal, atau operasi database destruktif.
+
+## Perintah relevan
+
+- `bun run --filter @makassar-quest/api openapi:verify` memeriksa OpenAPI scaffold.
+- `bun run db:generate` membuat Prisma Client, dengan `DATABASE_URL` tersedia bagi workspace DB.
+- Dari `apps/native`, jalankan `flutter pub get`, `flutter analyze` dan `flutter test`.
 
 ## Better Fullstack project context
 
