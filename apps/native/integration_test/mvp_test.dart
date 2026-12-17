@@ -1,11 +1,16 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:better_fullstack_app/main.dart' as app;
 import 'package:better_fullstack_app/quest/components.dart';
 import 'package:better_fullstack_app/quest/experience_detail.dart';
+import 'package:better_fullstack_app/quest/passport.dart';
 import 'package:better_fullstack_app/quest/vouchers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 
 import 'auth_test.dart'
     show enterCredentials, merchantPassword, touristPassword, waitFor;
@@ -20,19 +25,79 @@ Future<void> tapVisible(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> tapCheckIn(WidgetTester tester) async {
-  final button = find.text('Masukkan kode check-in');
-  final details = find.byType(ExperienceDetail);
-  await waitFor(
+Future<void> scrollAndTap(
+  WidgetTester tester,
+  Finder view,
+  Finder target,
+) async {
+  final scrollable = find.descendant(
+    of: view,
+    matching: find.byType(Scrollable),
+  );
+  await waitFor(tester, scrollable);
+  await tester.scrollUntilVisible(target, 150, scrollable: scrollable);
+  await tapVisible(tester, target);
+}
+
+Future<void> tapCheckIn(WidgetTester tester) => scrollAndTap(
+  tester,
+  find.byType(ExperienceDetail),
+  find.text('Masukkan kode check-in'),
+);
+
+class _FixtureGallery extends ImagePickerPlatform {
+  _FixtureGallery(this.photo);
+  final XFile photo;
+
+  @override
+  Future<XFile?> getImageFromSource({
+    required ImageSource source,
+    ImagePickerOptions options = const ImagePickerOptions(),
+  }) async => source == ImageSource.gallery ? photo : null;
+
+  @override
+  Future<LostDataResponse> getLostData() async => LostDataResponse.empty();
+}
+
+Future<void> useFixtureGallery() async {
+  final temp = await Directory.systemTemp.createTemp('mq-android-photo-');
+  final photo = await File('${temp.path}/synthetic.png').writeAsBytes(
+    base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAGElEQVQokWPolpMjCTGMapAbDaXu4Zo0ADnvxwEKSYAkAAAAAElFTkSuQmCC',
+    ),
+  );
+  final original = ImagePickerPlatform.instance;
+  ImagePickerPlatform.instance = _FixtureGallery(XFile(photo.path));
+  addTearDown(() async {
+    ImagePickerPlatform.instance = original;
+    await temp.delete(recursive: true);
+  });
+}
+
+Future<void> savePhoto(WidgetTester tester) async {
+  await scrollAndTap(
     tester,
-    find.descendant(of: details, matching: find.byType(Scrollable)),
+    find.byType(ExperienceDetail),
+    find.text('Ambil foto untuk stamp'),
   );
-  await tester.scrollUntilVisible(
-    button,
-    150,
-    scrollable: find.descendant(of: details, matching: find.byType(Scrollable)),
+  final capture = find.byType(CaptureScreen);
+  await scrollAndTap(tester, capture, find.text('Pilih dari galeri'));
+  await scrollAndTap(tester, capture, find.byType(CheckboxListTile));
+  await scrollAndTap(tester, capture, find.text('Kenali foto'));
+  await scrollAndTap(
+    tester,
+    capture,
+    find.text('Konfirmasi dan simpan kenangan'),
   );
-  await tapVisible(tester, button);
+  await waitFor(tester, find.text('Stamp baru terkoleksi'));
+  await tapVisible(
+    tester,
+    find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.text('Paspor'),
+    ),
+  );
+  await waitFor(tester, find.text('1 dari 12 penemuan'));
 }
 
 Finder campaignButton(Finder title, String action) => find.descendant(
@@ -70,11 +135,12 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'Android guest opens Coto, tourist checks in and claims, merchant redeems',
+    'Android Coto journey saves a stamp, verifies a visit, claims and redeems',
     (tester) async {
       const storage = FlutterSecureStorage();
       await storage.deleteAll();
       addTearDown(storage.deleteAll);
+      await useFixtureGallery();
       app.main();
 
       await tapVisible(tester, find.text('Lanjut sebagai Tamu'));
@@ -101,6 +167,23 @@ void main() {
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump(const Duration(milliseconds: 400));
       await tapVisible(tester, coto);
+      await savePhoto(tester);
+
+      final campaign = find.text('Voucher Demo Pisang Ijo');
+      await tapVisible(tester, find.text('Rewards'));
+      await tapCampaign(tester, campaign, 'Lihat syarat');
+      await waitFor(
+        tester,
+        find.text('Selesaikan check-in pengalaman yang disyaratkan.'),
+      );
+      expect(find.text('Klaim voucher'), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Explore').last);
+      await tester.enterText(find.byType(TextField), 'Coto');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tapVisible(tester, coto);
       await tapCheckIn(tester);
       await fillCode(tester, checkinCode);
       await waitFor(tester, find.text('Kunjungan terverifikasi · SIMULASI'));
@@ -108,7 +191,6 @@ void main() {
       await tester.pumpAndSettle();
 
       await tapVisible(tester, find.text('Rewards'));
-      final campaign = find.text('Voucher Demo Pisang Ijo');
       await tapCampaign(tester, campaign, 'Lihat syarat');
       await tapVisible(tester, find.text('Klaim voucher'));
       await tapVisible(tester, find.text('Klaim'));
