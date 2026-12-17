@@ -22,6 +22,8 @@ T01 terverifikasi pada 17 Desember 2026, termasuk [build dan smoke test emulator
 
 Untuk bagian auth T02, branch `feat/makassar-quest-backend` dan `feat/makassar-quest-flutter` sudah diuji bersama pada Android API 36. Login email wisatawan dan merchant demo, pemulihan sesi, logout, serta penolakan akun wisatawan pada form merchant lulus. Login Google nyata menunggu konfigurasi OAuth. Preferensi tetap di luar sesi kerja auth ini.
 
+Integrasi lokal T02–T08 dan skenario Coto sudah diuji pada emulator Android API 36 dan PostgreSQL sementara. [Laporan verifikasi MVP](07_MVP_VERIFICATION.md) memuat hasil dan langkah menuju code freeze.
+
 Iin menyiapkan skrip acceptance, pitch dan checklist panitia. Nadhira menyiapkan aset yang disetujui, variasi check-in, form login, consent dan label SIMULASI. Alfi memastikan perangkat Android, konfigurasi OAuth yang disetujui, jaringan demo, foto milik tim dengan persetujuan, dan bukti penggunaan Antigravity sesuai ketentuan.
 
 ## Hacking Day

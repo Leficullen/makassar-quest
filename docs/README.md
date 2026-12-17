@@ -8,12 +8,13 @@ Blueprint v1 direkonsiliasi pada 17 Desember 2026 dengan scaffold Better Fullsta
 4. [Pemetaan UI dan API](04_UI_API_MAPPING.md)
 5. [Aturan demo seed](05_DEMO_SEED.md) dan [fixture sintetis](demo.seed.json)
 6. [Rencana eksekusi dan Hacking Day](06_HACKING_DAY_TASKS.md)
+7. [Laporan verifikasi MVP](07_MVP_VERIFICATION.md)
 
 ## Pemetaan implementasi
 
 - Express di `apps/server` memiliki route, middleware, Cloudinary, dan integrasi Gemini. Flutter di `apps/native` memiliki transport HTTP, sesi lokal, UI dan Google Maps.
 - Model dan migrasi berada di `packages/db/prisma`. Better Auth tetap di `packages/auth` dengan adapter Prisma yang tersedia. Konfigurasi server bersama ada di `packages/env`.
-- `docs/openapi.json` mendefinisikan kontrak produk `/api/v1`. `packages/api/src/openapi.json` berisi kontrak scaffold. `docs/demo.seed.json` adalah input importer yang direncanakan di `packages/db`.
+- `docs/openapi.json` mendefinisikan kontrak produk `/api/v1`. `packages/api/src/openapi.json` berisi kontrak scaffold. `docs/demo.seed.json` adalah input importer di `packages/db`.
 - Ikuti [kepemilikan dan batas file](../AGENTS.md) serta [handoff agent](../prompts/README.md). Saat mengimplementasikan layar, cocokkan dengan node Figma dari pemetaan UI dan minta persetujuan desain untuk variasi tanpa frame.
 
 ## Keputusan MVP

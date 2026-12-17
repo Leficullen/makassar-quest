@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Makassar Quest MVP — Planning API Contract",
-    "version": "2.0.0",
-    "description": "Design specification only. All commercial examples simulated. Not runtime code."
+    "title": "Makassar Quest MVP — Product API",
+    "version": "2.1.0",
+    "description": "Product API for the Android MVP. All commercial examples are simulated."
   },
   "servers": [
     {
@@ -1278,7 +1278,7 @@
             }
           },
           "404": {
-            "description": "Resource not found or not owned",
+            "description": "Recognition unavailable to this tourist",
             "content": {
               "application/json": {
                 "schema": {
@@ -1556,6 +1556,113 @@
             }
           }
         ]
+      }
+    },
+    "/memories/{id}/media": {
+      "get": {
+        "operationId": "getMemoryMedia",
+        "tags": [
+          "Passport"
+        ],
+        "summary": "Read the JPEG for an owned memory",
+        "description": "Use the Bearer session on the URL in Memory.mediaUrl. The proxy returns private media without exposing the storage provider reference.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private normalized JPEG",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or invalid session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden or merchant scope mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or not owned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or quota limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/check-ins/me": {
@@ -2975,7 +3082,8 @@
             "anyOf": [
               {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 2147483647
               },
               {
                 "type": "null"
