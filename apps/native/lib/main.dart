@@ -21,6 +21,8 @@ class BetterFullstackApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Makassar Quest',
+      debugShowCheckedModeBanner: false,
+
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: questMaroon).copyWith(
           primary: questMaroon,
