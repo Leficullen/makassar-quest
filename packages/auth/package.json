@@ -1,0 +1,30 @@
+{
+  "name": "@makassar-quest/auth",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@better-auth/core": "1.6.22",
+    "@better-auth/prisma-adapter": "1.6.22",
+    "@makassar-quest/db": "workspace:*",
+    "@makassar-quest/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@makassar-quest/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

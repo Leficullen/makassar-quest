@@ -1,0 +1,3 @@
+{
+  "extends": "@makassar-quest/config/tsconfig.base.json"
+}

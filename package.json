@@ -1,0 +1,45 @@
+{
+  "name": "makassar-quest",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "dotenv": "^17.4.2",
+      "zod": "^4.6.5",
+      "typescript": "^6.0.3",
+      "@asteasolutions/zod-to-openapi": "^8.5.0",
+      "better-auth": "1.6.22",
+      "@types/express": "^5.0.6"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "check-types": "turbo check-types",
+    "dev:server": "turbo -F server dev",
+    "setup:part:mobile:dart:flutter": "bash scripts/native/task-1.sh",
+    "dev:part:mobile:dart:flutter": "bash scripts/native/task-2.sh",
+    "db:push": "turbo -F @makassar-quest/db db:push",
+    "db:studio": "turbo -F @makassar-quest/db db:studio",
+    "db:generate": "turbo -F @makassar-quest/db db:generate",
+    "db:migrate": "turbo -F @makassar-quest/db db:migrate"
+  },
+  "dependencies": {
+    "@makassar-quest/env": "workspace:*",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@makassar-quest/config": "workspace:*",
+    "turbo": "2.10.11",
+    "typescript": "catalog:"
+  },
+  "overrides": {
+    "kysely": "0.28.17"
+  },
+  "packageManager": "bun@1.4.4"
+}
