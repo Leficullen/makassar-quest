@@ -1,34 +1,85 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+import 'health_client.dart';
+
+const apiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: 'http://10.0.2.2:3000',
+);
 
 void main() => runApp(const BetterFullstackApp());
 
 class BetterFullstackApp extends StatelessWidget {
-  const BetterFullstackApp({super.key});
+  const BetterFullstackApp({super.key, this.checkHealth});
+
+  final Future<bool> Function()? checkHealth;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'makassar-quest',
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple)),
-      home: const HomePage(),
+      title: 'Makassar Quest',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+      ),
+      home: HomePage(checkHealth: checkHealth),
     );
   }
 }
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+class HomePage extends StatefulWidget {
+  const HomePage({super.key, this.checkHealth});
+
+  final Future<bool> Function()? checkHealth;
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String? status;
+  bool checking = false;
+
+  Future<void> _check() async {
+    setState(() {
+      checking = true;
+      status = null;
+    });
+    final client = http.Client();
+    var ready = false;
+    try {
+      ready =
+          await (widget.checkHealth?.call() ??
+              HealthClient(baseUrl: apiBaseUrl, client: client).isReady());
+    } on Exception {
+      ready = false;
+    } finally {
+      client.close();
+    }
+    if (!mounted) return;
+    setState(() {
+      status = ready ? 'Backend terhubung' : 'Backend belum tersedia';
+      checking = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('BETTER FULLSTACK'),
-            SizedBox(height: 12),
-            Text('makassar-quest', style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold)),
-            Text('Flutter is ready for iOS and Android.'),
+            Text(
+              'Makassar Quest',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: checking ? null : _check,
+              child: Text(checking ? 'Memeriksa koneksi…' : 'Periksa koneksi'),
+            ),
+            if (status != null) Text(status!),
           ],
         ),
       ),
