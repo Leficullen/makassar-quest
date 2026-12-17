@@ -32,6 +32,8 @@ model Preference {
   travelerType    String?  @map("traveler_type")
   partyType       String?  @map("party_type")
   travelStyle     String?  @map("travel_style")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("preference")
 }
@@ -45,6 +47,8 @@ model Merchant {
   active      Boolean    @default(true)
   users       User[]
   campaigns   Campaign[]
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@index([active])
   @@map("merchant")
@@ -55,6 +59,8 @@ model Category {
   label       String
   sortOrder   Int          @map("sort_order")
   experiences Experience[]
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("category")
 }
@@ -81,6 +87,8 @@ model Experience {
   challenges      CheckinChallenge[]
   visits          VerifiedVisit[]
   requirements    CampaignRequirement[]
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@index([categoryCode, active])
   @@map("experience")
@@ -94,6 +102,8 @@ model Collectible {
   collection   String
   assetKey     String?         @map("asset_key")
   stamps       PassportStamp[]
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("collectible")
 }
@@ -111,6 +121,8 @@ model Recognition {
   expiresAt             DateTime          @map("expires_at") @db.Timestamptz
   failureCode           String?           @map("failure_code")
   memory                Memory?
+  createdAt             DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@index([userId])
   @@map("recognition")
@@ -159,6 +171,8 @@ model CheckinChallenge {
   active       Boolean         @default(true)
   isDemo       Boolean         @default(false) @map("is_demo")
   visits       VerifiedVisit[]
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@unique([id, experienceId])
   @@map("checkin_challenge")
@@ -194,6 +208,8 @@ model Campaign {
   isDemo          Boolean               @default(false) @map("is_demo")
   requirements    CampaignRequirement[]
   vouchers        Voucher[]
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("campaign")
 }
@@ -222,6 +238,8 @@ model Voucher {
   expiresAt       DateTime      @map("expires_at") @db.Timestamptz
   redeemedAt      DateTime?     @map("redeemed_at") @db.Timestamptz
   redemption      Redemption?
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@unique([userId, campaignId])
   @@map("voucher")
