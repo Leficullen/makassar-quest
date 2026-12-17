@@ -325,11 +325,7 @@ class _AuthScreenState extends State<AuthScreen> {
           ],
           const SizedBox(height: 20),
           if (_error != null) _errorMessage(context),
-          FilledButton(
-            key: const Key('auth-submit'),
-            onPressed: _busy ? null : _submit,
-            child: Text(registering ? 'Daftar' : 'Masuk'),
-          ),
+          if (!merchant) _submitButton(registering ? 'Daftar' : 'Masuk'),
           if (!merchant)
             TextButton(
               onPressed: _busy
@@ -343,6 +339,12 @@ class _AuthScreenState extends State<AuthScreen> {
       ),
     );
   }
+
+  Widget _submitButton(String label) => FilledButton(
+    key: const Key('auth-submit'),
+    onPressed: _busy ? null : _submit,
+    child: Text(label),
+  );
 
   Widget _errorMessage(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
@@ -397,18 +399,35 @@ class _AuthScreenState extends State<AuthScreen> {
     };
     return Scaffold(
       backgroundColor: _surface,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: _surface,
-        title: Text(title),
-        leading: back != null && !_restoring && !_restoreFailed
-            ? IconButton(
-                tooltip: 'Kembali',
-                onPressed: _busy ? null : () => _navigate(back),
-                icon: _asset('back', 24),
-              )
-            : null,
-      ),
+      bottomNavigationBar: _page == _Page.merchant
+          ? SafeArea(
+              minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 448),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: _submitButton('Masuk'),
+                  ),
+                ),
+              ),
+            )
+          : null,
+      appBar: _page == _Page.merchant
+          ? null
+          : AppBar(
+              automaticallyImplyLeading: false,
+              backgroundColor: _surface,
+              title: Text(title),
+              leading: back != null && !_restoring && !_restoreFailed
+                  ? IconButton(
+                      tooltip: 'Kembali',
+                      onPressed: _busy ? null : () => _navigate(back),
+                      icon: _asset('back', 24),
+                    )
+                  : null,
+            ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
