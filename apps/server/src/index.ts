@@ -8,6 +8,8 @@ import cors from "cors";
 import express from "express";
 import { productAuth } from "./product-auth";
 import { checkinRouter } from "./modules/checkins/router";
+import { rewardsRouter } from "./modules/rewards/router";
+
 import { preferencesRouter } from "./modules/preferences/router";
 import { catalogRouter } from "./modules/catalog/router";
 
@@ -36,7 +38,7 @@ app.all("/api/auth{/*path}", (req, res) => {
 
 app.use(express.json());
 app.use("/api/v1/auth", productAuth);
-app.use("/api/v1", catalogRouter, preferencesRouter, checkinRouter);
+app.use("/api/v1", catalogRouter, preferencesRouter, checkinRouter, rewardsRouter);
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
