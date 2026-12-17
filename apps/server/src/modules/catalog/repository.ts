@@ -37,8 +37,8 @@ export async function catalogRows(filters: {
   });
 }
 
-export async function catalogDetail(id: string) {
-  return prisma.experience.findFirst({
+export async function catalogDetail(id: string, db: Pick<typeof prisma, "experience"> = prisma) {
+  return db.experience.findFirst({
     where: { id, ...visibleExperience },
     include: { collectible: { select: collectibleFields } },
   });
