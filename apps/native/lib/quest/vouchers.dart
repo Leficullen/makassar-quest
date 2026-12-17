@@ -53,7 +53,9 @@ class _RewardsScreenState extends State<RewardsScreen> {
   Future<List<Json>> _load() =>
       widget.api.get(_section == 0 ? 'rewards' : 'vouchers').then(jsonItems);
 
-  void _reload() => setState(() => _items = _load());
+  void _reload() => setState(() {
+    _items = _load();
+  });
 
   Future<void> _open(Json row) async {
     await Navigator.push(
@@ -224,7 +226,9 @@ class _CampaignDetailState extends State<_CampaignDetail> {
     return (responses.first, jsonItems(responses.last));
   }
 
-  void _refresh() => setState(() => _data = _load());
+  void _refresh() => setState(() {
+    _data = _load();
+  });
 
   Future<void> _showVoucher(String id) async {
     await Navigator.push(
@@ -370,7 +374,9 @@ class _VoucherDetailState extends State<VoucherDetail>
     if (state == AppLifecycleState.resumed) _refresh();
   }
 
-  void _refresh() => setState(() => _voucher = _load());
+  void _refresh() => setState(() {
+    _voucher = _load();
+  });
 
   @override
   Widget build(BuildContext context) => Scaffold(

@@ -32,7 +32,9 @@ class _MerchantScreenState extends State<MerchantScreen> {
 
   Future<Json> _load() => widget.api.get('merchant/summary');
 
-  void _refresh() => setState(() => _summary = _load());
+  void _refresh() => setState(() {
+    _summary = _load();
+  });
 
   Future<void> _receiveCode({required bool scan}) async {
     if (_validating) return;
@@ -241,7 +243,9 @@ class _MerchantHistoryState extends State<_MerchantHistory> {
     appBar: AppBar(title: const Text('Riwayat penukaran')),
     body: RemoteContent(
       future: _history,
-      retry: () => setState(() => _history = _load()),
+      retry: () => setState(() {
+        _history = _load();
+      }),
       builder: (rows) => ListView(
         padding: const EdgeInsets.all(16),
         children: [

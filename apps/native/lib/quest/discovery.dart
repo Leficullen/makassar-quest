@@ -67,7 +67,9 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     super.dispose();
   }
 
-  void _refresh() => setState(() => _data = _load());
+  void _refresh() => setState(() {
+    _data = _load();
+  });
 
   void _submit() {
     FocusScope.of(context).unfocus();
@@ -322,7 +324,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     appBar: AppBar(title: const Text('Preferensi perjalanan')),
     body: RemoteContent(
       future: _initial,
-      retry: () => setState(() => _initial = _load()),
+      retry: () => setState(() {
+        _initial = _load();
+      }),
       builder: (initial) => _PreferencesForm(
         initial: initial,
         save: (values) => widget.guest == null
