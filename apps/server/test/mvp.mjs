@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
+import sharp from "sharp";
 
 const base = new URL(process.env.MQ_SMOKE_API_URL);
 assert.equal(base.hostname, "127.0.0.1");
 const { MQ_COTO_CODE: cotoCode, MQ_EXPIRED_CODE: expiredCode } = process.env;
 assert.ok(cotoCode && expiredCode, "Use freshly seeded test challenge codes.");
 
-const png = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRuoAAAAASUVORK5CYII=",
-  "base64",
-);
+const png = await sharp({
+  create: { width: 16, height: 16, channels: 3, background: "#8b1e1e" },
+}).png().toBuffer();
 
 function request(path, { method = "GET", token, body, key } = {}) {
   return fetch(new URL(`/api/v1/${path}`, base), {
