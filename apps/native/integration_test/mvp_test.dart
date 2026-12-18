@@ -143,7 +143,7 @@ void main() {
       await useFixtureGallery();
       app.main();
 
-      await tapVisible(tester, find.text('Lanjut sebagai Tamu'));
+      await tapVisible(tester, find.text('Mulai Jelajahi'));
       await tapVisible(tester, find.text('Explore').last);
       final search = find.byType(TextField);
       await waitFor(tester, search);

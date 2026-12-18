@@ -34,6 +34,14 @@ Future<void> enterCredentials(
   await tester.tap(submit);
 }
 
+Future<void> openSignIn(WidgetTester tester) async {
+  final action = find.text('Sudah punya akun? Masuk');
+  await waitFor(tester, action);
+  await tester.ensureVisible(action);
+  await tester.tap(action);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -44,6 +52,7 @@ void main() {
     await storage.deleteAll();
     addTearDown(storage.deleteAll);
     app.main();
+    await openSignIn(tester);
 
     final emailLogin = find.text('Masuk dengan email');
     await waitFor(tester, emailLogin);
@@ -71,6 +80,7 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     app.main();
+    await openSignIn(tester);
     await waitFor(tester, emailLogin);
     expect(find.text('Akun wisatawan'), findsNothing);
   }, skip: touristPassword.isEmpty);
@@ -82,6 +92,7 @@ void main() {
     await storage.deleteAll();
     addTearDown(storage.deleteAll);
     app.main();
+    await openSignIn(tester);
 
     final merchantTab = find.text('Merchant');
     await waitFor(tester, merchantTab);

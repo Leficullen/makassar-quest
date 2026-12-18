@@ -2,6 +2,8 @@ import 'package:better_fullstack_app/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'auth_test.dart' show waitFor;
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -10,7 +12,8 @@ void main() {
   ) async {
     app.main();
     await tester.pumpAndSettle();
-    final guest = find.text('Lanjut sebagai Tamu');
+    final guest = find.text('Mulai Jelajahi');
+    await waitFor(tester, guest);
     await tester.ensureVisible(guest);
     await tester.tap(guest);
     await tester.pumpAndSettle();
