@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'auth_screen.dart';
 import 'health_client.dart';
 import 'quest/components.dart';
+import 'quest/mobile_frame.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
@@ -22,6 +23,8 @@ class BetterFullstackApp extends StatelessWidget {
     return MaterialApp(
       title: 'Makassar Quest',
       debugShowCheckedModeBanner: false,
+      builder: (context, child) =>
+          MobileFrame(child: child ?? const SizedBox.shrink()),
 
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: questMaroon).copyWith(
@@ -32,9 +35,42 @@ class BetterFullstackApp extends StatelessWidget {
           onSurface: questBrown,
         ),
         scaffoldBackgroundColor: questSurface,
+        fontFamily: 'Inter',
+        textTheme: const TextTheme(
+          headlineLarge: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 32,
+            height: 1.25,
+            fontWeight: FontWeight.w700,
+          ),
+          headlineSmall: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 24,
+            height: 1.32,
+            fontWeight: FontWeight.w700,
+          ),
+          titleLarge: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 18,
+            height: 1.4,
+            fontWeight: FontWeight.w600,
+          ),
+          titleMedium: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 16,
+            height: 1.4,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         appBarTheme: const AppBarTheme(
           backgroundColor: questSurface,
           foregroundColor: questBrown,
+          titleTextStyle: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: questBrown,
+          ),
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
@@ -53,10 +89,24 @@ class BetterFullstackApp extends StatelessWidget {
           side: BorderSide(color: questBorder),
         ),
         filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            textStyle: const TextStyle(
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 46),
+            side: const BorderSide(color: questBrown),
+            foregroundColor: questBrown,
+            textStyle: const TextStyle(
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       ),
       home: checkHealth != null

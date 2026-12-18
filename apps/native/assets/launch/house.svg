@@ -1,0 +1,38 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="213.75" height="213.75" viewBox="0 0 213.75 213.75" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="landmark/rumah-adat">
+<path id="Vector" d="M13.8938 180.619C78.0188 166.369 142.144 166.369 206.269 180.619C206.269 193.444 174.206 200.569 110.081 201.994C45.9563 200.569 13.8938 193.444 13.8938 180.619Z" fill="#1F5130"/>
+<path id="Vector_2" d="M10.6875 175.275C74.8125 161.025 138.938 161.025 203.062 175.275C203.062 188.1 171 195.225 106.875 196.65C42.75 195.225 10.6875 188.1 10.6875 175.275Z" fill="url(#paint0_linear_0_880)"/>
+<path id="Vector_3" d="M53.4375 138.938V177.412M81.225 138.938V177.412M132.525 138.938V177.412M160.313 138.938V177.412" stroke-width="10.6875" stroke-linecap="round" stroke-linejoin="round" stroke="#4A2B1A"/>
+<path id="Vector_4" d="M41.6813 97.2562H178.481V148.556H41.6813V97.2562Z" fill="#3A1F12"/>
+<path id="Vector_5" d="M38.475 91.9125H175.275V143.213H38.475V91.9125Z" fill="url(#paint1_linear_0_880)"/>
+<path id="Vector_6" d="M22.4438 101.531L110.081 35.2687L197.719 101.531H22.4438Z" fill="#4A0E0C"/>
+<path id="Vector_7" d="M19.2375 96.1875L106.875 29.925L194.512 96.1875H19.2375Z" fill="url(#paint2_linear_0_880)"/>
+<path id="Vector_8" d="M78.0188 99.3937L110.081 71.6062L142.144 99.3937H78.0188Z" fill="#C2A276"/>
+<path id="Vector_9" d="M74.8125 94.05L106.875 66.2625L138.938 94.05H74.8125Z" fill="url(#paint3_linear_0_880)"/>
+<path id="Vector_10" d="M94.05 47.025L119.7 19.2375M119.7 47.025L94.05 19.2375" stroke-width="7.48125" stroke-linecap="round" stroke-linejoin="round" stroke="#4A2B1A"/>
+<path id="Vector_11" d="M94.05 143.213V117.563C94.05 114.161 95.4012 110.899 97.8064 108.494C100.212 106.089 103.474 104.738 106.875 104.738C110.276 104.738 113.538 106.089 115.944 108.494C118.349 110.899 119.7 114.161 119.7 117.563V143.213H94.05Z" fill="#4A2B1A"/>
+<path id="Vector_12" d="M54.5063 104.738H73.7438C75.8813 104.738 76.95 105.806 76.95 107.944V122.906C76.95 125.044 75.8813 126.113 73.7438 126.113H54.5063C52.3688 126.113 51.3 125.044 51.3 122.906V107.944C51.3 105.806 52.3688 104.738 54.5063 104.738Z" fill="#FFE27A"/>
+<path id="Vector_13" d="M64.125 104.738V126.113M51.3 115.425H76.95" stroke-width="3.20625" stroke-linecap="round" stroke-linejoin="round" stroke="#4A2B1A"/>
+<path id="Vector_14" d="M140.006 104.738H159.244C161.381 104.738 162.45 105.806 162.45 107.944V122.906C162.45 125.044 161.381 126.113 159.244 126.113H140.006C137.869 126.113 136.8 125.044 136.8 122.906V107.944C136.8 105.806 137.869 104.738 140.006 104.738Z" fill="#FFE27A"/>
+<path id="Vector_15" d="M149.625 104.738V126.113M136.8 115.425H162.45" stroke-width="3.20625" stroke-linecap="round" stroke-linejoin="round" stroke="#4A2B1A"/>
+<path id="Vector_16" d="M91.9125 143.212L74.8125 177.412M121.838 143.212L138.938 177.412M85.5 156.037H128.25M79.0875 168.862H134.663" stroke-width="5.34375" stroke-linecap="round" stroke-linejoin="round" stroke="#8A5A2B"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_880" x1="10.6875" y1="164.587" x2="13.156" y2="201.615" gradientUnits="userSpaceOnUse">
+<stop stop-color="#8FCB6B"/>
+<stop offset="1" stop-color="#3F8F4E"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_880" x1="38.475" y1="91.9125" x2="47.2048" y2="150.111" gradientUnits="userSpaceOnUse">
+<stop stop-color="#A9713A"/>
+<stop offset="1" stop-color="#6B4320"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_880" x1="19.2375" y1="29.925" x2="30.6011" y2="105.071" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D2493A"/>
+<stop offset="1" stop-color="#8B1E1E"/>
+</linearGradient>
+<linearGradient id="paint3_linear_0_880" x1="74.8125" y1="66.2625" x2="80.2367" y2="97.5558" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFF8EC"/>
+<stop offset="1" stop-color="#F0DCBB"/>
+</linearGradient>
+</defs>
+</svg>

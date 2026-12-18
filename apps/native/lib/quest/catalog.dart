@@ -266,21 +266,25 @@ class _CatalogScreenState extends State<CatalogScreen> {
             retry: _reload,
             builder: (items) {
               if (items.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('Pengalaman tidak ditemukan.'),
-                      TextButton(
-                        onPressed: () {
-                          _search.clear();
-                          _category = null;
-                          _reload();
-                        },
-                        child: const Text('Atur ulang filter'),
-                      ),
-                    ],
-                  ),
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(8, 22, 8, 16),
+                  children: [
+                    const QuestFeedback(
+                      art: 'empty-search',
+                      title: 'Belum ada yang cocok',
+                      message:
+                          'Coba kata kunci lain atau pilih semua kategori.',
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      onPressed: () {
+                        _search.clear();
+                        _category = null;
+                        _reload();
+                      },
+                      child: const Text('Atur Ulang Filter'),
+                    ),
+                  ],
                 );
               }
               if (_map) return _CatalogMap(items: items, open: widget.open);

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'auth_client.dart';
 import 'quest/api.dart';
+import 'quest/launch_screens.dart';
 import 'quest/shell.dart';
 
 const _maroon = Color(0xff8b1e1e);
@@ -60,7 +61,7 @@ class _AuthScreenState extends State<AuthScreen> {
     });
   }
 
-  _Page _page = _Page.options;
+  _Page _page = _Page.welcome;
   AuthUser? _user;
   String? _error;
   bool _restoring = true;
@@ -70,7 +71,7 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   void initState() {
     super.initState();
-    _restore();
+    _restore(showSplash: true);
   }
 
   @override
@@ -82,16 +83,21 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
-  Future<void> _restore() async {
+  Future<void> _restore({bool showSplash = false}) async {
+    final minimum = showSplash
+        ? Future<void>.delayed(QuestSplash.minimumDuration)
+        : Future<void>.value();
     try {
       final user = await _auth.restore();
+      await minimum;
       if (!mounted) return;
       setState(() {
         _user = user;
-        _page = user == null ? _Page.options : _Page.profile;
+        _page = user == null ? _Page.welcome : _Page.profile;
         _restoreFailed = false;
       });
     } on Exception {
+      await minimum;
       if (mounted) setState(() => _restoreFailed = true);
     } finally {
       if (mounted) setState(() => _restoring = false);
@@ -380,6 +386,13 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_restoring) return const QuestSplash();
+    if (!_restoreFailed && _page == _Page.welcome) {
+      return QuestWelcome(
+        onExplore: () => _navigate(_Page.guest),
+        onSignIn: () => _navigate(_Page.options),
+      );
+    }
     if (!_restoring &&
         !_restoreFailed &&
         (_page == _Page.profile || _page == _Page.guest)) {

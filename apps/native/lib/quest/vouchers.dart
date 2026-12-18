@@ -37,10 +37,12 @@ class RewardsScreen extends StatefulWidget {
     required this.api,
     required this.tourist,
     required this.requireLogin,
+    required this.continueExploring,
   });
   final QuestApi api;
   final bool tourist;
   final VoidCallback requireLogin;
+  final VoidCallback continueExploring;
 
   @override
   State<RewardsScreen> createState() => _RewardsScreenState();
@@ -58,9 +60,9 @@ class _RewardsScreenState extends State<RewardsScreen> {
   });
 
   Future<void> _open(Json row) async {
-    await Navigator.push(
+    final destination = await Navigator.push<_VoucherDestination>(
       context,
-      MaterialPageRoute<void>(
+      MaterialPageRoute<_VoucherDestination>(
         builder: (_) => _section == 0
             ? _CampaignDetail(
                 api: widget.api,
@@ -71,7 +73,16 @@ class _RewardsScreenState extends State<RewardsScreen> {
             : VoucherDetail(api: widget.api, id: row['id'] as String),
       ),
     );
-    if (mounted) _reload();
+    if (!mounted) return;
+    switch (destination) {
+      case _VoucherDestination.home:
+        widget.continueExploring();
+      case _VoucherDestination.history:
+        _section = 2;
+        _reload();
+      case null:
+        _reload();
+    }
   }
 
   @override
@@ -127,10 +138,14 @@ class _RewardsScreenState extends State<RewardsScreen> {
                 itemCount: items.isEmpty ? 1 : items.length,
                 itemBuilder: (_, index) {
                   if (items.isEmpty) {
-                    return const Center(
-                      child: Text(
-                        'Belum ada reward atau voucher di bagian ini.',
-                      ),
+                    return QuestFeedback(
+                      art: 'empty-rewards',
+                      title: _section == 0
+                          ? 'Belum ada reward'
+                          : 'Belum ada voucher',
+                      message: _section == 0
+                          ? 'Reward muncul saat ada merchant yang berpartisipasi.'
+                          : 'Voucher akan muncul setelah kamu melakukan klaim.',
                     );
                   }
                   final item = items[index];
@@ -231,13 +246,18 @@ class _CampaignDetailState extends State<_CampaignDetail> {
   });
 
   Future<void> _showVoucher(String id) async {
-    await Navigator.push(
+    final destination = await Navigator.push<_VoucherDestination>(
       context,
-      MaterialPageRoute<void>(
+      MaterialPageRoute<_VoucherDestination>(
         builder: (_) => VoucherDetail(api: widget.api, id: id),
       ),
     );
-    if (mounted) _refresh();
+    if (!mounted) return;
+    if (destination != null) {
+      Navigator.pop(context, destination);
+    } else {
+      _refresh();
+    }
   }
 
   Future<void> _claim(Json data) async {
@@ -342,6 +362,8 @@ class _CampaignDetailState extends State<_CampaignDetail> {
   );
 }
 
+enum _VoucherDestination { home, history }
+
 class VoucherDetail extends StatefulWidget {
   const VoucherDetail({super.key, required this.api, required this.id});
   final QuestApi api;
@@ -395,6 +417,28 @@ class _VoucherDetailState extends State<VoucherDetail>
       future: _voucher,
       retry: _refresh,
       builder: (voucher) {
+        if (voucher['status'] == 'REDEEMED') {
+          return _VoucherRedeemed(voucher: voucher);
+        }
+        if (voucher['status'] == 'EXPIRED') {
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+            children: [
+              const SimulationLabel(),
+              QuestFeedback(
+                art: 'empty-rewards',
+                title: 'Voucher sudah kedaluwarsa',
+                message:
+                    'Berlaku sampai ${displayWita(voucher['expiresAt'] as String)}.',
+              ),
+              const SizedBox(height: 28),
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Lihat Reward Lain'),
+              ),
+            ],
+          );
+        }
         final token = voucher['token'] as String?;
         return RefreshIndicator(
           onRefresh: () async {
@@ -429,10 +473,6 @@ class _VoucherDetailState extends State<VoucherDetail>
                     Text(
                       'Berlaku sampai ${displayWita(voucher['expiresAt'] as String)}',
                     ),
-                    if (voucher['redeemedAt'] != null)
-                      Text(
-                        'Ditukar ${displayWita(voucher['redeemedAt'] as String)}',
-                      ),
                   ],
                 ),
               ),
@@ -449,4 +489,115 @@ class _VoucherDetailState extends State<VoucherDetail>
       },
     ),
   );
+}
+
+class _VoucherRedeemed extends StatelessWidget {
+  const _VoucherRedeemed({required this.voucher});
+
+  final Json voucher;
+
+  @override
+  Widget build(BuildContext context) {
+    final redeemedAt = voucher['redeemedAt'] as String?;
+    final theme = Theme.of(context);
+    return ColoredBox(
+      color: questSurface,
+      child: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(8, 14, 8, 16),
+                children: [
+                  QuestReveal(
+                    child: Column(
+                      children: [
+                        const QuestArt('voucher-celebration', height: 210),
+                        const SizedBox(height: 12),
+                        const QuestArt('voucher-used', height: 100),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Voucher berhasil dipakai!',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineSmall,
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Terima kasih sudah mendukung usaha lokal Makassar.',
+                          style: TextStyle(color: questMuted),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 12),
+                        QuestCard(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (voucher['isDemo'] == true)
+                                const SimulationLabel(),
+                              for (final (label, value) in [
+                                ('Merchant', voucher['merchantName'] as String),
+                                ('Reward', voucher['title'] as String),
+                                if (redeemedAt != null)
+                                  ('Tanggal', displayWita(redeemedAt)),
+                              ])
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        flex: 2,
+                                        child: Text(
+                                          label,
+                                          style: const TextStyle(
+                                            color: questMuted,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        flex: 3,
+                                        child: Text(
+                                          value,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, _VoucherDestination.home),
+              child: const Text('Lanjut Jelajahi'),
+            ),
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(context, _VoucherDestination.history),
+              child: const Text('Lihat Riwayat'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

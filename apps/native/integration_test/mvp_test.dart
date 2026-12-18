@@ -7,6 +7,7 @@ import 'package:better_fullstack_app/quest/experience_detail.dart';
 import 'package:better_fullstack_app/quest/passport.dart';
 import 'package:better_fullstack_app/quest/vouchers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -53,7 +54,10 @@ class _FixtureGallery extends ImagePickerPlatform {
   Future<XFile?> getImageFromSource({
     required ImageSource source,
     ImagePickerOptions options = const ImagePickerOptions(),
-  }) async => source == ImageSource.gallery ? photo : null;
+  }) async {
+    if (source == ImageSource.gallery) return photo;
+    throw PlatformException(code: 'camera_access_denied');
+  }
 
   @override
   Future<LostDataResponse> getLostData() async => LostDataResponse.empty();
@@ -81,22 +85,19 @@ Future<void> savePhoto(WidgetTester tester) async {
     find.text('Ambil foto untuk stamp'),
   );
   final capture = find.byType(CaptureScreen);
-  await scrollAndTap(tester, capture, find.text('Pilih dari galeri'));
+  await tapVisible(tester, find.text('Izinkan Kamera'));
+  await waitFor(tester, find.textContaining('Kamera belum diizinkan'));
+  await tapVisible(tester, find.text('Pilih dari galeri'));
+  await waitFor(tester, find.text('Pratinjau'));
   await scrollAndTap(tester, capture, find.byType(CheckboxListTile));
-  await scrollAndTap(tester, capture, find.text('Kenali foto'));
+  await tapVisible(tester, find.text('Identifikasi Pengalaman'));
   await scrollAndTap(
     tester,
     capture,
     find.text('Konfirmasi dan simpan kenangan'),
   );
-  await waitFor(tester, find.text('Stamp baru terkoleksi'));
-  await tapVisible(
-    tester,
-    find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.text('Paspor'),
-    ),
-  );
+  await waitFor(tester, find.text('New Discovery!'));
+  await tapVisible(tester, find.text('Lihat Passport'));
   await waitFor(tester, find.text('1 dari 12 penemuan'));
 }
 
@@ -143,7 +144,7 @@ void main() {
       await useFixtureGallery();
       app.main();
 
-      await tapVisible(tester, find.text('Lanjut sebagai Tamu'));
+      await tapVisible(tester, find.text('Mulai Jelajahi'));
       await tapVisible(tester, find.text('Explore').last);
       final search = find.byType(TextField);
       await waitFor(tester, search);
@@ -231,8 +232,16 @@ void main() {
       await tapVisible(tester, find.text('Riwayat'));
       await tapCampaign(tester, campaign, 'Lihat voucher');
       await waitFor(tester, find.text('Voucher'));
-      await waitFor(tester, find.text('Ditukar'));
+      await waitFor(tester, find.text('Voucher berhasil dipakai!'));
       expect(find.text('Salin kode'), findsNothing);
+      await tapVisible(tester, find.text('Lihat Riwayat'));
+      await tapCampaign(tester, campaign, 'Lihat voucher');
+      await waitFor(tester, find.text('Voucher berhasil dipakai!'));
+      await tapVisible(tester, find.text('Lanjut Jelajahi'));
+      await waitFor(
+        tester,
+        find.text('Punya waktu berapa lama? Tanya aku, ya.'),
+      );
     },
     skip:
         checkinCode.isEmpty ||

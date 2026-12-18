@@ -1,6 +1,6 @@
 # Makassar Quest Flutter
 
-Jalankan `flutter pub get` dari folder ini. Host Android dan iOS sudah tersedia.
+Jalankan `flutter pub get` dari folder ini. Host Android, iOS, dan Web sudah tersedia.
 
 ## Menyiapkan emulator Android
 
@@ -35,6 +35,16 @@ flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:3000
 ```
 
 Smoke test perangkat membutuhkan instance Express yang sedang berjalan dan database terisolasi yang sudah dimigrasikan.
+
+## Demo dari Chrome
+
+Jalankan backend dengan `CORS_ORIGIN=http://localhost:8080`. Dari folder ini jalankan:
+
+```sh
+flutter run -d chrome --web-hostname localhost --web-port 8080 --dart-define=API_BASE_URL=http://localhost:3000
+```
+
+Pada jendela dengan lebar lebih dari 500 piksel, aplikasi tampil dalam frame mobile Swapify. Untuk menilai tampilan ponsel tanpa frame, kecilkan viewport atau aktifkan emulasi ponsel di DevTools Chrome.
 
 ## Hasil verifikasi Android T01
 
