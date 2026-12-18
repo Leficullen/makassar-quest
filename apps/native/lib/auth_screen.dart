@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -6,14 +7,11 @@ import 'package:http/http.dart' as http;
 
 import 'auth_client.dart';
 import 'quest/api.dart';
+import 'quest/components.dart';
+import 'quest/discovery.dart';
 import 'quest/launch_screens.dart';
 import 'quest/shell.dart';
 
-const _maroon = Color(0xff8b1e1e);
-const _brown = Color(0xff4a2b1a);
-const _surface = Color(0xfffbf6ed);
-const _cream = Color(0xfff3e6d3);
-const _blue = Color(0xffe2edf7);
 const _googleClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 
 enum _Page { welcome, options, email, register, merchant, guest, profile }
@@ -37,6 +35,8 @@ class _AuthScreenState extends State<AuthScreen> {
   final _password = TextEditingController();
   final _name = TextEditingController();
   final _form = GlobalKey<FormState>();
+  final _merchantForm = GlobalKey<FormState>();
+  final _rolePages = PageController(keepPage: false);
   late final _auth = AuthClient(
     widget.baseUrl,
     _http,
@@ -56,6 +56,7 @@ class _AuthScreenState extends State<AuthScreen> {
     Navigator.of(context).popUntil((route) => route.isFirst);
     setState(() {
       _user = null;
+      _onboarding = null;
       _page = _Page.options;
       _error = 'Sesi berakhir. Silakan masuk lagi.';
     });
@@ -63,10 +64,12 @@ class _AuthScreenState extends State<AuthScreen> {
 
   _Page _page = _Page.welcome;
   AuthUser? _user;
+  PreferenceResult? _onboarding;
   String? _error;
   bool _restoring = true;
   bool _restoreFailed = false;
   bool _busy = false;
+  bool _showPassword = false;
 
   @override
   void initState() {
@@ -80,6 +83,7 @@ class _AuthScreenState extends State<AuthScreen> {
     _email.dispose();
     _password.dispose();
     _name.dispose();
+    _rolePages.dispose();
     super.dispose();
   }
 
@@ -105,14 +109,40 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   void _navigate(_Page page) {
+    FocusScope.of(context).unfocus();
     _password.clear();
     setState(() {
       _page = page;
       _error = null;
+      _showPassword = false;
     });
   }
 
+  Future<PreferenceResult?> _openOnboarding({Json? guest}) =>
+      Navigator.of(context).push<PreferenceResult>(
+        MaterialPageRoute(
+          builder: (_) =>
+              PreferencesScreen(api: _quest, guest: guest, onboarding: true),
+        ),
+      );
+
+  Future<void> _startGuest() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final result = await _openOnboarding(
+        guest: _onboarding?.preferences ?? emptyPreferences,
+      );
+      if (!mounted || result == null) return;
+      _onboarding = result;
+      _navigate(_Page.guest);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _perform(Future<AuthUser?> Function() operation) async {
+    if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -123,6 +153,13 @@ class _AuthScreenState extends State<AuthScreen> {
       _user = user;
       _email.clear();
       _name.clear();
+      _password.clear();
+      _onboarding = null;
+      if (user != null && !user.isMerchant) {
+        final result = await _openOnboarding();
+        if (!mounted || _user != user) return;
+        _onboarding = result;
+      }
       _navigate(user == null ? _Page.options : _Page.profile);
     } on GoogleSignInException catch (error) {
       if (!mounted || error.code == GoogleSignInExceptionCode.canceled) return;
@@ -141,7 +178,8 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   void _submit() {
-    if (!_form.currentState!.validate()) return;
+    final form = _page == _Page.merchant ? _merchantForm : _form;
+    if (_busy || form.currentState?.validate() != true) return;
     FocusScope.of(context).unfocus();
     final email = _email.text.trim();
     final password = _password.text;
@@ -167,58 +205,121 @@ class _AuthScreenState extends State<AuthScreen> {
     return _auth.google(token);
   }
 
-  Widget _roles() => Container(
-    height: 48,
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: _cream,
-      border: Border.all(color: const Color(0xffe8dac6)),
-      borderRadius: BorderRadius.circular(24),
-    ),
-    child: Row(
-      children: [
-        for (final role in const [_Page.options, _Page.merchant])
-          Expanded(
-            child: TextButton(
-              style: TextButton.styleFrom(
-                backgroundColor:
-                    (_page == _Page.merchant) == (role == _Page.merchant)
-                    ? _maroon
-                    : Colors.transparent,
-                foregroundColor:
-                    (_page == _Page.merchant) == (role == _Page.merchant)
-                    ? Colors.white
-                    : _brown,
-                minimumSize: const Size(0, 40),
-                padding: EdgeInsets.zero,
+  void _selectRole(_Page role) {
+    if (role == _page) return;
+    HapticFeedback.selectionClick();
+    _navigate(role);
+    final index = role == _Page.merchant ? 1 : 0;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _rolePages.jumpToPage(index);
+    } else {
+      _rolePages.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeInOutCubic,
+      );
+    }
+  }
+
+  Widget _roles() {
+    final merchant = _page == _Page.merchant;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 260);
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: questCream,
+        border: Border.all(color: questBorder),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          AnimatedAlign(
+            duration: duration,
+            curve: Curves.easeInOutCubic,
+            alignment: merchant ? Alignment.centerRight : Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: 0.5,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: questMaroon,
+                  borderRadius: BorderRadius.circular(20),
+                ),
               ),
-              onPressed: _busy ? null : () => _navigate(role),
-              child: Text(role == _Page.merchant ? 'Merchant' : 'Wisatawan'),
             ),
           ),
-      ],
-    ),
-  );
+          Row(
+            children: [
+              for (final role in const [_Page.options, _Page.merchant])
+                Expanded(
+                  child: Semantics(
+                    selected: role == _page,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: role == _page
+                            ? Colors.white
+                            : questMuted,
+                        textStyle: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        padding: EdgeInsets.zero,
+                      ),
+                      onPressed: _busy ? null : () => _selectRole(role),
+                      child: Text(
+                        role == _Page.merchant ? 'Merchant' : 'Wisatawan',
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
-  Widget _notice(String title, String description) => Container(
+  Widget _notice(
+    String title,
+    String description, {
+    String? secondTitle,
+    String? secondDescription,
+  }) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: _blue,
+      color: questBlue,
       borderRadius: BorderRadius.circular(12),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: Color(0xff236bb1),
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(description),
+        _noticeHeading(title),
+        const SizedBox(height: 3),
+        Text(description, style: _caption),
+        if (secondTitle != null && secondDescription != null) ...[
+          const SizedBox(height: 4),
+          _noticeHeading(secondTitle),
+          const SizedBox(height: 3),
+          Text(secondDescription, style: _caption),
+        ],
       ],
+    ),
+  );
+
+  static const _caption = TextStyle(fontSize: 12, height: 4 / 3);
+  static const _body = TextStyle(fontSize: 14, height: 10 / 7);
+
+  Widget _noticeHeading(String title) => Text(
+    title,
+    style: const TextStyle(
+      color: Color(0xff236bb1),
+      fontWeight: FontWeight.w600,
+      fontSize: 14,
     ),
   );
 
@@ -232,75 +333,113 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget _options() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _roles(),
-      const SizedBox(height: 16),
       Row(
         children: [
           _asset('qoqo', 92),
           const SizedBox(width: 12),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Text(
+          const Expanded(
+            child: QuestCard(
+              padding: EdgeInsets.all(12),
+              child: Text(
                 'Mau lihat-lihat dulu juga boleh. Akun baru perlu saat menyimpan paspor atau klaim voucher.',
+                style: _body,
               ),
             ),
           ),
         ],
       ),
+      const SizedBox(height: 20),
+      Center(
+        child: QuestReveal(
+          travel: const Offset(0, 14),
+          child: _asset('passport', 132),
+        ),
+      ),
       const SizedBox(height: 24),
-      Center(child: _asset('passport', 122)),
-      const SizedBox(height: 24),
+      if (_error != null) _errorMessage(context),
       OutlinedButton(
+        style: _outlinedStyle,
         onPressed: _busy || _googleClientId.isEmpty
             ? null
             : () => _perform(_signInWithGoogle),
         child: const Text('Lanjut dengan Google'),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 12),
       OutlinedButton(
+        style: _outlinedStyle,
         onPressed: _busy ? null : () => _navigate(_Page.email),
         child: const Text('Masuk dengan email'),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 12),
       FilledButton(
         style: FilledButton.styleFrom(
-          backgroundColor: const Color(0xfff3b600),
-          foregroundColor: _brown,
+          backgroundColor: questGold,
+          foregroundColor: questBrown,
+          textStyle: _buttonText,
         ),
-        onPressed: _busy ? null : () => _navigate(_Page.guest),
+        onPressed: _busy ? null : _startGuest,
         child: const Text('Lanjut sebagai Tamu'),
       ),
       const SizedBox(height: 12),
       _notice(
         'Sebagai tamu',
         'Kamu bisa melihat katalog dan rekomendasi dasar.',
+        secondTitle: 'Dengan akun',
+        secondDescription:
+            'Paspor tersimpan permanen dan voucher bisa diklaim.',
       ),
     ],
   );
 
-  Widget _credentials() {
-    final merchant = _page == _Page.merchant;
+  static const _buttonText = TextStyle(
+    fontFamily: 'Poppins',
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+  );
+  static final _outlinedStyle = OutlinedButton.styleFrom(
+    backgroundColor: Colors.white,
+    minimumSize: const Size(0, 48),
+    textStyle: _buttonText,
+  );
+
+  InputDecoration _merchantInput(String hint) => InputDecoration(
+    hintText: hint,
+    hintStyle: const TextStyle(color: questMuted, fontSize: 14),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: questBorder),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: questBorder),
+    ),
+  );
+
+  Widget _merchantLabel(String label) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Text(label, style: _caption.copyWith(fontWeight: FontWeight.w600)),
+  );
+
+  Widget _credentials({bool merchant = false}) {
     final registering = _page == _Page.register;
     return Form(
-      key: _form,
+      key: merchant ? _merchantForm : _form,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (merchant) ...[
-            _roles(),
-            const SizedBox(height: 16),
-            Center(child: _asset('qoqo', 112)),
-            const SizedBox(height: 18),
+            Center(child: _asset('qoqo', 116)),
+            const SizedBox(height: 20),
             Text(
               'Masuk sebagai Merchant',
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const Text('Verifikasi voucher wisatawan langsung dari toko kamu.'),
+            const SizedBox(height: 4),
+            const Text(
+              'Verifikasi voucher wisatawan langsung dari toko kamu.',
+              style: TextStyle(color: questMuted, fontSize: 16, height: 1.25),
+            ),
             const SizedBox(height: 16),
           ],
           if (registering) ...[
@@ -314,28 +453,55 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
             const SizedBox(height: 12),
           ],
+          if (merchant) _merchantLabel('Email toko'),
           TextFormField(
             key: const Key('auth-email'),
             controller: _email,
             enabled: !_busy,
             keyboardType: TextInputType.emailAddress,
             autocorrect: false,
-            decoration: InputDecoration(
-              labelText: merchant ? 'Email toko' : 'Email',
-            ),
+            textInputAction: TextInputAction.next,
+            decoration: merchant
+                ? _merchantInput('contoh: kedai@merchant.mq')
+                : const InputDecoration(labelText: 'Email'),
             validator: (value) => value!.trim().contains('@')
                 ? null
                 : 'Masukkan email yang valid.',
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+          if (merchant) _merchantLabel('Kata sandi'),
           TextFormField(
             key: const Key('auth-password'),
             controller: _password,
             enabled: !_busy,
-            obscureText: true,
+            obscureText: !_showPassword,
             enableSuggestions: false,
             autocorrect: false,
-            decoration: const InputDecoration(labelText: 'Kata sandi'),
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _submit(),
+            decoration:
+                (merchant
+                        ? _merchantInput('••••••••')
+                        : const InputDecoration(labelText: 'Kata sandi'))
+                    .copyWith(
+                      suffixIcon: IconButton(
+                        tooltip: _showPassword
+                            ? 'Sembunyikan kata sandi'
+                            : 'Tampilkan kata sandi',
+                        onPressed: _busy
+                            ? null
+                            : () => setState(
+                                () => _showPassword = !_showPassword,
+                              ),
+                        icon: Icon(
+                          _showPassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          size: 20,
+                          color: questMuted,
+                        ),
+                      ),
+                    ),
             validator: (value) => value!.length < (registering ? 8 : 1)
                 ? (registering
                       ? 'Gunakan minimal 8 karakter.'
@@ -345,11 +511,11 @@ class _AuthScreenState extends State<AuthScreen> {
           if (merchant) ...[
             const SizedBox(height: 16),
             _notice(
-              'Akun merchant simulasi',
-              'Akun dibuat oleh tim Makassar Quest.',
+              'Akun dibuat oleh tim Makassar Quest',
+              'Toko didaftarkan dan diverifikasi dulu. Belum punya akun? Hubungi tim melalui menu bantuan.',
             ),
           ],
-          const SizedBox(height: 20),
+          if (!merchant || _error != null) const SizedBox(height: 20),
           if (_error != null) _errorMessage(context),
           if (!merchant) _submitButton(registering ? 'Daftar' : 'Masuk'),
           if (!merchant)
@@ -369,6 +535,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget _submitButton(String label) => FilledButton(
     key: const Key('auth-submit'),
     onPressed: _busy ? null : _submit,
+    style: FilledButton.styleFrom(textStyle: _buttonText),
     child: Text(label),
   );
 
@@ -389,7 +556,7 @@ class _AuthScreenState extends State<AuthScreen> {
     if (_restoring) return const QuestSplash();
     if (!_restoreFailed && _page == _Page.welcome) {
       return QuestWelcome(
-        onExplore: () => _navigate(_Page.guest),
+        onExplore: () => _navigate(_Page.options),
         onSignIn: () => _navigate(_Page.options),
       );
     }
@@ -399,6 +566,7 @@ class _AuthScreenState extends State<AuthScreen> {
       return QuestShell(
         api: _quest,
         user: _user,
+        onboarding: _onboarding,
         signIn: () => _navigate(_Page.options),
         logout: () => _perform(() async {
           await _auth.logout();
@@ -409,96 +577,182 @@ class _AuthScreenState extends State<AuthScreen> {
         signingOut: _busy,
       );
     }
+    final rolePicker = _page == _Page.options || _page == _Page.merchant;
+    final merchant = _page == _Page.merchant;
     final title = switch (_page) {
-      _Page.options => 'Masuk atau daftar',
       _Page.email => 'Masuk dengan email',
       _Page.register => 'Daftar dengan email',
-      _Page.merchant => 'Merchant',
-      _Page.guest => 'Mode tamu',
-      _Page.profile => 'Akun',
       _Page.welcome => 'Makassar Quest',
+      _ => 'Masuk atau daftar',
     };
     final back = switch (_page) {
-      _Page.options => _Page.welcome,
-      _Page.email || _Page.register || _Page.guest => _Page.options,
+      _Page.options || _Page.merchant => _Page.welcome,
+      _Page.email || _Page.register => _Page.options,
       _ => null,
     };
-    return Scaffold(
-      backgroundColor: _surface,
-      bottomNavigationBar: _page == _Page.merchant
-          ? SafeArea(
-              minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: Center(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 448),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: _submitButton('Masuk'),
+    return PopScope(
+      canPop: back == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && back != null && !_busy) _navigate(back);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          centerTitle: false,
+          titleSpacing: back == null ? 16 : 0,
+          leadingWidth: 72,
+          title: Text(title),
+          leading: back == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 12),
+                  child: Center(
+                    child: SizedBox.square(
+                      dimension: 44,
+                      child: IconButton.outlined(
+                        tooltip: 'Kembali',
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(color: questBorder),
+                        ),
+                        onPressed: _busy ? null : () => _navigate(back),
+                        icon: _asset('back', 22),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            )
-          : null,
-      appBar: _page == _Page.merchant
-          ? null
-          : AppBar(
-              automaticallyImplyLeading: false,
-              backgroundColor: _surface,
-              title: Text(title),
-              leading: back != null && !_restoring && !_restoreFailed
-                  ? IconButton(
-                      tooltip: 'Kembali',
-                      onPressed: _busy ? null : () => _navigate(back),
-                      icon: _asset('back', 24),
-                    )
-                  : null,
-            ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              children: [
-                if (_restoring)
-                  const LinearProgressIndicator()
-                else if (_restoreFailed) ...[
-                  const Text(
-                    'Sesi belum dapat diperiksa. Periksa koneksi dan coba lagi.',
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 2,
+                    child: _busy ? const LinearProgressIndicator() : null,
                   ),
-                  OutlinedButton(
-                    onPressed: () {
-                      setState(() => _restoring = true);
-                      _restore();
-                    },
-                    child: const Text('Coba lagi'),
-                  ),
-                ] else ...[
-                  if (_busy) const LinearProgressIndicator(),
-                  if (_error != null &&
-                      !{
-                        _Page.email,
-                        _Page.register,
-                        _Page.merchant,
-                      }.contains(_page))
-                    _errorMessage(context),
-                  switch (_page) {
-                    _Page.options => _options(),
-                    _Page.email ||
-                    _Page.register ||
-                    _Page.merchant => _credentials(),
-                    _Page.profile || _Page.guest => const SizedBox.shrink(),
-                    _Page.welcome => FilledButton(
-                      onPressed: () => _navigate(_Page.options),
-                      child: const Text('Masuk atau daftar'),
+                  if (rolePicker)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                      child: _roles(),
                     ),
-                  },
+                  Expanded(
+                    child: rolePicker
+                        ? PageView(
+                            controller: _rolePages,
+                            physics: const NeverScrollableScrollPhysics(),
+                            children: [
+                              for (final panel in [false, true])
+                                ExcludeFocus(
+                                  excluding: panel != merchant,
+                                  child: ExcludeSemantics(
+                                    excluding: panel != merchant,
+                                    child: IgnorePointer(
+                                      ignoring: panel != merchant,
+                                      child: _roleContent(panel),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          )
+                        : ListView(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                            children: [
+                              if (_restoreFailed) ...[
+                                const Text(
+                                  'Sesi belum dapat diperiksa. Periksa koneksi dan coba lagi.',
+                                ),
+                                OutlinedButton(
+                                  onPressed: () {
+                                    setState(() => _restoring = true);
+                                    _restore();
+                                  },
+                                  child: const Text('Coba lagi'),
+                                ),
+                              ] else
+                                _credentials(),
+                            ],
+                          ),
+                  ),
                 ],
-              ],
+              ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _roleContent(bool merchant) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(
+        child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                merchant ? 24 : 16,
+                14,
+                merchant ? 24 : 16,
+                16,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: merchant ? _credentials(merchant: true) : _options(),
+              ),
+            ),
+            if (!merchant)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                    child: Text(
+                      'Dengan melanjutkan, kamu menyetujui Kebijakan Privasi. '
+                      'Fotomu tidak dipublikasikan tanpa persetujuan.',
+                      style: _caption.copyWith(color: questMuted),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+      if (merchant)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _submitButton('Masuk'),
+              TextButton(
+                onPressed: _busy ? null : _merchantHelp,
+                child: const Text('Butuh bantuan?', style: _buttonText),
+              ),
+            ],
+          ),
+        ),
+    ],
+  );
+
+  void _merchantHelp() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Bantuan akun merchant'),
+        content: const Text(
+          'Hubungi tim Makassar Quest yang mendaftarkan toko kamu untuk '
+          'mendapatkan akses atau memulihkan akun.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tutup'),
+          ),
+        ],
       ),
     );
   }

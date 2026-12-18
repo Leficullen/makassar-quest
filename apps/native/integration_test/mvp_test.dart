@@ -14,7 +14,12 @@ import 'package:integration_test/integration_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 
 import 'auth_test.dart'
-    show enterCredentials, merchantPassword, touristPassword, waitFor;
+    show
+        enterCredentials,
+        merchantPassword,
+        skipOnboarding,
+        touristPassword,
+        waitFor;
 
 const checkinCode = String.fromEnvironment('MQ_COTO_CHECKIN_CODE');
 
@@ -145,6 +150,8 @@ void main() {
       app.main();
 
       await tapVisible(tester, find.text('Mulai Jelajahi'));
+      await tapVisible(tester, find.text('Lanjut sebagai Tamu'));
+      await skipOnboarding(tester);
       await tapVisible(tester, find.text('Explore').last);
       final search = find.byType(TextField);
       await waitFor(tester, search);
@@ -161,6 +168,7 @@ void main() {
         'tourist.a@example.invalid',
         touristPassword,
       );
+      await skipOnboarding(tester);
       await waitFor(tester, find.byTooltip('Profil'));
 
       await tapVisible(tester, find.text('Explore').last);
@@ -227,6 +235,7 @@ void main() {
         'tourist.a@example.invalid',
         touristPassword,
       );
+      await skipOnboarding(tester);
       await waitFor(tester, find.byTooltip('Profil'));
       await tapVisible(tester, find.text('Rewards'));
       await tapVisible(tester, find.text('Riwayat'));

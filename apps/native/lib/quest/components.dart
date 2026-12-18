@@ -139,9 +139,14 @@ String displayWita(String value) {
 }
 
 class QuestReveal extends StatelessWidget {
-  const QuestReveal({super.key, required this.child});
+  const QuestReveal({
+    super.key,
+    required this.child,
+    this.travel = const Offset(0, 10),
+  });
 
   final Widget child;
+  final Offset travel;
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +158,7 @@ class QuestReveal extends StatelessWidget {
       builder: (_, progress, child) => Opacity(
         opacity: progress,
         child: Transform.translate(
-          offset: Offset(0, 10 * (1 - progress)),
+          offset: travel * (1 - progress),
           child: child,
         ),
       ),
