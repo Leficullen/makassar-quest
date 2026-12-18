@@ -264,7 +264,9 @@ class _CampaignDetailState extends State<_CampaignDetail> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Klaim voucher simulasi?'),
+        title: Text(
+          data['isDemo'] == true ? 'Klaim voucher simulasi?' : 'Klaim voucher?',
+        ),
         content: Text(data['title'] as String),
         actions: [
           TextButton(
@@ -477,10 +479,12 @@ class _VoucherDetailState extends State<VoucherDetail>
                 ),
               ),
               if (token != null)
-                const Padding(
-                  padding: EdgeInsets.all(16),
+                Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Text(
-                    'Tunjukkan QR atau kode ke merchant demo. Voucher simulasi hanya bisa ditukar sekali.',
+                    voucher['isDemo'] == true
+                        ? 'Tunjukkan QR atau kode ke merchant simulasi. Voucher ini hanya bisa ditukar sekali.'
+                        : 'Tunjukkan QR atau kode ke merchant. Voucher ini hanya bisa ditukar sekali.',
                   ),
                 ),
             ],

@@ -45,6 +45,7 @@ class _MerchantScreenState extends State<MerchantScreen> {
               builder: (_) => const CodeScanner(
                 title: 'Scan QR Voucher',
                 manualLabel: 'Kode voucher',
+                isDemo: true,
               ),
             ),
           )

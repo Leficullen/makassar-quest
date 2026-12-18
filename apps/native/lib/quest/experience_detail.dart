@@ -50,13 +50,14 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
         ? await Navigator.push<String>(
             context,
             MaterialPageRoute(
-              builder: (_) => const CodeScanner(
+              builder: (_) => CodeScanner(
                 title: 'Scan QR check-in',
-                manualLabel: 'Kode check-in simulasi',
+                manualLabel: 'Kode check-in',
+                isDemo: item.isDemo,
               ),
             ),
           )
-        : await enterCode(context, 'Kode check-in simulasi');
+        : await enterCode(context, 'Kode check-in');
     if (code == null || !mounted) return;
     setState(() => _checking = true);
     try {
@@ -68,7 +69,13 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
       if (mounted) {
         setState(() => _verified = true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Kunjungan terverifikasi · SIMULASI')),
+          SnackBar(
+            content: Text(
+              item.isDemo
+                  ? 'Kunjungan terverifikasi · SIMULASI'
+                  : 'Kunjungan terverifikasi',
+            ),
+          ),
         );
       }
     } on Exception catch (error) {
@@ -172,7 +179,11 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
             child: const Text('Ambil foto untuk stamp'),
           ),
           if (_verified) ...[
-            const Text('Kunjungan terverifikasi · SIMULASI'),
+            Text(
+              item.isDemo
+                  ? 'Kunjungan terverifikasi · SIMULASI'
+                  : 'Kunjungan terverifikasi',
+            ),
             TextButton(
               onPressed: widget.next,
               child: const Text('Penemuan berikutnya'),
@@ -184,7 +195,11 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
                 _visit = _readVisit();
               }),
               builder: (verified) => verified
-                  ? const Text('Kunjungan terverifikasi · SIMULASI')
+                  ? Text(
+                      item.isDemo
+                          ? 'Kunjungan terverifikasi · SIMULASI'
+                          : 'Kunjungan terverifikasi',
+                    )
                   : const SizedBox.shrink(),
             ),
             if (item.isDemo) ...[
