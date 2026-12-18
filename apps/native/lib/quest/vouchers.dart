@@ -399,6 +399,25 @@ class _VoucherDetailState extends State<VoucherDetail>
       future: _voucher,
       retry: _refresh,
       builder: (voucher) {
+        if (voucher['status'] == 'EXPIRED') {
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+            children: [
+              const SimulationLabel(),
+              QuestFeedback(
+                art: 'empty-rewards',
+                title: 'Voucher sudah kedaluwarsa',
+                message:
+                    'Berlaku sampai ${displayWita(voucher['expiresAt'] as String)}.',
+              ),
+              const SizedBox(height: 28),
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Lihat Reward Lain'),
+              ),
+            ],
+          );
+        }
         final token = voucher['token'] as String?;
         return RefreshIndicator(
           onRefresh: () async {

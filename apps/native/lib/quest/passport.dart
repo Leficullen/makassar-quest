@@ -26,6 +26,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
   String? _selection;
   bool _consent = false;
   bool _busy = false;
+  bool _uploading = false;
   String? _error;
 
   @override
@@ -98,6 +99,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
     if (photo == null || bytes == null || !_consent) return;
     setState(() {
       _busy = true;
+      _uploading = true;
       _error = null;
     });
     try {
@@ -121,7 +123,12 @@ class _CaptureScreenState extends State<CaptureScreen> {
     } on Exception catch (error) {
       if (mounted) setState(() => _error = failureText(error));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _uploading = false;
+        });
+      }
     }
   }
 
@@ -155,110 +162,133 @@ class _CaptureScreenState extends State<CaptureScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Tangkap kenangan')),
-    body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        if (widget.experience?.isDemo == true) const SimulationLabel(),
-        if (widget.experience != null) Text(widget.experience!.name),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: ColoredBox(
-            color: questBrown,
-            child: SizedBox(
-              height: 280,
-              child: _photo == null
-                  ? const Center(
-                      child: Icon(
-                        Icons.photo_camera_outlined,
-                        size: 72,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Image.memory(
-                      _preview!,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const Center(
-                        child: Text(
-                          'Pratinjau tidak tersedia.',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
-                    ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (_busy) const LinearProgressIndicator(),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(_error!, style: const TextStyle(color: questMaroon)),
-          ),
-        if (_recognition == null) ...[
-          FilledButton.icon(
-            onPressed: _busy ? null : () => _pick(ImageSource.camera),
-            icon: const Icon(Icons.photo_camera_outlined),
-            label: Text(_photo == null ? 'Ambil foto' : 'Ambil ulang'),
-          ),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : () => _pick(ImageSource.gallery),
-            icon: const Icon(Icons.photo_library_outlined),
-            label: const Text('Pilih dari galeri'),
-          ),
-          if (_photo != null) ...[
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _consent,
-              onChanged: _busy
-                  ? null
-                  : (value) => setState(() => _consent = value ?? false),
-              title: const Text(
-                'Saya setuju foto ini diproses untuk mengenali pengalaman.',
+    appBar: AppBar(
+      title: Text(
+        _recognition == null ? 'Tangkap kenangan' : 'Hasil pengenalan',
+      ),
+    ),
+    body: _uploading
+        ? ListView(
+            padding: const EdgeInsets.fromLTRB(24, 44, 24, 24),
+            children: const [
+              QuestFeedback(
+                art: 'recognition-processing',
+                title: 'Qoqo sedang mencari tahu',
+                message:
+                    'Kami sedang memeriksa pengalaman yang cocok dengan fotomu.',
               ),
-              subtitle: const Text(
-                'Foto dapat diproses oleh Gemini. Kenangan privat disimpan setelah konfirmasi.',
-              ),
-            ),
-            FilledButton(
-              onPressed: _busy || !_consent ? null : _upload,
-              child: const Text('Kenali foto'),
-            ),
-          ],
-        ] else ...[
-          Text(_recognition!['message'] as String),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _selection,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Pilih pengalaman'),
-            items: [
-              for (final item in _catalog)
-                DropdownMenuItem(
-                  value: item.id,
-                  child: Text(
-                    item.isDemo ? '${item.name} · SIMULASI' : item.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+              SizedBox(height: 20),
+              QuestArt('processing-dots', width: 60, height: 18),
+            ],
+          )
+        : ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (widget.experience?.isDemo == true) const SimulationLabel(),
+              if (widget.experience != null) Text(widget.experience!.name),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: ColoredBox(
+                  color: questBrown,
+                  child: SizedBox(
+                    height: 280,
+                    child: _photo == null
+                        ? const Center(
+                            child: Icon(
+                              Icons.photo_camera_outlined,
+                              size: 72,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Image.memory(
+                            _preview!,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Center(
+                              child: Text(
+                                'Pratinjau tidak tersedia.',
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ),
                   ),
                 ),
+              ),
+              const SizedBox(height: 16),
+              if (_busy) const LinearProgressIndicator(),
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(color: questMaroon),
+                  ),
+                ),
+              if (_recognition == null) ...[
+                FilledButton.icon(
+                  onPressed: _busy ? null : () => _pick(ImageSource.camera),
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: Text(_photo == null ? 'Ambil foto' : 'Ambil ulang'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _pick(ImageSource.gallery),
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: const Text('Pilih dari galeri'),
+                ),
+                if (_photo != null) ...[
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _consent,
+                    onChanged: _busy
+                        ? null
+                        : (value) => setState(() => _consent = value ?? false),
+                    title: const Text(
+                      'Saya setuju foto ini diproses untuk mengenali pengalaman.',
+                    ),
+                    subtitle: const Text(
+                      'Foto dapat diproses oleh Gemini. Kenangan privat disimpan setelah konfirmasi.',
+                    ),
+                  ),
+                  FilledButton(
+                    onPressed: _busy || !_consent ? null : _upload,
+                    child: const Text('Kenali foto'),
+                  ),
+                ],
+              ] else ...[
+                Text(_recognition!['message'] as String),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _selection,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Pilih pengalaman',
+                  ),
+                  items: [
+                    for (final item in _catalog)
+                      DropdownMenuItem(
+                        value: item.id,
+                        child: Text(
+                          item.isDemo ? '${item.name} · SIMULASI' : item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: _busy
+                      ? null
+                      : (value) => setState(() => _selection = value),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: _busy || _selection == null ? null : _confirm,
+                  child: const Text('Konfirmasi dan simpan kenangan'),
+                ),
+                TextButton(
+                  onPressed: _busy ? null : () => _pick(ImageSource.gallery),
+                  child: const Text('Ganti foto'),
+                ),
+              ],
             ],
-            onChanged: _busy
-                ? null
-                : (value) => setState(() => _selection = value),
           ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _busy || _selection == null ? null : _confirm,
-            child: const Text('Konfirmasi dan simpan kenangan'),
-          ),
-          TextButton(
-            onPressed: _busy ? null : () => _pick(ImageSource.gallery),
-            child: const Text('Ganti foto'),
-          ),
-        ],
-      ],
-    ),
   );
 }
 
