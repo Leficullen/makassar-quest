@@ -4,7 +4,7 @@ This file provides context about the project for AI assistants.
 
 ## Project overview
 
-Makassar Quest adalah aplikasi Flutter/Dart Android-first dengan Express/TypeScript, PostgreSQL/Prisma, Better Auth, REST/OpenAPI dan Zod. Bun dan Turborepo mengelola workspace. Integrasi produk mencakup Gemini, Google Maps dan Cloudinary. Docker dan Nginx melayani rencana deployment backend.
+Makassar Quest adalah aplikasi Flutter/Dart Android-first dengan Express/TypeScript, PostgreSQL/Prisma, Better Auth, REST/OpenAPI dan Zod. Bun dan Turborepo mengelola workspace. Integrasi produk mencakup Gemini, Google Maps, Cloudflare R2 dan Cloudinary untuk foto lama. Docker dan Nginx melayani rencana deployment backend.
 
 Baca [Blueprint](docs/README.md), [OpenAPI produk](docs/openapi.json), [aturan bisnis](docs/03_BUSINESS_LOGIC.md), [rencana eksekusi](docs/06_HACKING_DAY_TASKS.md) dan [prompt specialist](prompts/README.md). Development boleh dimulai sebelum Hacking Day. Hacking Day difokuskan pada penyempurnaan produk, QA, demo dan submission.
 
@@ -24,9 +24,9 @@ Gunakan prefix `feat/` untuk branch feature dan specialist di repo ini.
 ## Batas implementasi
 
 - Pertahankan scaffold Express, Flutter dan paket yang berfungsi. Kontrak produk ada di `docs/openapi.json`. Kontrak contoh scaffold ada di `packages/api/src/openapi.json`.
-- Better Auth memakai satu sesi PostgreSQL dan Bearer token opaque. Backend menentukan role, status akun dan scope merchant. Flutter memulihkan sesi lewat `me` dan menyimpan credential di secure storage.
+- Better Auth memakai satu sesi PostgreSQL dan Bearer token opaque. Backend menentukan role, status akun dan scope merchant. Flutter memulihkan sesi lewat `me` dan menyimpan credential di secure storage. CORS_ORIGIN menerima origin HTTP(S) yang dipisahkan koma untuk Express dan trusted origins Better Auth. Login Google web menggunakan tombol Google Identity Services melalui `google_sign_in_web`; build Pages menerima repository variable `GOOGLE_SERVER_CLIENT_ID` sebagai Client ID OAuth Web.
 - Gunakan fixture sintetis di `docs/demo.seed.json`, database demo/test terisolasi dan label SIMULASI. Stamp berasal dari konfirmasi foto, sedangkan eligibility reward bergantung pada verified visit. Claim dan redemption harus atomik.
-- Simpan rahasia di luar Git. Foto melewati staging privat selama maksimal 15 menit dan normalisasi dengan Sharp. Foto yang telah dikonfirmasi memakai Cloudinary privat atau penyimpanan lokal untuk demo nonproduksi, dengan akses lewat proxy Bearer. Validasi perubahan dengan perintah yang sesuai dan catat hasil aktual. Minta konfirmasi sebelum perubahan mendasar, deployment eksternal, atau operasi database destruktif.
+- Simpan rahasia di luar Git. Foto melewati staging privat selama maksimal 15 menit dan normalisasi dengan Sharp. Foto yang telah dikonfirmasi memakai R2 privat saat dikonfigurasi, Cloudinary privat untuk kompatibilitas, atau penyimpanan lokal untuk demo nonproduksi, dengan akses lewat proxy Bearer. Validasi perubahan dengan perintah yang sesuai dan catat hasil aktual. Minta konfirmasi sebelum perubahan mendasar, deployment eksternal, atau operasi database destruktif.
 
 ## Perintah relevan
 

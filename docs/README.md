@@ -12,7 +12,7 @@ Blueprint v1 direkonsiliasi pada 17 Desember 2026 dengan scaffold Better Fullsta
 
 ## Pemetaan implementasi
 
-- Express di `apps/server` memiliki route, middleware, Cloudinary, dan integrasi Gemini. Flutter di `apps/native` memiliki transport HTTP, sesi lokal, UI dan Google Maps.
+- Express di `apps/server` memiliki route, middleware, penyimpanan privat R2/Cloudinary, dan integrasi Gemini. Flutter di `apps/native` memiliki transport HTTP, sesi lokal, UI dan Google Maps.
 - Model dan migrasi berada di `packages/db/prisma`. Better Auth tetap di `packages/auth` dengan adapter Prisma yang tersedia. Konfigurasi server bersama ada di `packages/env`.
 - `docs/openapi.json` mendefinisikan kontrak produk `/api/v1`. `packages/api/src/openapi.json` berisi kontrak scaffold. `docs/demo.seed.json` adalah input importer di `packages/db`.
 - Ikuti [kepemilikan dan batas file](../AGENTS.md) serta [handoff agent](../prompts/README.md). Saat mengimplementasikan layar, cocokkan dengan node Figma dari pemetaan UI dan minta persetujuan desain untuk variasi tanpa frame.

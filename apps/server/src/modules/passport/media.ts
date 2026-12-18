@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { env } from "@makassar-quest/env/server";
 import sharp from "sharp";
+import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { ApiError } from "../../http";
 import { cloudinary, uploadFile } from "../../lib/storage";
 
@@ -14,6 +15,20 @@ const databaseNamespace = createHash("sha256").update(env.DATABASE_URL).digest("
 const mediaRoot = resolve(process.env.MQ_MEDIA_DIRECTORY || join(tmpdir(), "makassar-quest", databaseNamespace));
 const stagingDirectory = join(mediaRoot, "staging");
 const localDirectory = join(mediaRoot, "private");
+const r2Values = [process.env.R2_ENDPOINT, process.env.R2_BUCKET, process.env.R2_ACCESS_KEY_ID, process.env.R2_SECRET_ACCESS_KEY];
+if (r2Values.some(Boolean) && !r2Values.every(Boolean)) {
+  throw new Error("Set all R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY values.");
+}
+const r2 = r2Values.every(Boolean) ? new S3Client({
+  region: "auto",
+  endpoint: process.env.R2_ENDPOINT,
+  credentials: {
+    accessKeyId: process.env.R2_ACCESS_KEY_ID!,
+    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
+  },
+  requestHandler: { requestTimeout: 10_000 },
+  maxAttempts: 2,
+}) : null;
 const hasCloudinary = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
 
 async function storageDirectory(path: string) {
@@ -73,6 +88,20 @@ export function schedulePhotoCleanup() {
 }
 
 export async function savePrivatePhoto(id: string, photo: Buffer) {
+  if (r2) {
+    try {
+      const key = `memories/${id}.jpg`;
+      await r2.send(new PutObjectCommand({
+        Bucket: process.env.R2_BUCKET!,
+        Key: key,
+        Body: photo,
+        ContentType: "image/jpeg",
+      }), { abortSignal: AbortSignal.timeout(10_000) });
+      return `r2:${key}`;
+    } catch {
+      throw new ApiError(503, "SERVICE_UNAVAILABLE", "Foto belum dapat disimpan. Coba lagi.");
+    }
+  }
   if (hasCloudinary) {
     try {
       const result = await uploadFile(`data:image/jpeg;base64,${photo.toString("base64")}`, {
@@ -96,6 +125,15 @@ export async function readPrivatePhoto(reference: string): Promise<Buffer> {
   if (reference.startsWith("local:")) return readFile(join(localDirectory, reference.slice(6)));
 
   try {
+    if (reference.startsWith("r2:")) {
+      if (!r2) throw new Error("R2 not configured");
+      const result = await r2.send(new GetObjectCommand({
+        Bucket: process.env.R2_BUCKET!,
+        Key: reference.slice(3),
+      }), { abortSignal: AbortSignal.timeout(10_000) });
+      if (!result.Body) throw new Error("Missing media body");
+      return Buffer.from(await result.Body.transformToByteArray());
+    }
     if (!reference.startsWith("cloud:") || !hasCloudinary) throw new Error("Unknown media reference");
     const url = cloudinary.utils.private_download_url(reference.slice(6), "jpg", {
       type: "authenticated", expires_at: Math.floor(Date.now() / 1000) + 60,
