@@ -1,4 +1,5 @@
 import 'package:better_fullstack_app/main.dart' as app;
+import 'package:better_fullstack_app/quest/launch_screens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -11,7 +12,8 @@ void main() {
     tester,
   ) async {
     app.main();
-    await tester.pumpAndSettle();
+    await tester.pump();
+    expect(find.byType(QuestSplash), findsOneWidget);
     final guest = find.text('Mulai Jelajahi');
     await waitFor(tester, guest);
     await tester.ensureVisible(guest);
