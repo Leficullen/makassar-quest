@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'auth_screen.dart';
 import 'health_client.dart';
 import 'quest/components.dart';
+import 'quest/mobile_frame.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
@@ -22,6 +23,8 @@ class BetterFullstackApp extends StatelessWidget {
     return MaterialApp(
       title: 'Makassar Quest',
       debugShowCheckedModeBanner: false,
+      builder: (context, child) =>
+          MobileFrame(child: child ?? const SizedBox.shrink()),
 
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: questMaroon).copyWith(
