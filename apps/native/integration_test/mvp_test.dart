@@ -89,14 +89,8 @@ Future<void> savePhoto(WidgetTester tester) async {
     capture,
     find.text('Konfirmasi dan simpan kenangan'),
   );
-  await waitFor(tester, find.text('Stamp baru terkoleksi'));
-  await tapVisible(
-    tester,
-    find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.text('Paspor'),
-    ),
-  );
+  await waitFor(tester, find.text('New Discovery!'));
+  await tapVisible(tester, find.text('Lihat Passport'));
   await waitFor(tester, find.text('1 dari 12 penemuan'));
 }
 

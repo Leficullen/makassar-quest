@@ -120,29 +120,57 @@ class _QuestShellState extends State<QuestShell> {
     );
     if (result == null || !mounted) return;
     final isNew = result['isNewStamp'] == true;
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(isNew ? 'Stamp baru terkoleksi' : 'Kenangan tersimpan'),
-        content: Text(
-          isNew
-              ? (result['stamp'] as Json)['name'] as String
-              : 'Foto ditambahkan ke stamp yang sudah ada.',
+    final stamp = result['stamp'] as Json;
+    final choice = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          backgroundColor: isNew ? questCream : questSurface,
+          appBar: AppBar(backgroundColor: isNew ? questCream : questSurface),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+            children: [
+              QuestFeedback(
+                art: isNew ? 'stamp-celebration' : 'duplicate-stamp',
+                title: isNew ? 'New Discovery!' : 'Stamp ini sudah kamu punya',
+                message: isNew
+                    ? 'Pengalaman ini berhasil ditambahkan ke paspor-mu.'
+                    : 'Foto baru berhasil ditambahkan sebagai kenangan.',
+                details: QuestCard(
+                  child: Row(
+                    children: [
+                      const QuestArt('stamp-taste', width: 54, height: 54),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          stamp['name'] as String,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          bottomNavigationBar: SafeArea(
+            minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, 'passport'),
+                  child: const Text('Lihat Passport'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => Navigator.pop(context, 'next'),
+                  child: const Text('Lanjut Jelajahi'),
+                ),
+              ],
+            ),
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Lewati'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, 'passport'),
-            child: const Text('Paspor'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, 'next'),
-            child: const Text('Penemuan berikutnya'),
-          ),
-        ],
       ),
     );
     if (!mounted) return;
@@ -280,11 +308,18 @@ class _QuestShellState extends State<QuestShell> {
         children: [
           if (widget.authError != null)
             Text(widget.authError!, style: const TextStyle(color: questMaroon)),
-          Expanded(child: pages[_tab]),
+          Expanded(
+            child: QuestReveal(key: ValueKey(_tab), child: pages[_tab]),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         backgroundColor: Colors.white,
+        height: 72,
+        indicatorColor: const Color(0xfffbe5ab),
+        animationDuration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 240),
         selectedIndex: _tab >= 2 ? _tab + 1 : _tab,
         onDestinationSelected: (index) {
           if (index == 2) {
@@ -293,28 +328,36 @@ class _QuestShellState extends State<QuestShell> {
             setState(() => _tab = index > 2 ? index - 1 : index);
           }
         },
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: QuestArt('home', width: 20, height: 20),
             label: 'Home',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: QuestArt('explore', width: 20, height: 20),
             label: 'Explore',
           ),
           NavigationDestination(
-            icon: CircleAvatar(
-              radius: 19,
-              backgroundColor: questMaroon,
-              child: QuestArt('capture', width: 22, height: 22),
+            icon: DecoratedBox(
+              decoration: BoxDecoration(
+                color: questMaroon,
+                shape: BoxShape.circle,
+                border: Border.all(color: questGold, width: 3),
+              ),
+              child: const SizedBox.square(
+                dimension: 44,
+                child: Center(
+                  child: QuestArt('capture', width: 22, height: 22),
+                ),
+              ),
             ),
             label: 'Capture',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: QuestArt('passport', width: 20, height: 20),
             label: 'Paspor',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: QuestArt('rewards', width: 20, height: 20),
             label: 'Rewards',
           ),

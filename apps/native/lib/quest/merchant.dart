@@ -70,7 +70,54 @@ class _MerchantScreenState extends State<MerchantScreen> {
       );
       if (mounted) _refresh();
     } on Exception catch (error) {
-      if (mounted) setState(() => _error = failureText(error));
+      if (!mounted) return;
+      if (error is QuestFailure &&
+          (error.statusCode == 404 ||
+              error.statusCode == 409 ||
+              error.statusCode == 410 ||
+              error.statusCode == 403)) {
+        final retry = await Navigator.of(context).push<String>(
+          MaterialPageRoute(
+            builder: (context) => Scaffold(
+              appBar: AppBar(title: const Text('Hasil Verifikasi')),
+              body: ListView(
+                padding: const EdgeInsets.all(24),
+                children: [
+                  const SimulationLabel(),
+                  QuestFeedback(
+                    art: 'voucher-error',
+                    title: 'Voucher tidak bisa ditukar',
+                    message: error.message,
+                  ),
+                ],
+              ),
+              bottomNavigationBar: SafeArea(
+                minimum: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilledButton(
+                      onPressed: () => Navigator.pop(context, 'scan'),
+                      child: const Text('Scan Ulang'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, 'manual'),
+                      child: const Text('Input Kode Manual'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        if (retry != null && mounted) {
+          setState(() => _validating = false);
+          await _receiveCode(scan: retry == 'scan');
+        }
+      } else {
+        setState(() => _error = failureText(error));
+      }
     } finally {
       if (mounted) setState(() => _validating = false);
     }
@@ -300,12 +347,44 @@ class _RedeemVoucherState extends State<_RedeemVoucher> {
   @override
   Widget build(BuildContext context) {
     final result = _result;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          result == null ? 'Verifikasi voucher' : 'Penukaran berhasil',
+    if (result != null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            const SimulationLabel(),
+            QuestFeedback(
+              art: 'redeem-qoqo',
+              title: 'Penukaran berhasil',
+              message:
+                  'Voucher ${widget.initial['title']} sudah ditandai terpakai.',
+              details: QuestCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Waktu  ${displayWita(result['redeemedAt'] as String)}',
+                    ),
+                    Text('Ditukar di  ${widget.initial['merchantName']}'),
+                    const Text('Status  Terpakai'),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
-      ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.all(16),
+          child: FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Kembali ke merchant'),
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('Verifikasi voucher')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -321,39 +400,26 @@ class _RedeemVoucherState extends State<_RedeemVoucher> {
                 ),
                 Text(widget.initial['merchantName'] as String),
                 const SizedBox(height: 12),
-                if (result == null) ...[
-                  const Text('Voucher valid dan belum dipakai'),
-                  Text(
-                    'Berlaku sampai ${displayWita(widget.initial['expiresAt'] as String)}',
-                  ),
-                ] else
-                  Text(
-                    'Ditukar ${displayWita(result['redeemedAt'] as String)}',
-                  ),
+                const Text('Voucher valid dan belum dipakai'),
+                Text(
+                  'Berlaku sampai ${displayWita(widget.initial['expiresAt'] as String)}',
+                ),
               ],
             ),
           ),
           const SizedBox(height: 16),
           if (_error != null)
             Text(_error!, style: const TextStyle(color: questMaroon)),
-          if (result == null) ...[
-            const Text(
-              'Setelah dikonfirmasi, voucher tidak dapat dipakai lagi.',
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _busy ? null : _redeem,
-              child: Text(_busy ? 'Memproses…' : 'Konfirmasi penukaran'),
-            ),
-            TextButton(
-              onPressed: _busy ? null : () => Navigator.pop(context),
-              child: const Text('Batal'),
-            ),
-          ] else
-            FilledButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Kembali ke merchant'),
-            ),
+          const Text('Setelah dikonfirmasi, voucher tidak dapat dipakai lagi.'),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: _busy ? null : _redeem,
+            child: Text(_busy ? 'Memproses…' : 'Konfirmasi penukaran'),
+          ),
+          TextButton(
+            onPressed: _busy ? null : () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
         ],
       ),
     );
