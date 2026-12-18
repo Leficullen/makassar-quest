@@ -107,8 +107,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           if (user != null) ...[
             const SizedBox(height: 16),
-            QuestCard(
-              padding: EdgeInsets.zero,
+            _ProfileCard(
               child: FutureBuilder<Json>(
                 future: _passport,
                 builder: (context, snapshot) {
@@ -135,8 +134,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ],
           const SizedBox(height: 16),
-          QuestCard(
-            padding: EdgeInsets.zero,
+          _ProfileCard(
             child: Column(
               children: [
                 ListTile(
@@ -218,6 +216,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+}
+
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => QuestCard(
+    padding: EdgeInsets.zero,
+    child: Material(
+      type: MaterialType.transparency,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    ),
+  );
 }
 
 class _ProfileInterest extends StatelessWidget {
