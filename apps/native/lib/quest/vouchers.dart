@@ -127,10 +127,14 @@ class _RewardsScreenState extends State<RewardsScreen> {
                 itemCount: items.isEmpty ? 1 : items.length,
                 itemBuilder: (_, index) {
                   if (items.isEmpty) {
-                    return const Center(
-                      child: Text(
-                        'Belum ada reward atau voucher di bagian ini.',
-                      ),
+                    return QuestFeedback(
+                      art: 'empty-rewards',
+                      title: _section == 0
+                          ? 'Belum ada reward'
+                          : 'Belum ada voucher',
+                      message: _section == 0
+                          ? 'Reward muncul saat ada merchant yang berpartisipasi.'
+                          : 'Voucher akan muncul setelah kamu melakukan klaim.',
                     );
                   }
                   final item = items[index];

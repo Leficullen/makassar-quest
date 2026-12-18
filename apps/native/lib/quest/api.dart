@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
-import 'package:image_picker/image_picker.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -50,10 +49,12 @@ class QuestApi {
     return _send(request);
   }
 
-  Future<Json> recognize(XFile image) async {
+  Future<Json> recognize({required String filename, required Uint8List bytes}) {
     final request = http.MultipartRequest('POST', _uri('recognitions'));
     request.fields['consent'] = 'true';
-    request.files.add(await http.MultipartFile.fromPath('image', image.path));
+    request.files.add(
+      http.MultipartFile.fromBytes('image', bytes, filename: filename),
+    );
     return _send(request);
   }
 

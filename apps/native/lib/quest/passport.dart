@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -20,6 +20,7 @@ class CaptureScreen extends StatefulWidget {
 class _CaptureScreenState extends State<CaptureScreen> {
   final _picker = ImagePicker();
   XFile? _photo;
+  Uint8List? _preview;
   Json? _recognition;
   List<Experience> _catalog = [];
   String? _selection;
@@ -34,10 +35,11 @@ class _CaptureScreenState extends State<CaptureScreen> {
   }
 
   Future<void> _restorePhoto() async {
+    if (kIsWeb) return;
     try {
       final response = await _picker.retrieveLostData();
       if (mounted && _photo == null && response.files?.isNotEmpty == true) {
-        setState(() => _photo = response.files!.first);
+        await _setPhoto(response.files!.first);
       }
     } on Exception {
       if (mounted) {
@@ -61,12 +63,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
         imageQuality: 85,
       );
       if (!mounted || photo == null) return;
-      setState(() {
-        _photo = photo;
-        _recognition = null;
-        _selection = null;
-        _consent = false;
-      });
+      await _setPhoto(photo);
     } on Exception {
       if (mounted) {
         setState(
@@ -79,21 +76,38 @@ class _CaptureScreenState extends State<CaptureScreen> {
     }
   }
 
+  Future<void> _setPhoto(XFile photo) async {
+    if (await photo.length() > 5 * 1024 * 1024) {
+      if (mounted) setState(() => _error = 'Ukuran foto maksimal 5 MB.');
+      return;
+    }
+    final bytes = await photo.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _photo = photo;
+      _preview = bytes;
+      _recognition = null;
+      _selection = null;
+      _consent = false;
+    });
+  }
+
   Future<void> _upload() async {
     final photo = _photo;
-    if (photo == null || !_consent) return;
+    final bytes = _preview;
+    if (photo == null || bytes == null || !_consent) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      if (await photo.length() > 5 * 1024 * 1024) {
-        throw const QuestFailure('Ukuran foto maksimal 5 MB.');
-      }
       final catalog = jsonItems(
         await widget.api.get('experiences', {'limit': '50'}),
       ).map(Experience.new).toList();
-      final result = await widget.api.recognize(photo);
+      final result = await widget.api.recognize(
+        filename: photo.name,
+        bytes: bytes,
+      );
       final candidates = (result['candidateIds'] as List).cast<String>();
       String? suggested = widget.experience?.id;
       if (candidates.isNotEmpty) suggested = candidates.first;
@@ -161,7 +175,16 @@ class _CaptureScreenState extends State<CaptureScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : Image.file(File(_photo!.path), fit: BoxFit.contain),
+                  : Image.memory(
+                      _preview!,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Center(
+                        child: Text(
+                          'Pratinjau tidak tersedia.',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ),
             ),
           ),
         ),
@@ -286,6 +309,25 @@ class _PassportScreenState extends State<PassportScreen> {
       };
       final count = passport['collectedCount'] as int;
       final total = passport['totalCollectibles'] as int;
+      if (count == 0) {
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
+          children: [
+            const QuestFeedback(
+              art: 'empty-passport',
+              title: 'Paspormu masih kosong',
+              message:
+                  'Temukan satu pengalaman lokal untuk mengisi halaman pertama.',
+            ),
+            const SizedBox(height: 28),
+            FilledButton(
+              onPressed: widget.explore,
+              child: const Text('Mulai Jelajahi'),
+            ),
+          ],
+        );
+      }
+
       final groups = <String, List<Experience>>{};
       for (final item in catalog) {
         groups
@@ -349,13 +391,6 @@ class _PassportScreenState extends State<PassportScreen> {
               onPressed: widget.explore,
               child: const Text('Lanjut jelajahi'),
             ),
-            if (count == 0)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  'Belum ada stamp. Konfirmasi foto untuk mengisi paspor.',
-                ),
-              ),
             const SizedBox(height: 8),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,

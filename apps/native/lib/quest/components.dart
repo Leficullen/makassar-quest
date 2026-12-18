@@ -131,3 +131,65 @@ String displayWita(String value) {
   return '${two(time.day)}/${two(time.month)}/${time.year} '
       '${two(time.hour)}:${two(time.minute)} WITA';
 }
+
+class QuestReveal extends StatelessWidget {
+  const QuestReveal({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 330),
+      curve: Curves.easeOutCubic,
+      builder: (_, progress, child) => Opacity(
+        opacity: progress,
+        child: Transform.translate(
+          offset: Offset(0, 10 * (1 - progress)),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class QuestFeedback extends StatelessWidget {
+  const QuestFeedback({
+    super.key,
+    required this.art,
+    required this.title,
+    required this.message,
+    this.details,
+  });
+
+  final String art;
+  final String title;
+  final String message;
+  final Widget? details;
+
+  @override
+  Widget build(BuildContext context) => QuestReveal(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        QuestArt(art, height: 184, width: 195),
+        const SizedBox(height: 20),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.headlineSmall,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 10),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: questMuted, fontSize: 16, height: 1.45),
+        ),
+        if (details != null) ...[const SizedBox(height: 14), details!],
+      ],
+    ),
+  );
+}
