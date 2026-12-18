@@ -40,6 +40,7 @@ class _QuestShellState extends State<QuestShell> {
   int _catalogVersion = 0;
   String? _category;
   Json _guestPreferences = emptyPreferences;
+  Json? _discoveryLocation;
   bool get _tourist => widget.user != null && !widget.user!.isMerchant;
 
   void _requireLogin() {
@@ -71,7 +72,7 @@ class _QuestShellState extends State<QuestShell> {
   }
 
   Future<void> _preferences() async {
-    final result = await Navigator.push<Json>(
+    final result = await Navigator.push<PreferenceResult>(
       context,
       MaterialPageRoute(
         builder: (_) => PreferencesScreen(
@@ -82,7 +83,8 @@ class _QuestShellState extends State<QuestShell> {
     );
     if (result != null && mounted) {
       setState(() {
-        if (!_tourist) _guestPreferences = result;
+        if (!_tourist) _guestPreferences = result.preferences;
+        _discoveryLocation = result.location;
         _discoveryVersion++;
       });
     }
@@ -98,6 +100,7 @@ class _QuestShellState extends State<QuestShell> {
           body: DiscoveryScreen(
             api: widget.api,
             next: true,
+            initialLocation: _discoveryLocation,
             onOpen: _open,
             onExplore: (category) {
               Navigator.of(context).popUntil((route) => route.isFirst);
@@ -259,6 +262,7 @@ class _QuestShellState extends State<QuestShell> {
         onOpen: _open,
         onExplore: _explore,
         onPreferences: _preferences,
+        initialLocation: _discoveryLocation,
         guestPreferences: _tourist ? null : _guestPreferences,
       ),
       CatalogScreen(

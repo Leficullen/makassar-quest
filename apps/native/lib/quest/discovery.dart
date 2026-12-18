@@ -15,6 +15,34 @@ const emptyPreferences = <String, dynamic>{
   'travelStyle': null,
 };
 
+Future<Json> readDiscoveryLocation() async {
+  if (!await Geolocator.isLocationServiceEnabled()) {
+    throw const QuestFailure(
+      'Lokasi perangkat mati. Kamu tetap bisa memilih area dari preferensi.',
+    );
+  }
+  var permission = await Geolocator.checkPermission();
+  if (permission == LocationPermission.denied) {
+    permission = await Geolocator.requestPermission();
+  }
+  if (permission != LocationPermission.always &&
+      permission != LocationPermission.whileInUse) {
+    throw const QuestFailure(
+      'Izin lokasi tidak tersedia. Coba pilih area dari preferensi.',
+    );
+  }
+  final position = await Geolocator.getCurrentPosition(
+    locationSettings: const LocationSettings(
+      accuracy: LocationAccuracy.low,
+      timeLimit: Duration(seconds: 8),
+    ),
+  );
+  return {
+    'latitude': (position.latitude * 1000).round() / 1000,
+    'longitude': (position.longitude * 1000).round() / 1000,
+  };
+}
+
 class DiscoveryScreen extends StatefulWidget {
   const DiscoveryScreen({
     super.key,
@@ -24,6 +52,7 @@ class DiscoveryScreen extends StatefulWidget {
     required this.onPreferences,
     this.next = false,
     this.guestPreferences,
+    this.initialLocation,
   });
 
   final QuestApi api;
@@ -32,6 +61,7 @@ class DiscoveryScreen extends StatefulWidget {
   final VoidCallback onPreferences;
   final bool next;
   final Json? guestPreferences;
+  final Json? initialLocation;
 
   @override
   State<DiscoveryScreen> createState() => _DiscoveryScreenState();
@@ -40,7 +70,7 @@ class DiscoveryScreen extends StatefulWidget {
 class _DiscoveryScreenState extends State<DiscoveryScreen> {
   final _prompt = TextEditingController();
   String? _submitted;
-  Json? _location;
+  late Json? _location = widget.initialLocation;
   bool _locating = false;
   late Future<Json> _data = _load();
 
@@ -80,32 +110,9 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
   Future<void> _useLocation() async {
     setState(() => _locating = true);
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        throw const QuestFailure(
-          'Lokasi perangkat mati. Kamu tetap bisa memilih area dari preferensi.',
-        );
-      }
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission != LocationPermission.always &&
-          permission != LocationPermission.whileInUse) {
-        throw const QuestFailure(
-          'Izin lokasi tidak tersedia. Coba pilih area dari preferensi.',
-        );
-      }
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 8),
-        ),
-      );
+      final location = await readDiscoveryLocation();
       if (!mounted) return;
-      _location = {
-        'latitude': (position.latitude * 1000).round() / 1000,
-        'longitude': (position.longitude * 1000).round() / 1000,
-      };
+      _location = location;
       _refresh();
     } on Exception catch (error) {
       if (mounted) showFailure(context, error);
@@ -303,6 +310,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
   );
 }
 
+typedef PreferenceResult = ({Json preferences, Json? location});
+
 class PreferencesScreen extends StatefulWidget {
   const PreferencesScreen({super.key, required this.api, this.guest});
 
@@ -362,6 +371,8 @@ class _PreferencesFormState extends State<_PreferencesForm> {
     text: widget.initial['area'] as String?,
   );
   late final Json _profile = Map.of(widget.initial);
+  int _step = 0;
+  bool _manualArea = false;
   bool _busy = false;
 
   @override
@@ -380,8 +391,7 @@ class _PreferencesFormState extends State<_PreferencesForm> {
         : null;
   }
 
-  Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
+  Future<void> _save({bool useLocation = false}) async {
     final values = {
       ..._profile,
       'interests': _interests.toList(),
@@ -391,8 +401,14 @@ class _PreferencesFormState extends State<_PreferencesForm> {
     };
     setState(() => _busy = true);
     try {
+      final location = useLocation ? await readDiscoveryLocation() : null;
       final saved = await widget.save(values);
-      if (mounted) Navigator.pop(context, saved);
+      if (mounted) {
+        Navigator.pop<PreferenceResult>(context, (
+          preferences: saved,
+          location: location,
+        ));
+      }
     } on Exception catch (error) {
       if (mounted) showFailure(context, error);
     } finally {
@@ -401,48 +417,94 @@ class _PreferencesFormState extends State<_PreferencesForm> {
   }
 
   Widget _select(String field, String label, Map<String, String> options) =>
-      DropdownButtonFormField<String>(
-        initialValue: _profile[field] as String?,
-        decoration: InputDecoration(labelText: label),
-        items: [
-          const DropdownMenuItem(value: null, child: Text('Lewati')),
-          for (final option in options.entries)
-            DropdownMenuItem(value: option.key, child: Text(option.value)),
-        ],
-        onChanged: _busy ? null : (value) => _profile[field] = value,
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final option in options.entries)
+                  ChoiceChip(
+                    label: Text(option.value),
+                    selected: _profile[field] == option.key,
+                    onSelected: (selected) => setState(() {
+                      _profile[field] = selected ? option.key : null;
+                    }),
+                  ),
+              ],
+            ),
+          ],
+        ),
       );
 
-  @override
-  Widget build(BuildContext context) => Form(
-    key: _form,
-    child: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(
-          'Apa yang kamu suka?',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
+  Widget _interestsStep() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        'Apa yang ingin kamu jelajahi?',
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          const QuestArt('qoqo', width: 72, height: 84),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: QuestCard(
+              child: Text(
+                'Pilih beberapa yang kamu suka. Bisa diubah kapan saja.',
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      LayoutBuilder(
+        builder: (context, constraints) => Wrap(
+          spacing: 12,
+          runSpacing: 12,
           children: [
             for (final category in categoryLabels.entries)
-              FilterChip(
-                label: Text(category.value),
-                selected: _interests.contains(category.key),
-                onSelected: _busy
-                    ? null
-                    : (checked) => setState(() {
-                        if (checked) {
-                          _interests.add(category.key);
-                        } else {
-                          _interests.remove(category.key);
-                        }
-                      }),
+              SizedBox(
+                width: (constraints.maxWidth - 12) / 2,
+                child: FilterChip(
+                  label: SizedBox(
+                    height: 56,
+                    child: Center(
+                      child: Text(category.value, textAlign: TextAlign.center),
+                    ),
+                  ),
+                  selected: _interests.contains(category.key),
+                  onSelected: (selected) => setState(() {
+                    if (selected) {
+                      _interests.add(category.key);
+                    } else {
+                      _interests.remove(category.key);
+                    }
+                  }),
+                ),
               ),
           ],
         ),
-        const SizedBox(height: 12),
+      ),
+    ],
+  );
+
+  Widget _tripStep() => Form(
+    key: _form,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _select('travelerType', 'Kamu siapa?', {
+          'FIRST_TIME': 'Wisatawan pertama kali',
+          'RETURNING': 'Pernah berkunjung',
+          'LOCAL': 'Warga lokal',
+        }),
         TextFormField(
           controller: _duration,
           keyboardType: TextInputType.number,
@@ -461,43 +523,140 @@ class _PreferencesFormState extends State<_PreferencesForm> {
           validator: (value) => _number(value, 0, 2147483647),
         ),
         const SizedBox(height: 12),
-        TextFormField(
-          controller: _area,
-          maxLength: 100,
-          decoration: const InputDecoration(
-            labelText: 'Area pilihan',
-            counterText: '',
-          ),
-        ),
-        const SizedBox(height: 12),
-        _select('travelerType', 'Jenis wisatawan', {
-          'FIRST_TIME': 'Pertama kali',
-          'RETURNING': 'Pernah berkunjung',
-          'LOCAL': 'Warga lokal',
-        }),
-        const SizedBox(height: 12),
-        _select('partyType', 'Teman perjalanan', {
+        _select('partyType', 'Pergi dengan', {
           'SOLO': 'Sendiri',
-          'COUPLE': 'Berdua',
-          'FAMILY': 'Keluarga',
+          'COUPLE': 'Pasangan',
           'FRIENDS': 'Teman',
+          'FAMILY': 'Keluarga',
         }),
-        const SizedBox(height: 12),
-        _select('travelStyle', 'Gaya perjalanan', {
+        _select('travelStyle', 'Gaya jalan', {
           'SPONTANEOUS': 'Spontan',
           'FLEXIBLE': 'Fleksibel',
           'PLANNED': 'Terencana',
         }),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: _busy ? null : _save,
-          child: Text(_busy ? 'Menyimpan…' : 'Simpan preferensi'),
-        ),
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.pop(context),
-          child: const Text('Lewati'),
-        ),
       ],
     ),
+  );
+
+  Widget _locationStep() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const QuestFeedback(
+        art: 'empty-passport',
+        title: 'Temukan yang dekat denganmu',
+        message:
+            'Lokasi dipakai untuk mengurutkan rekomendasi. Sifatnya opsional.',
+      ),
+      if (_manualArea) ...[
+        const SizedBox(height: 18),
+        TextField(
+          controller: _area,
+          maxLength: 100,
+          decoration: const InputDecoration(labelText: 'Area pilihan'),
+        ),
+      ],
+    ],
+  );
+
+  void _advance() {
+    if (_step == 1 && !_form.currentState!.validate()) return;
+    setState(() => _step++);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Langkah ${_step + 1} dari 3'),
+                  const SizedBox(height: 6),
+                  LinearProgressIndicator(
+                    value: (_step + 1) / 3,
+                    minHeight: 9,
+                    borderRadius: BorderRadius.circular(20),
+                    color: questGold,
+                  ),
+                ],
+              ),
+            ),
+            if (_step > 0)
+              TextButton(
+                onPressed: _busy ? null : () => setState(() => _step--),
+                child: const Text('Kembali'),
+              ),
+            TextButton(
+              onPressed: _busy
+                  ? null
+                  : () {
+                      if (_step == 2) {
+                        _save();
+                      } else {
+                        if (_step == 1 && !_form.currentState!.validate()) {
+                          return;
+                        }
+                        setState(() => _step++);
+                      }
+                    },
+              child: const Text('Lewati'),
+            ),
+          ],
+        ),
+      ),
+      Expanded(
+        child: ListView(
+          key: ValueKey(_step),
+          padding: const EdgeInsets.all(16),
+          children: [
+            QuestReveal(
+              child: switch (_step) {
+                0 => _interestsStep(),
+                1 => _tripStep(),
+                _ => _locationStep(),
+              },
+            ),
+          ],
+        ),
+      ),
+      SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton(
+              onPressed: _busy
+                  ? null
+                  : _step < 2
+                  ? _advance
+                  : () => _save(useLocation: !_manualArea),
+              child: Text(
+                _busy
+                    ? 'Memproses…'
+                    : switch (_step) {
+                        0 when _interests.isNotEmpty =>
+                          'Lanjut (${_interests.length} dipilih)',
+                        0 || 1 => 'Lanjut',
+                        _ =>
+                          _manualArea ? 'Simpan preferensi' : 'Aktifkan Lokasi',
+                      },
+              ),
+            ),
+            if (_step == 2 && !_manualArea)
+              OutlinedButton(
+                onPressed: _busy
+                    ? null
+                    : () => setState(() => _manualArea = true),
+                child: const Text('Atur Lokasi Manual'),
+              ),
+          ],
+        ),
+      ),
+    ],
   );
 }
