@@ -7,7 +7,21 @@ export const env = createEnv({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
-    CORS_ORIGIN: z.url({ protocol: /^https?$/ }),
+    CORS_ORIGIN: z.string().transform((value, ctx) => {
+      const origins = value.split(",").map((origin) => origin.trim());
+      for (const origin of origins) {
+        try {
+          const parsed = new URL(origin);
+          if (!["http:", "https:"].includes(parsed.protocol) || parsed.origin !== origin) {
+            throw new Error("Invalid origin");
+          }
+        } catch {
+          ctx.addIssue({ code: "custom", message: "CORS_ORIGIN must contain comma-separated HTTP(S) origins without paths or trailing slashes." });
+          return z.NEVER;
+        }
+      }
+      return origins;
+    }),
     HOST: z.string().default("127.0.0.1"),
     PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
     NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
