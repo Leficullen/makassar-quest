@@ -25,8 +25,12 @@
     "dev:part:mobile:dart:flutter": "bash scripts/native/task-2.sh",
     "db:push": "turbo -F @makassar-quest/db db:push",
     "db:studio": "turbo -F @makassar-quest/db db:studio",
-    "db:generate": "turbo -F @makassar-quest/db db:generate",
-    "db:migrate": "turbo -F @makassar-quest/db db:migrate"
+    "db:generate": "bun run --filter @makassar-quest/db db:generate",
+    "db:migrate": "turbo -F @makassar-quest/db db:migrate",
+    "db:validate": "bun run --filter @makassar-quest/db db:validate",
+    "db:deploy": "bun run --filter @makassar-quest/db db:deploy",
+    "db:status": "bun run --filter @makassar-quest/db db:status",
+    "db:seed": "bun run --filter @makassar-quest/db db:seed"
   },
   "dependencies": {
     "@makassar-quest/env": "workspace:*",
@@ -36,7 +40,8 @@
   "devDependencies": {
     "@makassar-quest/config": "workspace:*",
     "turbo": "2.10.11",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "@types/node": "26.6.12"
   },
   "overrides": {
     "kysely": "0.28.17"

@@ -1,13 +1,27 @@
 model User {
-  id            String    @id
+  id            String          @id @db.Uuid
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean         @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
   sessions      Session[]
   accounts      Account[]
+  role          Role            @default(TOURIST)
+  merchantId    String?         @map("merchant_id") @db.Uuid
+  merchant      Merchant?       @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  isDemo        Boolean         @default(false) @map("is_demo")
+  active        Boolean         @default(true)
+  preference    Preference?
+  recognitions  Recognition[]
+  memories      Memory[]
+  stamps        PassportStamp[]
+  visits        VerifiedVisit[]
+  vouchers      Voucher[]
+  redemptions   Redemption[]
+  idempotency   Idempotency[]
+  auditEvents   AuditEvent[]
 
   @@unique([email])
   @@map("user")
@@ -21,7 +35,7 @@ model Session {
   updatedAt DateTime @updatedAt
   ipAddress String?
   userAgent String?
-  userId    String
+  userId    String   @db.Uuid
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
@@ -33,7 +47,7 @@ model Account {
   id                    String    @id
   accountId             String
   providerId            String
-  userId                String
+  userId                String    @db.Uuid
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
@@ -45,6 +59,7 @@ model Account {
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
+  @@unique([providerId, accountId])
   @@index([userId])
   @@map("account")
 }
@@ -60,4 +75,3 @@ model Verification {
   @@index([identifier])
   @@map("verification")
 }
-

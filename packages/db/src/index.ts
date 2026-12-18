@@ -1,9 +1,8 @@
 import { env } from "@makassar-quest/env/server";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { createDatabase } from "./client";
 
-import { PrismaClient } from "../prisma/generated/client";
+export type { Role } from "../prisma/generated/enums";
+export type { Prisma } from "../prisma/generated/client";
 
-const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
-const prisma = new PrismaClient({ adapter });
 
-export default prisma;
+export default createDatabase(env.DATABASE_URL);

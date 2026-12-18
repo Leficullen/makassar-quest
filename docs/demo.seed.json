@@ -1,0 +1,654 @@
+{
+  "schemaVersion": 1,
+  "demoOnly": true,
+  "disclaimer": "Seluruh titik, harga, durasi, merchant, dan voucher adalah simulasi. Nama hidangan adalah kategori budaya, bukan afiliasi usaha. Koordinat sintetis untuk visual peta; jangan digunakan sebagai navigasi.",
+  "categories": [
+    {
+      "code": "CULINARY",
+      "label": "Kuliner",
+      "sortOrder": 0
+    },
+    {
+      "code": "HERITAGE",
+      "label": "Sejarah & Budaya",
+      "sortOrder": 1
+    },
+    {
+      "code": "CRAFT",
+      "label": "Kerajinan",
+      "sortOrder": 2
+    },
+    {
+      "code": "SOUVENIR",
+      "label": "Oleh-oleh",
+      "sortOrder": 3
+    },
+    {
+      "code": "NATURE",
+      "label": "Alam",
+      "sortOrder": 4
+    },
+    {
+      "code": "HIDDEN_GEM",
+      "label": "Hidden Gem",
+      "sortOrder": 5
+    },
+    {
+      "code": "CULTURE",
+      "label": "Seni & Tradisi",
+      "sortOrder": 6
+    },
+    {
+      "code": "MOMENT",
+      "label": "Momen",
+      "sortOrder": 7
+    }
+  ],
+  "experiences": [
+    {
+      "id": "exp_coto",
+      "name": "Coto Makassar — Pos Kuliner Demo",
+      "category": "CULINARY",
+      "description": "Sup khas Makassar; contoh foto semangkuk coto.",
+      "area": "Zona Demo A",
+      "location": {
+        "latitude": -5.14,
+        "longitude": 119.41
+      },
+      "durationMinutes": 35,
+      "priceMinIdr": 20000,
+      "priceMaxIdr": 35000,
+      "imageAsset": "demo/coto.webp",
+      "recognitionHint": "Sup khas Makassar; contoh foto semangkuk coto.",
+      "collectibleId": "stamp_coto",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "exp_pisang-ijo",
+      "name": "Es Pisang Ijo — Pos Demo",
+      "category": "CULINARY",
+      "description": "Hidangan pencuci mulut khas; contoh foto pisang ijo.",
+      "area": "Zona Demo A",
+      "location": {
+        "latitude": -5.14,
+        "longitude": 119.417
+      },
+      "durationMinutes": 25,
+      "priceMinIdr": 15000,
+      "priceMaxIdr": 25000,
+      "imageAsset": "demo/pisang-ijo.webp",
+      "recognitionHint": "Hidangan pencuci mulut khas; contoh foto pisang ijo.",
+      "collectibleId": "stamp_pisang-ijo",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "exp_konro",
+      "name": "Konro — Pos Kuliner Demo",
+      "category": "CULINARY",
+      "description": "Contoh pengalaman kuliner berbahan iga.",
+      "area": "Zona Demo A",
+      "location": {
+        "latitude": -5.14,
+        "longitude": 119.424
+      },
+      "durationMinutes": 50,
+      "priceMinIdr": 35000,
+      "priceMaxIdr": 50000,
+      "imageAsset": "demo/konro.webp",
+      "recognitionHint": "Contoh pengalaman kuliner berbahan iga.",
+      "collectibleId": "stamp_konro",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "exp_heritage",
+      "name": "Benteng Pesisir — Galeri Demo",
+      "category": "HERITAGE",
+      "description": "Galeri fiktif bertema sejarah maritim; bukan destinasi nyata.",
+      "area": "Zona Demo A",
+      "location": {
+        "latitude": -5.14,
+        "longitude": 119.431
+      },
+      "durationMinutes": 60,
+      "priceMinIdr": 0,
+      "priceMaxIdr": 10000,
+      "imageAsset": "demo/heritage.webp",
+      "recognitionHint": "Galeri fiktif bertema sejarah maritim; bukan destinasi nyata.",
+      "collectibleId": "stamp_heritage",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "exp_pinisi",
+      "name": "Miniatur Pinisi — Studio Demo",
+      "category": "CRAFT",
+      "description": "Kegiatan demonstrasi miniatur perahu; bukan studio nyata.",
+      "area": "Zona Demo A",
+      "location": {
+        "latitude": -5.133,
+        "longitude": 119.41
+      },
+      "durationMinutes": 45,
+      "priceMinIdr": 20000,
+      "priceMaxIdr": 40000,
+      "imageAsset": "demo/pinisi.webp",
+      "recognitionHint": "Kegiatan demonstrasi miniatur perahu; bukan studio nyata.",
+      "collectibleId": "stamp_pinisi",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "exp_tenun",
+      "name": "Tenun Pesisir — Studio Demo",
+      "category": "CRAFT",
+      "description": "Pengenalan motif tenun melalui ilustrasi contoh.",
+      "area": "Zona Demo A",
+      "location": {
+        "latitude": -5.133,
+        "longitude": 119.417
+      },
+      "durationMinutes": 40,
+      "priceMinIdr": 10000,
+      "priceMaxIdr": 30000,
+      "imageAsset": "demo/tenun.webp",
+      "recognitionHint": "Pengenalan motif tenun melalui ilustrasi contoh.",
+      "collectibleId": "stamp_tenun",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "exp_souvenir",
+      "name": "Paket Suvenir — Etalase Demo",
+      "category": "SOUVENIR",
+      "description": "Contoh etalase produk lokal tanpa merek bisnis.",
+      "area": "Zona Demo B",
+      "location": {
+        "latitude": -5.133,
+        "longitude": 119.424
+      },
+      "durationMinutes": 30,
+      "priceMinIdr": 20000,
+      "priceMaxIdr": 50000,
+      "imageAsset": "demo/souvenir.webp",
+      "recognitionHint": "Contoh etalase produk lokal tanpa merek bisnis.",
+      "collectibleId": "stamp_souvenir",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "exp_snack",
+      "name": "Bingkisan Jajanan — Etalase Demo",
+      "category": "SOUVENIR",
+      "description": "Contoh produk pangan lokal tanpa penawaran nyata.",
+      "area": "Zona Demo B",
+      "location": {
+        "latitude": -5.133,
+        "longitude": 119.431
+      },
+      "durationMinutes": 20,
+      "priceMinIdr": 10000,
+      "priceMaxIdr": 25000,
+      "imageAsset": "demo/snack.webp",
+      "recognitionHint": "Contoh produk pangan lokal tanpa penawaran nyata.",
+      "collectibleId": "stamp_snack",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "exp_sunset",
+      "name": "Senja Pesisir — Titik Demo",
+      "category": "NATURE",
+      "description": "Titik ilustrasi untuk melihat pemandangan matahari terbenam.",
+      "area": "Zona Demo B",
+      "location": {
+        "latitude": -5.126,
+        "longitude": 119.41
+      },
+      "durationMinutes": 45,
+      "priceMinIdr": 0,
+      "priceMaxIdr": 0,
+      "imageAsset": "demo/sunset.webp",
+      "recognitionHint": "Titik ilustrasi untuk melihat pemandangan matahari terbenam.",
+      "collectibleId": "stamp_sunset",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "exp_garden",
+      "name": "Taman Cerita — Titik Demo",
+      "category": "HIDDEN_GEM",
+      "description": "Ruang terbuka fiktif untuk eksplorasi singkat.",
+      "area": "Zona Demo B",
+      "location": {
+        "latitude": -5.126,
+        "longitude": 119.417
+      },
+      "durationMinutes": 25,
+      "priceMinIdr": 0,
+      "priceMaxIdr": 0,
+      "imageAsset": "demo/garden.webp",
+      "recognitionHint": "Ruang terbuka fiktif untuk eksplorasi singkat.",
+      "collectibleId": "stamp_garden",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "exp_dance",
+      "name": "Panggung Tradisi — Ruang Demo",
+      "category": "CULTURE",
+      "description": "Pengenalan seni tari melalui skenario pameran fiktif.",
+      "area": "Zona Demo B",
+      "location": {
+        "latitude": -5.126,
+        "longitude": 119.424
+      },
+      "durationMinutes": 55,
+      "priceMinIdr": 0,
+      "priceMaxIdr": 15000,
+      "imageAsset": "demo/dance.webp",
+      "recognitionHint": "Pengenalan seni tari melalui skenario pameran fiktif.",
+      "collectibleId": "stamp_dance",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "exp_moment",
+      "name": "Sudut Foto Pesisir — Titik Demo",
+      "category": "MOMENT",
+      "description": "Spot fotografi ilustratif; tidak merujuk lokasi komersial.",
+      "area": "Zona Demo B",
+      "location": {
+        "latitude": -5.126,
+        "longitude": 119.431
+      },
+      "durationMinutes": 15,
+      "priceMinIdr": 0,
+      "priceMaxIdr": 0,
+      "imageAsset": "demo/moment.webp",
+      "recognitionHint": "Spot fotografi ilustratif; tidak merujuk lokasi komersial.",
+      "collectibleId": "stamp_moment",
+      "active": true,
+      "isDemo": true
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "stamp_coto",
+      "experienceId": "exp_coto",
+      "name": "First Taste of Makassar",
+      "collection": "Taste of Makassar",
+      "assetKey": "stamps/coto.png"
+    },
+    {
+      "id": "stamp_pisang-ijo",
+      "experienceId": "exp_pisang-ijo",
+      "name": "Sweet Discovery",
+      "collection": "Taste of Makassar",
+      "assetKey": "stamps/pisang-ijo.png"
+    },
+    {
+      "id": "stamp_konro",
+      "experienceId": "exp_konro",
+      "name": "Savory Trail",
+      "collection": "Taste of Makassar",
+      "assetKey": "stamps/konro.png"
+    },
+    {
+      "id": "stamp_heritage",
+      "experienceId": "exp_heritage",
+      "name": "Heritage Explorer",
+      "collection": "Heritage of Makassar",
+      "assetKey": "stamps/heritage.png"
+    },
+    {
+      "id": "stamp_pinisi",
+      "experienceId": "exp_pinisi",
+      "name": "Sailor's Craft",
+      "collection": "Craft of Makassar",
+      "assetKey": "stamps/pinisi.png"
+    },
+    {
+      "id": "stamp_tenun",
+      "experienceId": "exp_tenun",
+      "name": "Thread Explorer",
+      "collection": "Craft of Makassar",
+      "assetKey": "stamps/tenun.png"
+    },
+    {
+      "id": "stamp_souvenir",
+      "experienceId": "exp_souvenir",
+      "name": "Local Treasure",
+      "collection": "Local Finds",
+      "assetKey": "stamps/souvenir.png"
+    },
+    {
+      "id": "stamp_snack",
+      "experienceId": "exp_snack",
+      "name": "Flavor Keepsake",
+      "collection": "Local Finds",
+      "assetKey": "stamps/snack.png"
+    },
+    {
+      "id": "stamp_sunset",
+      "experienceId": "exp_sunset",
+      "name": "Sunset Seeker",
+      "collection": "Coastal Moments",
+      "assetKey": "stamps/sunset.png"
+    },
+    {
+      "id": "stamp_garden",
+      "experienceId": "exp_garden",
+      "name": "Hidden Story",
+      "collection": "Local Finds",
+      "assetKey": "stamps/garden.png"
+    },
+    {
+      "id": "stamp_dance",
+      "experienceId": "exp_dance",
+      "name": "Culture Keeper",
+      "collection": "Heritage of Makassar",
+      "assetKey": "stamps/dance.png"
+    },
+    {
+      "id": "stamp_moment",
+      "experienceId": "exp_moment",
+      "name": "Memory Maker",
+      "collection": "Coastal Moments",
+      "assetKey": "stamps/moment.png"
+    }
+  ],
+  "merchants": [
+    {
+      "id": "merchant_1",
+      "name": "MQ Merchant Demo A",
+      "area": "Zona Demo A",
+      "description": "Merchant fiktif kategori oleh-oleh; tidak menerima pembayaran.",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "merchant_2",
+      "name": "MQ Merchant Demo B",
+      "area": "Zona Demo A",
+      "description": "Merchant fiktif kategori oleh-oleh; tidak menerima pembayaran.",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "merchant_3",
+      "name": "MQ Merchant Demo C",
+      "area": "Zona Demo B",
+      "description": "Merchant fiktif kategori kerajinan; tidak menerima pembayaran.",
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "merchant_4",
+      "name": "MQ Merchant Demo D",
+      "area": "Zona Demo B",
+      "description": "Merchant fiktif kategori kerajinan; tidak menerima pembayaran.",
+      "active": true,
+      "isDemo": true
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "campaign_1",
+      "merchantId": "merchant_1",
+      "title": "Voucher Demo Pisang Ijo",
+      "requiredExperienceIds": [
+        "exp_coto"
+      ],
+      "discountPercent": 20,
+      "minSpendIdr": 25000,
+      "quotaTotal": 5,
+      "quotaRemaining": 5,
+      "startsAtOffsetMinutes": -10,
+      "endsAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "campaign_2",
+      "merchantId": "merchant_2",
+      "title": "Voucher Demo Bingkisan",
+      "requiredExperienceIds": [
+        "exp_heritage"
+      ],
+      "discountPercent": 15,
+      "minSpendIdr": 30000,
+      "quotaTotal": 3,
+      "quotaRemaining": 3,
+      "startsAtOffsetMinutes": -10,
+      "endsAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "campaign_3",
+      "merchantId": "merchant_3",
+      "title": "Voucher Demo Miniatur",
+      "requiredExperienceIds": [
+        "exp_pinisi"
+      ],
+      "discountPercent": 10,
+      "minSpendIdr": 40000,
+      "quotaTotal": 1,
+      "quotaRemaining": 1,
+      "startsAtOffsetMinutes": -10,
+      "endsAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "campaign_4",
+      "merchantId": "merchant_4",
+      "title": "Voucher Demo Kriya",
+      "requiredExperienceIds": [
+        "exp_tenun",
+        "exp_dance"
+      ],
+      "discountPercent": 10,
+      "minSpendIdr": 50000,
+      "quotaTotal": 2,
+      "quotaRemaining": 2,
+      "startsAtOffsetMinutes": -10,
+      "endsAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    }
+  ],
+  "users": [
+    {
+      "id": "tourist_a",
+      "email": "tourist.a@example.invalid",
+      "displayName": "Penjelajah Demo A",
+      "role": "TOURIST",
+      "passwordEnv": "DEMO_TOURIST_A_PASSWORD",
+      "isDemo": true
+    },
+    {
+      "id": "tourist_b",
+      "email": "tourist.b@example.invalid",
+      "displayName": "Penjelajah Demo B",
+      "role": "TOURIST",
+      "passwordEnv": "DEMO_TOURIST_B_PASSWORD",
+      "isDemo": true
+    },
+    {
+      "id": "merchant_user_1",
+      "email": "merchant.1@example.invalid",
+      "displayName": "Petugas Demo 1",
+      "role": "DEMO_MERCHANT",
+      "merchantId": "merchant_1",
+      "passwordEnv": "DEMO_MERCHANT_1_PASSWORD",
+      "isDemo": true
+    },
+    {
+      "id": "merchant_user_2",
+      "email": "merchant.2@example.invalid",
+      "displayName": "Petugas Demo 2",
+      "role": "DEMO_MERCHANT",
+      "merchantId": "merchant_2",
+      "passwordEnv": "DEMO_MERCHANT_2_PASSWORD",
+      "isDemo": true
+    },
+    {
+      "id": "merchant_user_3",
+      "email": "merchant.3@example.invalid",
+      "displayName": "Petugas Demo 3",
+      "role": "DEMO_MERCHANT",
+      "merchantId": "merchant_3",
+      "passwordEnv": "DEMO_MERCHANT_3_PASSWORD",
+      "isDemo": true
+    },
+    {
+      "id": "merchant_user_4",
+      "email": "merchant.4@example.invalid",
+      "displayName": "Petugas Demo 4",
+      "role": "DEMO_MERCHANT",
+      "merchantId": "merchant_4",
+      "passwordEnv": "DEMO_MERCHANT_4_PASSWORD",
+      "isDemo": true
+    }
+  ],
+  "preferences": [
+    {
+      "userId": "tourist_a",
+      "interests": [
+        "CULINARY"
+      ],
+      "durationMinutes": 90,
+      "budgetMaxIdr": 50000,
+      "area": "Zona Demo A",
+      "travelerType": "FIRST_TIME",
+      "partyType": "SOLO",
+      "travelStyle": "FLEXIBLE"
+    }
+  ],
+  "checkinChallenges": [
+    {
+      "id": "challenge_exp_coto",
+      "experienceId": "exp_coto",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "challenge_exp_pisang-ijo",
+      "experienceId": "exp_pisang-ijo",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "challenge_exp_konro",
+      "experienceId": "exp_konro",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "challenge_exp_heritage",
+      "experienceId": "exp_heritage",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "challenge_exp_pinisi",
+      "experienceId": "exp_pinisi",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "challenge_exp_tenun",
+      "experienceId": "exp_tenun",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "challenge_exp_souvenir",
+      "experienceId": "exp_souvenir",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "challenge_exp_snack",
+      "experienceId": "exp_snack",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "challenge_exp_sunset",
+      "experienceId": "exp_sunset",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "challenge_exp_garden",
+      "experienceId": "exp_garden",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "challenge_exp_dance",
+      "experienceId": "exp_dance",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    },
+    {
+      "id": "challenge_exp_moment",
+      "experienceId": "exp_moment",
+      "generateCode": true,
+      "opensAtOffsetMinutes": -10,
+      "expiresAtOffsetMinutes": 1440,
+      "active": true,
+      "isDemo": true
+    }
+  ],
+  "initialState": {
+    "memories": [],
+    "passportStamps": [],
+    "verifiedVisits": [],
+    "vouchers": [],
+    "redemptions": []
+  },
+  "assetPolicy": {
+    "pathsArePlaceholders": true,
+    "fallback": "Approved design-system illustration or neutral category icon; do not fetch unlicensed photos.",
+    "recognitionTestPhoto": "Provide consented or team-owned photo of Coto Makassar before demo. No personal photo included."
+  }
+}

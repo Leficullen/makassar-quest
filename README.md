@@ -1,49 +1,47 @@
-# makassar-quest
+# Makassar Quest
 
-Created with [Better Fullstack](https://github.com/Marve10s/Better-Fullstack).
+Aplikasi Android-first untuk eksplorasi wisata Makassar, pengumpulan stamp dan reward simulasi. Monorepo ini memakai [Better Fullstack](https://github.com/Marve10s/Better-Fullstack) sebagai scaffold.
 
-## Applications and resources
+| Path | Tanggung jawab |
+| --- | --- |
+| `apps/server` | Express dan TypeScript, route, middleware, integrasi layanan |
+| `apps/native` | Flutter dan Dart, aplikasi Android-first |
+| `packages/db` | PostgreSQL, Prisma, skema, migrasi dan seed |
+| `packages/auth` | Better Auth dan adapter Prisma |
+| `packages/api` | Helper OpenAPI dan kontrak bawaan scaffold |
+| `packages/env`, `packages/config` | Validasi env dan konfigurasi TypeScript bersama |
 
-- **express** (typescript, backend): `apps/server`; part `backend:typescript:express`
-- **postgres** (universal, database): `packages/db`; part `database:universal:postgres`
-- **flutter** (dart, mobile): `apps/native`; part `mobile:dart:flutter`
-- **turborepo** (universal, workspaceRunner): `.`; part `workspacerunner:universal:turborepo`
+## Blueprint dan handoff
 
-## Setup
+Mulai dari [Technical Blueprint](docs/README.md), [OpenAPI produk](docs/openapi.json), [rencana eksekusi](docs/06_HACKING_DAY_TASKS.md), dan [aturan kepemilikan](AGENTS.md). Per 17 Desember 2026, tim memulai development sebelum Hacking Day dan memakai Hacking Day untuk integrasi akhir, perbaikan, pengujian, demo dan submission.
 
-Install the SDKs for the selected languages before preparing dependencies. SwiftUI needs macOS, Xcode, and XcodeGen; Kotlin Android apps need a JDK and Android SDK; Flutter needs the Flutter SDK. Rust web apps also need the WebAssembly target and Trunk or Dioxus CLI.
+## Menjalankan fondasi lokal
 
-JavaScript dependencies are installed at the workspace root. Each native application keeps its own toolchain. Native package scripts require `bash` on PATH; install Git Bash on Windows. Run the shell commands below in Bash.
+Siapkan Bun, Node, PostgreSQL dan Flutter. Gunakan Android SDK untuk build APK dan emulator Android, atau Xcode untuk smoke test simulator iOS.
 
-If dependencies were not prepared during creation, run:
+1. Salin `apps/server/.env.example` ke `apps/server/.env` dan isi `DATABASE_URL` untuk database `makassar_quest_dev` serta `BETTER_AUTH_SECRET` yang dibuat lokal. File berisi nilai rahasia diabaikan Git. Untuk Docker Compose, atur `POSTGRES_PASSWORD` di environment atau file env lokal dan gunakan `docker compose up -d db`. PostgreSQL Compose hanya dipublikasikan pada loopback, port host default 55432.
+2. Jalankan `bun install --frozen-lockfile` dan `bun run db:generate`. Ekspor `DATABASE_URL` secara eksplisit sebelum migrasi. Jalankan `bun run db:validate`, `bun run db:deploy`, dan `bun run db:status`. Ulangi dengan URL berbeda untuk database baru bernama `makassar_quest_test`.
+3. Untuk seed, ekspor `DEMO_MODE=true`, `DEMO_CHALLENGE_SECRET` acak minimal 32 karakter, dan password lokal untuk keenam nama env yang tercantum di [fixture](docs/demo.seed.json). Jalankan `bun run db:seed` dengan `DATABASE_URL` yang menunjuk ke database terisolasi. Gunakan secret yang sama saat rerun.
+4. Jalankan `bun run dev:server`. Untuk startup dari hasil build, jalankan `bun run build`, lalu `bun run --filter server start`. `GET /health` memeriksa proses, sedangkan `GET /api/v1/health` memeriksa PostgreSQL.
+5. Jalankan Flutter dari `apps/native` sesuai [petunjuk mobile](apps/native/README.md).
 
-```sh
-bun install
-(cd 'apps/native' && flutter create --platforms=android,ios . && flutter pub get)
-```
+## Verifikasi
 
-Copy each application's `.env.example` to `.env` when present and configure database credentials before starting database-backed services.
+- `bun run check-types`, `bun run build`, dan `bun run --filter @makassar-quest/api openapi:verify`.
+- Dengan server mengarah ke DB test dan `DEMO_MODE=true`, set `MQ_SMOKE_API_URL` ke URL loopback server dan ekspor `DEMO_TOURIST_A_PASSWORD` yang dipakai untuk seed. Jalankan `node --test apps/server/test/foundation.mjs`. Untuk kasus 503, set `MQ_SMOKE_DOWN_API_URL` ke server kedua yang sengaja dikonfigurasi dengan URL PostgreSQL yang tidak terjangkau.
+- Dari `apps/native`, jalankan `flutter analyze`, `flutter test`, dan smoke test perangkat di README mobile.
 
-## Local development
+OpenAPI produk mendokumentasikan route `/api/v1`, termasuk auth, katalog, discovery, passport, check-in, reward, dan redeem. Endpoint `/docs` tetap menampilkan kontrak scaffold.
 
-Start the selected web applications and backend services together:
-
-```sh
-bun run dev
-```
-
-The supervisor stops the other services when one exits. Native mobile applications run separately so you can choose a simulator or device. Open Kotlin applications in Android Studio.
-
-### flutter
-
-Run independently from the project root:
+### Uji demo Coto
 
 ```sh
-cd 'apps/native' && flutter run
+bash scripts/verify-mvp.sh
+bash scripts/verify-mvp.sh --android emulator-5554
 ```
 
-## Connections
+Siapkan Docker, Bun, Node 24, `jq` dan OpenSSL. Untuk mode Android, jalankan emulator dan `flutter pub get` di `apps/native` terlebih dahulu. Gunakan ID dari `flutter devices`. Skrip menyiapkan PostgreSQL sementara, migrasi, seed, dan akun test, lalu membersihkannya setelah tes.
 
-See each application's README and environment file for its local endpoint.
+Untuk demo manual menggunakan database terisolasi, set `DEMO_MODE=true` saat menjalankan server. Pakai [fixture demo](docs/05_DEMO_SEED.md) untuk membuat kode check-in dengan secret seed yang sama. Email dan penyimpanan foto privat lokal mendukung demo offline dari layanan eksternal. Atur `GEMINI_API_KEY` untuk discovery dan recognition nyata. Atur ketiga kredensial Cloudinary untuk penyimpanan privat pada runtime produksi. Gunakan `BETTER_AUTH_URL` yang tetap mengarah ke origin API sebagai basis URL media dan jaga `BETTER_AUTH_SECRET` stabil selama voucher masih aktif.
 
-Cross-language clients communicate over HTTP. Framework-specific clients such as tRPC are used only with compatible backends. Generated connection files identify the default backend; additional services retain their own paths and endpoints.
+Cara build dan opsi SDK ada di [README Flutter](apps/native/README.md). Status penerimaan dan langkah menuju submission ada di [laporan verifikasi](docs/07_MVP_VERIFICATION.md).
