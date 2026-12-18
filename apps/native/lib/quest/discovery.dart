@@ -51,6 +51,7 @@ class DiscoveryScreen extends StatefulWidget {
     required this.onExplore,
     required this.onPreferences,
     this.next = false,
+    this.ask = false,
     this.guestPreferences,
     this.initialLocation,
   });
@@ -60,6 +61,7 @@ class DiscoveryScreen extends StatefulWidget {
   final ValueChanged<String?> onExplore;
   final VoidCallback onPreferences;
   final bool next;
+  final bool ask;
   final Json? guestPreferences;
   final Json? initialLocation;
 
@@ -121,6 +123,25 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     }
   }
 
+  void _openAsk() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: const Text('Ask Qoqo')),
+          body: DiscoveryScreen(
+            api: widget.api,
+            ask: true,
+            guestPreferences: widget.guestPreferences,
+            initialLocation: _location,
+            onOpen: widget.onOpen,
+            onExplore: widget.onExplore,
+            onPreferences: widget.onPreferences,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _hero(Json row) {
     final item = Experience(row['experience'] as Json);
     return QuestCard(
@@ -174,136 +195,231 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        RemoteContent(
-          future: _data,
-          retry: _refresh,
-          builder: (data) {
-            final rows = jsonItems(data);
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (data['fallbackReason'] != null)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      'Qoqo sedang tidak tersedia. Rekomendasi memakai aturan katalog.',
-                    ),
-                  ),
-                if (rows.isNotEmpty)
-                  _hero(rows.first)
-                else
-                  QuestCard(
-                    child: Text(
-                      data['emptyReason'] == 'FILTERS_TOO_STRICT'
-                          ? 'Belum ada pengalaman yang cocok. Coba sesuaikan preferensi.'
-                          : 'Katalog belum tersedia.',
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            const QuestArt('qoqo', width: 86, height: 94),
-            const SizedBox(width: 12),
-            Expanded(
-              child: QuestCard(
-                child: TextField(
-                  controller: _prompt,
-                  maxLength: 500,
-                  onSubmitted: (_) => _submit(),
-                  textInputAction: TextInputAction.send,
-                  decoration: InputDecoration(
-                    labelText: 'Tanya Qoqo',
-                    hintText: 'Kuliner khas dengan waktu 1 jam?',
-                    counterText: '',
-                    border: InputBorder.none,
-                    suffixIcon: IconButton(
-                      onPressed: _submit,
-                      tooltip: 'Kirim pertanyaan',
-                      icon: const Icon(Icons.arrow_upward),
-                    ),
-                  ),
+        if (widget.next) ...[
+          const Row(
+            children: [
+              QuestArt('qoqo', width: 72, height: 84),
+              SizedBox(width: 12),
+              Expanded(
+                child: QuestCard(
+                  child: Text('Kalau masih ada waktu, ini ide berikutnya.'),
+                ),
+              ),
+            ],
+          ),
+          Text(
+            'Lanjut ke mana?',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (widget.ask && _submitted?.isNotEmpty == true)
+          Align(
+            alignment: Alignment.centerRight,
+            child: Card(
+              color: questMaroon,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Text(
+                  _submitted!,
+                  style: const TextStyle(color: Colors.white),
                 ),
               ),
             ),
-          ],
-        ),
-        Wrap(
-          spacing: 8,
-          children: [
-            TextButton.icon(
-              onPressed: widget.onPreferences,
-              icon: const Icon(Icons.tune),
-              label: const Text('Preferensi'),
-            ),
-            TextButton.icon(
-              onPressed: _locating ? null : _useLocation,
-              icon: const Icon(Icons.location_on_outlined),
-              label: Text(_locating ? 'Mencari lokasi…' : 'Gunakan lokasi'),
-            ),
-            if (_location != null)
-              TextButton(
-                onPressed: () {
-                  _location = null;
-                  _refresh();
-                },
-                child: const Text('Lepas lokasi'),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Jelajahi per kategori',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
+          ),
+        if (!widget.ask || _submitted?.isNotEmpty == true)
+          RemoteContent(
+            loading: const _DiscoveryLoading(),
+            future: _data,
+            retry: _refresh,
+            builder: (data) {
+              final rows = jsonItems(data);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (data['fallbackReason'] != null)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'Qoqo sedang tidak tersedia. Rekomendasi memakai aturan katalog.',
+                      ),
+                    ),
+                  if (rows.isNotEmpty)
+                    widget.next || widget.ask
+                        ? ExperienceCard(
+                            item: Experience(rows.first['experience'] as Json),
+                            reason: rows.first['reason'] as String,
+                            onTap: () => widget.onOpen(
+                              Experience(rows.first['experience'] as Json),
+                              rows.first['reason'] as String,
+                            ),
+                          )
+                        : _hero(rows.first)
+                  else
+                    QuestCard(
+                      child: Text(
+                        data['emptyReason'] == 'FILTERS_TOO_STRICT'
+                            ? 'Belum ada pengalaman yang cocok. Coba sesuaikan preferensi.'
+                            : 'Katalog belum tersedia.',
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        const SizedBox(height: 16),
+        if (!widget.next)
+          Row(
             children: [
-              for (final category in categoryLabels.entries)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ActionChip(
-                    label: Text(category.value),
-                    onPressed: () => widget.onExplore(category.key),
-                  ),
+              const QuestArt('qoqo', width: 76, height: 86),
+              const SizedBox(width: 12),
+              Expanded(
+                child: QuestCard(
+                  child: widget.ask
+                      ? TextField(
+                          controller: _prompt,
+                          maxLength: 500,
+                          onSubmitted: (_) => _submit(),
+                          textInputAction: TextInputAction.send,
+                          decoration: InputDecoration(
+                            labelText: 'Tanya Qoqo',
+                            hintText: 'Kuliner khas dengan waktu 1 jam?',
+                            counterText: '',
+                            border: InputBorder.none,
+                            suffixIcon: IconButton(
+                              onPressed: _submit,
+                              tooltip: 'Kirim pertanyaan',
+                              icon: const Icon(Icons.arrow_upward),
+                            ),
+                          ),
+                        )
+                      : InkWell(
+                          onTap: _openAsk,
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 4),
+                            child: Text(
+                              'Punya waktu berapa lama? Tanya aku, ya.',
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+            ],
+          ),
+        if (!widget.next && !widget.ask)
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton.icon(
+                onPressed: widget.onPreferences,
+                icon: const Icon(Icons.tune),
+                label: const Text('Preferensi'),
+              ),
+              TextButton.icon(
+                onPressed: _locating ? null : _useLocation,
+                icon: const Icon(Icons.location_on_outlined),
+                label: Text(_locating ? 'Mencari lokasi…' : 'Gunakan lokasi'),
+              ),
+              if (_location != null)
+                TextButton(
+                  onPressed: () {
+                    _location = null;
+                    _refresh();
+                  },
+                  child: const Text('Lepas lokasi'),
                 ),
             ],
           ),
-        ),
-        const SizedBox(height: 16),
-        RemoteContent(
-          future: _data,
-          retry: _refresh,
-          builder: (data) {
-            final rows = jsonItems(data).skip(1);
-            if (rows.isEmpty) return const SizedBox.shrink();
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+        const SizedBox(height: 8),
+        if (!widget.next && !widget.ask)
+          Text(
+            'Jelajahi per kategori',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        const SizedBox(height: 8),
+        if (!widget.next && !widget.ask)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
               children: [
-                Text(
-                  'Lanjutkan eksplorasi',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                for (final row in rows)
+                for (final category in categoryLabels.entries)
                   Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: ExperienceCard(
-                      item: Experience(row['experience'] as Json),
-                      reason: row['reason'] as String,
-                      onTap: () => widget.onOpen(
-                        Experience(row['experience'] as Json),
-                        row['reason'] as String,
-                      ),
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ActionChip(
+                      label: Text(category.value),
+                      onPressed: () => widget.onExplore(category.key),
                     ),
                   ),
               ],
-            );
-          },
+            ),
+          ),
+        const SizedBox(height: 16),
+        if (!widget.ask || _submitted?.isNotEmpty == true)
+          RemoteContent(
+            hideSecondaryStatus: true,
+            future: _data,
+            retry: _refresh,
+            builder: (data) {
+              final rows = jsonItems(data).skip(1);
+              if (rows.isEmpty) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Lanjutkan eksplorasi',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  for (final row in rows)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: ExperienceCard(
+                        item: Experience(row['experience'] as Json),
+                        reason: row['reason'] as String,
+                        onTap: () => widget.onOpen(
+                          Experience(row['experience'] as Json),
+                          row['reason'] as String,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        if (widget.next)
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Nanti saja'),
+          ),
+      ],
+    ),
+  );
+}
+
+class _DiscoveryLoading extends StatelessWidget {
+  const _DiscoveryLoading();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Memuat rekomendasi',
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: 142,
+          decoration: BoxDecoration(
+            color: const Color(0xffe2e4e8),
+            borderRadius: BorderRadius.circular(24),
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Row(
+          children: [
+            QuestArt('loading-qoqo', width: 64, height: 72),
+            SizedBox(width: 12),
+            Expanded(
+              child: QuestCard(child: Text('Sebentar, aku carikan yang pas.')),
+            ),
+          ],
         ),
       ],
     ),

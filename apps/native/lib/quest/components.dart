@@ -74,20 +74,26 @@ class RemoteContent<T> extends StatelessWidget {
     required this.future,
     required this.retry,
     required this.builder,
+    this.loading,
+    this.hideSecondaryStatus = false,
   });
 
   final Future<T> future;
   final VoidCallback retry;
   final Widget Function(T) builder;
+  final Widget? loading;
+  final bool hideSecondaryStatus;
 
   @override
   Widget build(BuildContext context) => FutureBuilder<T>(
     future: future,
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done) {
-        return const Center(child: CircularProgressIndicator());
+        if (hideSecondaryStatus) return const SizedBox.shrink();
+        return loading ?? const Center(child: CircularProgressIndicator());
       }
       if (snapshot.hasError) {
+        if (hideSecondaryStatus) return const SizedBox.shrink();
         return Center(
           child: Padding(
             padding: const EdgeInsets.all(20),
