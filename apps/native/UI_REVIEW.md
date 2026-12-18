@@ -18,7 +18,7 @@ Inventaris mencakup 44 frame Hi-Fi berukuran 390 × 844. Setiap node di tabel me
 | 11 Ask Qoqo | `87:2174` | Layar tanya tersendiri, pertanyaan dan kartu hasil dari API. Belum menyamai susunan seluruh chip dan input di Figma. |
 | 18 Next Discovery | `87:2464` | Layar rekomendasi lanjutan memiliki kartu, konteks, dan aksi lewati. CTA alternatif masih berbeda. |
 | 12 Capture | `88:2400` | Kamera dan galeri tersedia. Tampilan sebelum kamera terbuka berbeda dari viewfinder Figma. |
-| 12b Capture Preview | `88:2454` | Foto yang dipilih tampil dengan persetujuan. Susunan aksi masih menyatu dalam layar capture. |
+| 12b Capture Preview | `88:2454` | Foto tampil pada state pratinjau berlatar cokelat, dengan persetujuan, identifikasi dan foto ulang. |
 | 13 AI Processing | `88:2497` | State pemrosesan memiliki ilustrasi Figma dan tombol kembali bawaan. |
 | 14 Recognition Result | `88:2664` | Pemilihan hasil dan koreksi manual tersedia. Kartu hasil dan CTA belum identik. |
 | 15 Stamp Unlocked | `88:2721` | Layar konfirmasi stamp tersendiri memakai ilustrasi Figma. Progress tetap ada di Paspor. |
@@ -40,7 +40,7 @@ Inventaris mencakup 44 frame Hi-Fi berukuran 390 × 844. Setiap node di tabel me
 | E6 Duplicate Stamp | `89:5057` | Foto duplikat menampilkan konfirmasi kenangan tanpa menambah stamp. |
 | E7 Expired Voucher | `89:5088` | State kedaluwarsa memiliki ilustrasi dan CTA kembali. |
 | E8 Loading | `89:5187` | Loading Discovery memakai skeleton dan ilustrasi. Posisi skeleton masih berbeda. |
-| E9 Camera Permission | `89:5381` | Kegagalan kamera memberi jalur galeri atau input manual. Layout dialog izin khusus belum tersedia. |
+| E9 Camera Permission | `89:5381` | Layar ilustrasi izin kamera membuka pemilih kamera atau galeri. Saat izin ditolak, jalur galeri tetap tersedia. |
 | M1 Masuk Merchant | `188:5146` | Form merchant tersedia. Perlu review visual per komponen. |
 | M2 Beranda Merchant | `188:5233` | Beranda menampilkan data merchant dan penukaran aktual. Tata letak masih berbeda. |
 | M3 Scan QR Voucher | `188:5286` | Scanner QR dan input manual aktif. Lapisan viewfinder belum sama dengan Figma. |

@@ -7,6 +7,7 @@ import 'package:better_fullstack_app/quest/experience_detail.dart';
 import 'package:better_fullstack_app/quest/passport.dart';
 import 'package:better_fullstack_app/quest/vouchers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -53,7 +54,10 @@ class _FixtureGallery extends ImagePickerPlatform {
   Future<XFile?> getImageFromSource({
     required ImageSource source,
     ImagePickerOptions options = const ImagePickerOptions(),
-  }) async => source == ImageSource.gallery ? photo : null;
+  }) async {
+    if (source == ImageSource.gallery) return photo;
+    throw PlatformException(code: 'camera_access_denied');
+  }
 
   @override
   Future<LostDataResponse> getLostData() async => LostDataResponse.empty();
@@ -81,9 +85,12 @@ Future<void> savePhoto(WidgetTester tester) async {
     find.text('Ambil foto untuk stamp'),
   );
   final capture = find.byType(CaptureScreen);
-  await scrollAndTap(tester, capture, find.text('Pilih dari galeri'));
+  await tapVisible(tester, find.text('Izinkan Kamera'));
+  await waitFor(tester, find.textContaining('Kamera belum diizinkan'));
+  await tapVisible(tester, find.text('Pilih dari galeri'));
+  await waitFor(tester, find.text('Pratinjau'));
   await scrollAndTap(tester, capture, find.byType(CheckboxListTile));
-  await scrollAndTap(tester, capture, find.text('Kenali foto'));
+  await tapVisible(tester, find.text('Identifikasi Pengalaman'));
   await scrollAndTap(
     tester,
     capture,
