@@ -45,8 +45,9 @@ jobs:
 
       - name: Wait for health
         run: |
+          port=$(sed -n 's/^API_HOST_PORT=//p' "$CONFIG_DIR/compose.env")
           for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:3000/api/v1/health; then echo; exit 0; fi
+            if curl -fsS "http://127.0.0.1:${port:-3000}/api/v1/health"; then echo; exit 0; fi
             sleep 2
           done
           docker compose --profile app logs --tail 80 server
