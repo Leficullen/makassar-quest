@@ -829,8 +829,9 @@ class _PreferencesFormState extends State<_PreferencesForm> {
                             _locationIssue == 'LOCATION_SERVICE_DISABLED'
                             ? await Geolocator.openLocationSettings()
                             : await Geolocator.openAppSettings();
-                        if (mounted && opened)
+                        if (mounted && opened) {
                           setState(() => _locationIssue = null);
+                        }
                       },
                 child: const Text('Buka Pengaturan'),
               )
