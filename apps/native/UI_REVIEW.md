@@ -7,9 +7,9 @@ Inventaris mencakup 44 frame Hi-Fi berukuran 390 × 844. Setiap node di tabel me
 | 01 Splash | `83:8` | Layar baru dengan ilustrasi Figma dan animasi pembuka. |
 | 02 Welcome | `83:92` | Layar tersendiri dengan ilustrasi kota dan pilihan tamu atau masuk. |
 | 03 Authentication | `83:389` | Pilihan wisatawan dan merchant. Login Google bergantung pada konfigurasi. |
-| 04 Interest Selection | `83:547` | Tahap terpisah dengan pilihan kategori. Ilustrasi tiap kategori masih perlu diselaraskan. |
-| 05 Travel Preferences | `83:841` | Tahap terpisah. Waktu dan anggaran masih memakai input angka. |
-| 06 Location Permission | `83:1097` | Tahap terpisah untuk izin lokasi dan area manual. Ilustrasi memakai Qoqo dari state paspor. |
+| 04 Interest Selection | `83:547` | Kartu kategori memakai ilustrasi Figma dan umpan balik pilihan. Label tetap mengikuti kategori API. |
+| 05 Travel Preferences | `83:841` | Tahap terpisah dengan petunjuk dan ilustrasi. Waktu dan anggaran masih memakai input angka. |
+| 06 Location Permission | `83:1097` | Tahap terpisah untuk izin lokasi dan area manual, memakai ilustrasi lokasi dari Figma. |
 | 07 Home - AI Discover | `87:1157` | Kartu rekomendasi, navigasi dan akses Ask Qoqo. Header dan bagian bawah masih berbeda dari desain. |
 | 08 Explore Map | `87:1555` | Peta dan daftar memakai katalog. Stilasi pin dan peta belum disamakan. |
 | 09 Search & Filter | `87:1868` | Pencarian dan kategori tampil di Explore. Filter lanjutan belum punya layar tersendiri. |
@@ -35,7 +35,7 @@ Inventaris mencakup 44 frame Hi-Fi berukuran 390 × 844. Setiap node di tabel me
 | E1 Empty Passport | `89:4472` | State kosong dengan ilustrasi Figma dan CTA jelajah. |
 | E2 No Search Results | `89:4594` | State kosong dengan ilustrasi Figma dan aksi reset. |
 | E3 No Rewards | `89:4679` | State kosong dengan ilustrasi Figma. CTA pindah ke Explore ada di navigasi. |
-| E4 Location Denied | `89:4874` | Pesan penolakan dan input area tersedia. Layar ilustrasi khusus belum tersedia. |
+| E4 Location Denied | `89:4874` | State ilustrasi lokasi belum aktif tersedia di onboarding dengan area manual dan akses pengaturan perangkat. |
 | E5 Recognition Failed | `89:4973` | Koreksi manual dan ganti foto tersedia. Tampilan state terpisah masih berbeda. |
 | E6 Duplicate Stamp | `89:5057` | Foto duplikat menampilkan konfirmasi kenangan tanpa menambah stamp. |
 | E7 Expired Voucher | `89:5088` | State kedaluwarsa memiliki ilustrasi dan CTA kembali. |
