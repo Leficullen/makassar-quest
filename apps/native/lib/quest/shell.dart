@@ -8,6 +8,7 @@ import 'discovery.dart';
 import 'experience_detail.dart';
 import 'merchant.dart';
 import 'passport.dart';
+import 'profile.dart';
 import 'vouchers.dart';
 
 class QuestShell extends StatefulWidget {
@@ -187,57 +188,28 @@ class _QuestShellState extends State<QuestShell> {
   }
 
   void _showProfile() {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                widget.user?.displayName ?? 'Mode tamu',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              if (widget.user?.isDemo == true) const SimulationLabel(),
-              if (_tourist) ...[
-                const Text('Akun wisatawan'),
-                Text(widget.user!.email),
-              ],
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(sheetContext);
-                  _preferences();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (profileContext) => ProfileScreen(
+          api: widget.api,
+          user: widget.user,
+          readGuestPreferences: () => _guestPreferences,
+          editPreferences: _preferences,
+          onPassport: () {
+            Navigator.pop(profileContext);
+            setState(() => _tab = 2);
+          },
+          onExit: widget.signingOut
+              ? null
+              : () {
+                  Navigator.pop(profileContext);
+                  if (_tourist) {
+                    widget.logout();
+                  } else {
+                    _requireLogin();
+                  }
                 },
-                child: const Text('Preferensi perjalanan'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(sheetContext);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: widget.healthPage),
-                  );
-                },
-                child: const Text('Periksa koneksi'),
-              ),
-              FilledButton(
-                onPressed: widget.signingOut
-                    ? null
-                    : () {
-                        Navigator.pop(sheetContext);
-                        if (_tourist) {
-                          widget.logout();
-                        } else {
-                          _requireLogin();
-                        }
-                      },
-                child: Text(_tourist ? 'Keluar' : 'Masuk atau daftar'),
-              ),
-            ],
-          ),
+          healthPage: widget.healthPage,
         ),
       ),
     );

@@ -68,6 +68,7 @@ void main() {
     await tester.tap(profile);
     await tester.pumpAndSettle();
     await waitFor(tester, find.text('Akun wisatawan'));
+    await waitFor(tester, find.textContaining(RegExp(r'dari \d+ stamp')));
 
     await tester.pumpWidget(const SizedBox.shrink());
     app.main();
@@ -75,7 +76,9 @@ void main() {
     await tester.tap(profile);
     await tester.pumpAndSettle();
     await waitFor(tester, find.text('Akun wisatawan'));
-    await tester.tap(find.text('Keluar'));
+    final logout = find.text('Keluar');
+    await tester.ensureVisible(logout);
+    await tester.tap(logout);
     await waitFor(tester, emailLogin);
 
     await tester.pumpWidget(const SizedBox.shrink());

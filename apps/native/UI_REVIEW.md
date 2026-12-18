@@ -31,7 +31,7 @@ Inventaris mencakup 44 frame Hi-Fi berukuran 390 × 844. Setiap node di tabel me
 | 21a Claim Confirmation | `89:4088` | Dialog klaim aktif. Komposisi dan posisi tetap perlu diselaraskan. |
 | 21 Voucher Claimed | `89:4123` | QR dan kode aktual. Susunan visual voucher masih perlu diselaraskan. |
 | 22 Redemption Success | `89:4286` | Voucher yang ditukar membuka state sukses wisatawan dengan ilustrasi Figma, rincian penukaran dan dua tujuan sesuai prototipe. |
-| 23 Profile | `89:4382` | Profil memakai bottom sheet. Layout halaman lengkap mengikuti frame masih belum tersedia. |
+| 23 Profile | `89:4382` | Halaman Profil memakai avatar, pilihan minat dan jumlah stamp akun. Bagian tempat tersimpan masih menunggu dukungan katalog. |
 | E1 Empty Passport | `89:4472` | State kosong dengan ilustrasi Figma dan CTA jelajah. |
 | E2 No Search Results | `89:4594` | State kosong dengan ilustrasi Figma dan aksi reset. |
 | E3 No Rewards | `89:4679` | State kosong dengan ilustrasi Figma. CTA pindah ke Explore ada di navigasi. |
