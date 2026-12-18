@@ -1,0 +1,58 @@
+name: Deploy API to home server
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/server/**"
+      - "packages/**"
+      - "bun.lock"
+      - "package.json"
+      - "docker-compose.yml"
+      - ".github/workflows/deploy-api-main.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, zenbook]
+    env:
+      # Persistent config outside the checkout, which the runner wipes on every run.
+      CONFIG_DIR: /opt/makassar-quest
+      COMPOSE_PROJECT_NAME: makassar-quest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install server config
+        run: |
+          install -m 600 "$CONFIG_DIR/server.env" apps/server/.env
+          install -m 600 "$CONFIG_DIR/compose.env" .env
+
+      - name: Build images
+        run: docker compose --profile app build
+
+      - name: Apply database migrations
+        run: docker compose --profile app run --rm migrate
+
+      - name: Start API
+        run: docker compose --profile app up -d server
+
+      - name: Wait for health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/v1/health; then echo; exit 0; fi
+            sleep 2
+          done
+          docker compose --profile app logs --tail 80 server
+          echo "::error::API did not become healthy."
+          exit 1
+
+      - name: Remove dangling images
+        if: always()
+        run: docker image prune -f

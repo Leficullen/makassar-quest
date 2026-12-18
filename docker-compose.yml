@@ -17,6 +17,18 @@ services:
       db:
         condition: service_healthy
 
+  migrate:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://makassar_quest:${POSTGRES_PASSWORD}@db:5432/makassar_quest_dev
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: postgres:16-alpine
     environment:

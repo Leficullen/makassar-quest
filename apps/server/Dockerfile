@@ -15,6 +15,10 @@ COPY . .
 RUN if [ -f bun.lock ]; then bun install --frozen-lockfile; else bun install; fi
 RUN bun run --filter server build
 
+# One-off migration image: runs `prisma migrate deploy` with the dev tooling the runner lacks.
+FROM builder AS migrate
+CMD ["bun", "run", "db:deploy"]
+
 # Production dependencies of the server workspace, without dev dependencies.
 FROM base AS deps
 COPY . .
