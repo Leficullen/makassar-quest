@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -549,6 +550,7 @@ class _PreferencesFormState extends State<_PreferencesForm> {
       !_budgetChoices.containsKey(int.tryParse(_budget.text));
   bool _flexibleBudget = false;
   int _step = 0;
+  double _stepDirection = 1;
   bool _manualArea = false;
   String? _locationIssue;
   bool _busy = false;
@@ -632,7 +634,12 @@ class _PreferencesFormState extends State<_PreferencesForm> {
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 11),
     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     selected: selected,
-    onSelected: _busy ? null : (_) => onTap(),
+    onSelected: _busy
+        ? null
+        : (_) {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
   );
 
   Widget _question(String label, List<Widget> choices, {Widget? input}) =>
@@ -787,11 +794,16 @@ class _PreferencesFormState extends State<_PreferencesForm> {
                   label: category.value.$1,
                   art: category.value.$2,
                   selected: _interests.contains(category.key),
-                  onTap: () => setState(() {
-                    if (!_interests.remove(category.key)) {
-                      _interests.add(category.key);
-                    }
-                  }),
+                  onTap: _busy
+                      ? null
+                      : () {
+                          HapticFeedback.selectionClick();
+                          setState(() {
+                            if (!_interests.remove(category.key)) {
+                              _interests.add(category.key);
+                            }
+                          });
+                        },
                 ),
               ),
           ],
@@ -915,160 +927,209 @@ class _PreferencesFormState extends State<_PreferencesForm> {
     );
   }
 
+  void _moveTo(int step) {
+    FocusScope.of(context).unfocus();
+    HapticFeedback.selectionClick();
+    setState(() {
+      _stepDirection = step > _step ? 1 : -1;
+      _step = step;
+    });
+  }
+
   void _advance() {
     if (_step == 1 && !_form.currentState!.validate()) return;
-    setState(() => _step++);
+    _moveTo(_step + 1);
+  }
+
+  void _back() {
+    if (_manualArea && _step == 2) {
+      FocusScope.of(context).unfocus();
+      setState(() => _manualArea = false);
+    } else if (_step > 0) {
+      _moveTo(_step - 1);
+    }
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Langkah ${_step + 1} dari 3', style: _caption),
-                  const SizedBox(height: 6),
-                  SizedBox(
-                    height: 10,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: const Color(0xffe5e7eb),
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      child: FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: (_step + 1) / 4,
-                        heightFactor: 1,
+  Widget build(BuildContext context) {
+    final motion = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 260);
+    final actionLabel = _busy
+        ? 'Memproses…'
+        : switch (_step) {
+            0 when _interests.isNotEmpty =>
+              'Lanjut (${_interests.length} dipilih)',
+            0 || 1 => 'Lanjut',
+            _ when _manualArea => 'Simpan preferensi',
+            _ when _locationIssue != null => 'Pilih Area Manual',
+            _ => 'Aktifkan Lokasi',
+          };
+    return PopScope(
+      canPop: !_busy && _step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_busy) _back();
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Langkah ${_step + 1} dari 3', style: _caption),
+                      const SizedBox(height: 6),
+                      SizedBox(
+                        height: 10,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xfff2b705), Color(0xffc2400d)],
-                            ),
+                            color: const Color(0xffe5e7eb),
                             borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: TweenAnimationBuilder<double>(
+                            duration: motion,
+                            curve: Curves.easeOutCubic,
+                            tween: Tween(end: (_step + 1) / 4),
+                            builder: (context, value, child) =>
+                                FractionallySizedBox(
+                                  alignment: Alignment.centerLeft,
+                                  widthFactor: value,
+                                  heightFactor: 1,
+                                  child: child,
+                                ),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xfff2b705),
+                                    Color(0xffc2400d),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                            ),
                           ),
                         ),
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                if (_step > 0)
+                  IconButton(
+                    tooltip: 'Kembali',
+                    onPressed: _busy ? null : _back,
+                    icon: SvgPicture.asset(
+                      'assets/auth/back.svg',
+                      width: 20,
+                      height: 20,
+                      excludeFromSemantics: true,
+                    ),
+                  )
+                else
+                  const SizedBox(width: 40),
+                TextButton(
+                  style: TextButton.styleFrom(textStyle: _actionText),
+                  onPressed: _busy
+                      ? null
+                      : () {
+                          if (widget.onboarding || _step == 2) {
+                            _save(skip: widget.onboarding);
+                          } else {
+                            _advance();
+                          }
+                        },
+                  child: const Text('Lewati'),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              key: ValueKey(_step),
+              padding: _step == 2
+                  ? const EdgeInsets.symmetric(horizontal: 24, vertical: 8)
+                  : const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              children: [
+                QuestReveal(
+                  travel: Offset(24 * _stepDirection, 0),
+                  child: switch (_step) {
+                    0 => _interestsStep(),
+                    1 => _tripStep(),
+                    _ => _locationStep(),
+                  },
+                ),
+              ],
+            ),
+          ),
+          SafeArea(
+            minimum: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton(
+                  style: FilledButton.styleFrom(textStyle: _actionText),
+                  onPressed: _busy
+                      ? null
+                      : _step < 2
+                      ? _advance
+                      : _locationIssue != null && !_manualArea
+                      ? () => setState(() => _manualArea = true)
+                      : () => _save(useLocation: !_manualArea),
+                  child: Semantics(
+                    label: actionLabel,
+                    excludeSemantics: true,
+                    child: AnimatedSwitcher(
+                      duration: motion,
+                      child: Text(actionLabel, key: ValueKey(actionLabel)),
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            if (_step > 0)
-              IconButton(
-                tooltip: 'Kembali',
-                onPressed: _busy ? null : () => setState(() => _step--),
-                icon: SvgPicture.asset(
-                  'assets/auth/back.svg',
-                  width: 20,
-                  height: 20,
-                  excludeFromSemantics: true,
                 ),
-              )
-            else
-              const SizedBox(width: 40),
-            TextButton(
-              style: TextButton.styleFrom(textStyle: _actionText),
-              onPressed: _busy
-                  ? null
-                  : () {
-                      if (widget.onboarding || _step == 2) {
-                        _save(skip: widget.onboarding);
-                      } else {
-                        _advance();
-                      }
-                    },
-              child: const Text('Lewati'),
+                if (_step == 2 &&
+                    !_manualArea &&
+                    (_locationIssue == null || !kIsWeb))
+                  const SizedBox(height: 8),
+                if (_step == 2 &&
+                    !_manualArea &&
+                    _locationIssue != null &&
+                    !kIsWeb)
+                  OutlinedButton(
+                    onPressed: _busy
+                        ? null
+                        : () async {
+                            final opened =
+                                _locationIssue == 'LOCATION_SERVICE_DISABLED'
+                                ? await Geolocator.openLocationSettings()
+                                : await Geolocator.openAppSettings();
+                            if (mounted && opened) {
+                              setState(() => _locationIssue = null);
+                            }
+                          },
+                    child: const Text('Buka Pengaturan'),
+                  )
+                else if (_step == 2 && !_manualArea && _locationIssue == null)
+                  OutlinedButton(
+                    onPressed: _busy
+                        ? null
+                        : () => setState(() => _manualArea = true),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      minimumSize: const Size(0, 48),
+                      textStyle: _actionText,
+                    ),
+                    child: const Text('Atur Lokasi Manual'),
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-      Expanded(
-        child: ListView(
-          key: ValueKey(_step),
-          padding: _step == 2
-              ? const EdgeInsets.symmetric(horizontal: 24, vertical: 8)
-              : const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          children: [
-            QuestReveal(
-              child: switch (_step) {
-                0 => _interestsStep(),
-                1 => _tripStep(),
-                _ => _locationStep(),
-              },
-            ),
-          ],
-        ),
-      ),
-      SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FilledButton(
-              style: FilledButton.styleFrom(textStyle: _actionText),
-              onPressed: _busy
-                  ? null
-                  : _step < 2
-                  ? _advance
-                  : _locationIssue != null && !_manualArea
-                  ? () => setState(() => _manualArea = true)
-                  : () => _save(useLocation: !_manualArea),
-              child: Text(
-                _busy
-                    ? 'Memproses…'
-                    : switch (_step) {
-                        0 when _interests.isNotEmpty =>
-                          'Lanjut (${_interests.length} dipilih)',
-                        0 || 1 => 'Lanjut',
-                        _ when _manualArea => 'Simpan preferensi',
-                        _ when _locationIssue != null => 'Pilih Area Manual',
-                        _ => 'Aktifkan Lokasi',
-                      },
-              ),
-            ),
-            if (_step == 2 &&
-                !_manualArea &&
-                (_locationIssue == null || !kIsWeb))
-              const SizedBox(height: 8),
-            if (_step == 2 && !_manualArea && _locationIssue != null && !kIsWeb)
-              OutlinedButton(
-                onPressed: _busy
-                    ? null
-                    : () async {
-                        final opened =
-                            _locationIssue == 'LOCATION_SERVICE_DISABLED'
-                            ? await Geolocator.openLocationSettings()
-                            : await Geolocator.openAppSettings();
-                        if (mounted && opened) {
-                          setState(() => _locationIssue = null);
-                        }
-                      },
-                child: const Text('Buka Pengaturan'),
-              )
-            else if (_step == 2 && !_manualArea && _locationIssue == null)
-              OutlinedButton(
-                onPressed: _busy
-                    ? null
-                    : () => setState(() => _manualArea = true),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  minimumSize: const Size(0, 48),
-                  textStyle: _actionText,
-                ),
-                child: const Text('Atur Lokasi Manual'),
-              ),
-          ],
-        ),
-      ),
-    ],
-  );
+    );
+  }
 }
 
 class _InterestTile extends StatelessWidget {
@@ -1082,18 +1143,19 @@ class _InterestTile extends StatelessWidget {
   final String label;
   final String art;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(16);
+    final motion = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
     return Semantics(
       button: true,
       selected: selected,
       child: AnimatedContainer(
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 180),
+        duration: motion,
         decoration: BoxDecoration(
           color: selected ? const Color(0xfffde5ae) : Colors.white,
           borderRadius: radius,
@@ -1117,7 +1179,12 @@ class _InterestTile extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  QuestArt(art, width: 52, height: 52),
+                  AnimatedScale(
+                    scale: selected ? 1.08 : 1,
+                    duration: motion,
+                    curve: Curves.easeOutBack,
+                    child: QuestArt(art, width: 52, height: 52),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     label,

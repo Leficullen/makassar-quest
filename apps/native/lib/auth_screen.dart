@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -68,6 +69,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _restoring = true;
   bool _restoreFailed = false;
   bool _busy = false;
+  bool _showPassword = false;
 
   @override
   void initState() {
@@ -112,6 +114,7 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() {
       _page = page;
       _error = null;
+      _showPassword = false;
     });
   }
 
@@ -204,6 +207,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   void _selectRole(_Page role) {
     if (role == _page) return;
+    HapticFeedback.selectionClick();
     _navigate(role);
     final index = role == _Page.merchant ? 1 : 0;
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -345,7 +349,12 @@ class _AuthScreenState extends State<AuthScreen> {
         ],
       ),
       const SizedBox(height: 20),
-      Center(child: _asset('passport', 132)),
+      Center(
+        child: QuestReveal(
+          travel: const Offset(0, 14),
+          child: _asset('passport', 132),
+        ),
+      ),
       const SizedBox(height: 24),
       if (_error != null) _errorMessage(context),
       OutlinedButton(
@@ -465,14 +474,34 @@ class _AuthScreenState extends State<AuthScreen> {
             key: const Key('auth-password'),
             controller: _password,
             enabled: !_busy,
-            obscureText: true,
+            obscureText: !_showPassword,
             enableSuggestions: false,
             autocorrect: false,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _submit(),
-            decoration: merchant
-                ? _merchantInput('••••••••')
-                : const InputDecoration(labelText: 'Kata sandi'),
+            decoration:
+                (merchant
+                        ? _merchantInput('••••••••')
+                        : const InputDecoration(labelText: 'Kata sandi'))
+                    .copyWith(
+                      suffixIcon: IconButton(
+                        tooltip: _showPassword
+                            ? 'Sembunyikan kata sandi'
+                            : 'Tampilkan kata sandi',
+                        onPressed: _busy
+                            ? null
+                            : () => setState(
+                                () => _showPassword = !_showPassword,
+                              ),
+                        icon: Icon(
+                          _showPassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          size: 20,
+                          color: questMuted,
+                        ),
+                      ),
+                    ),
             validator: (value) => value!.length < (registering ? 8 : 1)
                 ? (registering
                       ? 'Gunakan minimal 8 karakter.'
@@ -599,10 +628,13 @@ class _AuthScreenState extends State<AuthScreen> {
               constraints: const BoxConstraints(maxWidth: 480),
               child: Column(
                 children: [
-                  if (_busy) const LinearProgressIndicator(),
+                  SizedBox(
+                    height: 2,
+                    child: _busy ? const LinearProgressIndicator() : null,
+                  ),
                   if (rolePicker)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                       child: _roles(),
                     ),
                   Expanded(

@@ -42,6 +42,17 @@ void main() {
     expect(slidingPosition, greaterThan(tester.getTopLeft(title).dx));
     expect(tester.getTopLeft(header), headerPosition);
 
+    final reveal = find.byTooltip('Tampilkan kata sandi');
+    await tester.ensureVisible(reveal);
+    await tester.pumpAndSettle();
+    await tester.tap(reveal);
+    await tester.pumpAndSettle();
+    final password = find.descendant(
+      of: find.byKey(const Key('auth-password')),
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(password).obscureText, isFalse);
+
     final submit = find.byKey(const Key('auth-submit'));
     await tester.ensureVisible(submit);
     await tester.tap(submit);
@@ -58,6 +69,23 @@ void main() {
     await tester.tap(find.byTooltip('Kembali'));
     await tester.pumpAndSettle();
     expect(find.byType(QuestWelcome), findsOneWidget);
+  });
+
+  testWidgets('role switch respects the system reduced-motion setting', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await openAuth(tester);
+
+    await tester.tap(find.text('Merchant'));
+    await tester.pump();
+    final merchant = find.text('Masuk sebagai Merchant');
+    expect(merchant, findsOneWidget);
+    final position = tester.getTopLeft(merchant);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(merchant), position);
   });
 
   testWidgets('registration saves onboarding choices before showing Home', (
@@ -122,8 +150,14 @@ void main() {
       await tapText('Kuliner');
       await tapText('Lanjut (1 dipilih)');
       expect(find.text('Langkah 2 dari 3'), findsOneWidget);
+      await tapText('2–3 hari');
+      await tapText('Moderat');
       await tapText('Lanjut');
       expect(find.text('Langkah 3 dari 3'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Langkah 2 dari 3'), findsOneWidget);
+      await tapText('Lanjut');
       await tapText('Atur Lokasi Manual');
       await tester.ensureVisible(find.text('Area pilihan'));
       await tester.enterText(
@@ -136,6 +170,8 @@ void main() {
       expect(jsonDecode(saved.body), {
         ...emptyPreferences,
         'interests': ['CULINARY'],
+        'durationMinutes': 4320,
+        'budgetMaxIdr': 150000,
         'area': 'Losari',
       });
       expect(find.byTooltip('Profil'), findsOneWidget);
