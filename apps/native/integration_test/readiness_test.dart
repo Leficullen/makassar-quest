@@ -22,6 +22,7 @@ void main() {
     final guestAuth = find.text('Lanjut sebagai Tamu');
     await waitFor(tester, guestAuth);
     await tester.ensureVisible(guestAuth);
+    await tester.pumpAndSettle();
     await tester.tap(guestAuth);
     await tester.pumpAndSettle();
     final culinary = find.text('Kuliner');

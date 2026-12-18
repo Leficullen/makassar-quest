@@ -577,14 +577,19 @@ class _AuthScreenState extends State<AuthScreen> {
               ? null
               : Padding(
                   padding: const EdgeInsets.only(left: 16, right: 12),
-                  child: IconButton.outlined(
-                    tooltip: 'Kembali',
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: questBorder),
+                  child: Center(
+                    child: SizedBox.square(
+                      dimension: 44,
+                      child: IconButton.outlined(
+                        tooltip: 'Kembali',
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(color: questBorder),
+                        ),
+                        onPressed: _busy ? null : () => _navigate(back),
+                        icon: _asset('back', 22),
+                      ),
                     ),
-                    onPressed: _busy ? null : () => _navigate(back),
-                    icon: _asset('back', 22),
                   ),
                 ),
         ),

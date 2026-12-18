@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'api.dart';
@@ -492,16 +493,39 @@ class _PreferencesForm extends StatefulWidget {
 }
 
 class _PreferencesFormState extends State<_PreferencesForm> {
-  static const _interestArt = {
-    'CULINARY': 'interest-food',
-    'HERITAGE': 'interest-heritage',
-    'CRAFT': 'interest-market',
-    'SOUVENIR': 'interest-market',
-    'NATURE': 'interest-nature',
-    'HIDDEN_GEM': 'interest-hidden',
-    'CULTURE': 'interest-culture',
-    'MOMENT': 'interest-photo',
+  static const _interestCards = {
+    'CULINARY': ('Kuliner', 'interest-food'),
+    'CRAFT': ('Kriya', 'interest-market'),
+    'HERITAGE': ('Sejarah & Budaya', 'interest-heritage'),
+    'SOUVENIR': ('UMKM & Oleh-oleh', 'interest-market'),
+    'HIDDEN_GEM': ('Hidden Gems', 'interest-hidden'),
+    'CULTURE': ('Seni & Tradisi', 'interest-culture'),
+    'NATURE': ('Alam & Rekreasi', 'interest-nature'),
+    'MOMENT': ('Fotografi & Momen', 'interest-photo'),
   };
+  static const _durationChoices = {
+    180: 'Beberapa jam',
+    1440: '1 hari',
+    4320: '2–3 hari',
+    10080: 'Lebih dari 3 hari',
+  };
+  static const _budgetChoices = {50000: 'Hemat', 150000: 'Moderat'};
+  static const _small = TextStyle(fontSize: 14, height: 10 / 7);
+  static const _strong = TextStyle(
+    fontSize: 14,
+    height: 10 / 7,
+    fontWeight: FontWeight.w600,
+  );
+  static const _caption = TextStyle(
+    color: questMuted,
+    fontSize: 12,
+    height: 4 / 3,
+  );
+  static const _actionText = TextStyle(
+    fontFamily: 'Poppins',
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+  );
 
   final _form = GlobalKey<FormState>();
   late final _interests = (widget.initial['interests'] as List)
@@ -517,6 +541,13 @@ class _PreferencesFormState extends State<_PreferencesForm> {
     text: widget.initial['area'] as String?,
   );
   late final Json _profile = Map.of(widget.initial);
+  late bool _customDuration =
+      _duration.text.isNotEmpty &&
+      !_durationChoices.containsKey(int.tryParse(_duration.text));
+  late bool _customBudget =
+      _budget.text.isNotEmpty &&
+      !_budgetChoices.containsKey(int.tryParse(_budget.text));
+  bool _flexibleBudget = false;
   int _step = 0;
   bool _manualArea = false;
   String? _locationIssue;
@@ -578,31 +609,142 @@ class _PreferencesFormState extends State<_PreferencesForm> {
     }
   }
 
-  Widget _select(String field, String label, Map<String, String> options) =>
+  Widget _choice(
+    String label, {
+    required bool selected,
+    required VoidCallback onTap,
+    String? tooltip,
+  }) => ChoiceChip(
+    label: Text(label),
+    tooltip: tooltip,
+    labelStyle: TextStyle(
+      fontFamily: 'Poppins',
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: selected ? Colors.white : questBrown,
+    ),
+    checkmarkColor: questGold,
+    selectedColor: questMaroon,
+    backgroundColor: Colors.white,
+    surfaceTintColor: Colors.transparent,
+    side: BorderSide(color: selected ? questMaroon : questBorder),
+    shape: const StadiumBorder(),
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 11),
+    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    selected: selected,
+    onSelected: _busy ? null : (_) => onTap(),
+  );
+
+  Widget _question(String label, List<Widget> choices, {Widget? input}) =>
       Padding(
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.only(bottom: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: Theme.of(context).textTheme.titleSmall),
+            Text(label, style: _strong),
             const SizedBox(height: 4),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final option in options.entries)
-                  ChoiceChip(
-                    label: Text(option.value),
-                    selected: _profile[field] == option.key,
-                    onSelected: (selected) => setState(() {
-                      _profile[field] = selected ? option.key : null;
-                    }),
-                  ),
-              ],
-            ),
+            Wrap(spacing: 6, runSpacing: 6, children: choices),
+            if (input != null) ...[const SizedBox(height: 8), input],
           ],
         ),
       );
+
+  Widget _select(String field, String label, Map<String, String> options) =>
+      _question(label, [
+        for (final option in options.entries)
+          _choice(
+            option.value,
+            selected: _profile[field] == option.key,
+            onTap: () => setState(() {
+              _profile[field] = _profile[field] == option.key
+                  ? null
+                  : option.key;
+            }),
+          ),
+      ]);
+
+  void _setDuration(int? value, {bool custom = false}) {
+    setState(() {
+      _customDuration = custom;
+      if (!custom) _duration.text = value?.toString() ?? '';
+    });
+  }
+
+  void _setBudget(int? value, {bool custom = false, bool flexible = false}) {
+    setState(() {
+      _customBudget = custom;
+      _flexibleBudget = flexible;
+      if (!custom) _budget.text = value?.toString() ?? '';
+    });
+  }
+
+  Widget _durationQuestion() => _question(
+    'Berapa lama?',
+    [
+      for (final option in _durationChoices.entries)
+        _choice(
+          option.value,
+          selected: !_customDuration && _duration.text == '${option.key}',
+          onTap: () => _setDuration(option.key),
+          tooltip: option.key == 10080 ? 'Hingga 7 hari' : null,
+        ),
+      _choice(
+        'Belum menentukan',
+        selected: !_customDuration && _duration.text.isEmpty,
+        onTap: () => _setDuration(null),
+      ),
+      if (!widget.onboarding || _customDuration)
+        _choice(
+          'Isi sendiri',
+          selected: _customDuration,
+          onTap: () => _setDuration(null, custom: true),
+        ),
+    ],
+    input: _customDuration
+        ? TextFormField(
+            controller: _duration,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Waktu tersedia (menit)',
+            ),
+            validator: (value) => _number(value, 1, 10080),
+          )
+        : null,
+  );
+
+  Widget _budgetQuestion() => _question(
+    'Budget',
+    [
+      for (final option in _budgetChoices.entries)
+        _choice(
+          option.value,
+          selected: !_customBudget && _budget.text == '${option.key}',
+          onTap: () => _setBudget(option.key),
+          tooltip: 'Maksimal ${rupiah(option.key)} per pengalaman',
+        ),
+      _choice(
+        'Fleksibel',
+        selected: _flexibleBudget,
+        onTap: () => _setBudget(null, flexible: !_flexibleBudget),
+        tooltip: 'Tanpa batas anggaran',
+      ),
+      _choice(
+        'Isi sendiri',
+        selected: _customBudget,
+        onTap: () => _setBudget(null, custom: true),
+      ),
+    ],
+    input: _customBudget
+        ? TextFormField(
+            controller: _budget,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Anggaran maksimum (rupiah)',
+            ),
+            validator: (value) => _number(value, 0, 2147483647),
+          )
+        : null,
+  );
 
   Widget _interestsStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -611,32 +753,39 @@ class _PreferencesFormState extends State<_PreferencesForm> {
         'Apa yang ingin kamu jelajahi?',
         style: Theme.of(context).textTheme.titleLarge,
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 10),
       Row(
         children: [
-          const QuestArt('qoqo', width: 72, height: 84),
-          const SizedBox(width: 12),
+          SvgPicture.asset(
+            'assets/auth/qoqo.svg',
+            width: 96,
+            height: 96,
+            excludeFromSemantics: true,
+          ),
+          const SizedBox(width: 8),
           const Expanded(
             child: QuestCard(
+              padding: EdgeInsets.all(12),
               child: Text(
                 'Pilih beberapa yang kamu suka. Bisa diubah kapan saja.',
+                style: _small,
               ),
             ),
           ),
         ],
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 10),
       LayoutBuilder(
         builder: (context, constraints) => Wrap(
-          spacing: 12,
-          runSpacing: 12,
+          spacing: 16,
+          runSpacing: 10,
           children: [
-            for (final category in categoryLabels.entries)
+            for (final category in _interestCards.entries)
               SizedBox(
-                width: (constraints.maxWidth - 12) / 2,
+                width: (constraints.maxWidth - 16) / 2,
                 child: _InterestTile(
-                  label: category.value,
-                  art: _interestArt[category.key]!,
+                  label: category.value.$1,
+                  art: category.value.$2,
                   selected: _interests.contains(category.key),
                   onTap: () => setState(() {
                     if (!_interests.remove(category.key)) {
@@ -656,42 +805,37 @@ class _PreferencesFormState extends State<_PreferencesForm> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Row(
+        Row(
           children: [
-            QuestArt('travel-qoqo', width: 56, height: 60),
-            SizedBox(width: 12),
+            const QuestArt('travel-qoqo', width: 60, height: 60),
+            const SizedBox(width: 8),
             Expanded(
-              child: QuestCard(
-                padding: EdgeInsets.all(12),
-                child: Text('Isi yang kamu tahu saja. Semua opsional.'),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: questBorder),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Text(
+                  'Isi yang kamu tahu saja. Semua opsional.',
+                  style: _small,
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _select('travelerType', 'Kamu siapa?', {
           'FIRST_TIME': 'Wisatawan pertama kali',
           'RETURNING': 'Pernah berkunjung',
           'LOCAL': 'Warga lokal',
         }),
-        TextFormField(
-          controller: _duration,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Waktu tersedia (menit)',
-          ),
-          validator: (value) => _number(value, 1, 10080),
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: _budget,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Anggaran maksimum (rupiah)',
-          ),
-          validator: (value) => _number(value, 0, 2147483647),
-        ),
-        const SizedBox(height: 12),
+        _durationQuestion(),
+        _budgetQuestion(),
         _select('partyType', 'Pergi dengan', {
           'SOLO': 'Sendiri',
           'COUPLE': 'Pasangan',
@@ -699,57 +843,77 @@ class _PreferencesFormState extends State<_PreferencesForm> {
           'FAMILY': 'Keluarga',
         }),
         _select('travelStyle', 'Gaya jalan', {
-          'SPONTANEOUS': 'Spontan',
-          'FLEXIBLE': 'Fleksibel',
           'PLANNED': 'Terencana',
+          'FLEXIBLE': 'Fleksibel',
+          'SPONTANEOUS': 'Spontan',
         }),
       ],
     ),
   );
 
-  Widget _locationStep() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (_locationIssue != null && !_manualArea)
-        const QuestFeedback(
-          art: 'location-qoqo',
-          title: 'Lokasi belum aktif',
-          message:
-              'Tidak apa-apa. Pilih area sendiri dan rekomendasi tetap jalan.',
-        )
-      else
-        const QuestFeedback(
-          art: 'location-qoqo',
-          title: 'Temukan yang dekat denganmu',
-          message:
-              'Lokasi dipakai untuk mengurutkan rekomendasi. Sifatnya opsional.',
-        ),
-      if (_locationIssue == null && !_manualArea)
-        for (final label in [
-          'Rekomendasi sesuai jarak',
-          'Perkiraan waktu tempuh',
-          'Tidak melacak lokasi terus-menerus',
-        ])
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-            child: Row(
-              children: [
-                const QuestArt('check-gold', width: 20, height: 20),
-                const SizedBox(width: 12),
-                Expanded(child: Text(label)),
-              ],
-            ),
+  Widget _locationStep() {
+    final denied = _locationIssue != null && !_manualArea;
+    final title = _manualArea
+        ? 'Atur lokasi manual'
+        : denied
+        ? 'Lokasi belum aktif'
+        : 'Temukan yang dekat denganmu';
+    final message = _manualArea
+        ? 'Tulis area yang ingin kamu jelajahi.'
+        : denied
+        ? 'Tidak apa-apa. Pilih area sendiri dan rekomendasi tetap jalan.'
+        : 'Lokasi dipakai untuk mengurutkan rekomendasi. Sifatnya opsional.';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Image.asset(
+            'assets/quest/onboarding-location.png',
+            height: _manualArea ? 144 : 260,
+            width: 260,
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
           ),
-      if (_manualArea) ...[
-        const SizedBox(height: 18),
-        TextField(
-          controller: _area,
-          maxLength: 100,
-          decoration: const InputDecoration(labelText: 'Area pilihan'),
         ),
+        const SizedBox(height: 12),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.headlineSmall,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: questMuted, fontSize: 16, height: 1.5),
+        ),
+        if (!denied && !_manualArea)
+          for (final label in const [
+            'Rekomendasi sesuai jarak',
+            'Area bisa diatur manual',
+            'Tidak melacak lokasi terus-menerus',
+          ])
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Row(
+                children: [
+                  const QuestArt('check-gold', width: 20, height: 20),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(label, style: _small)),
+                ],
+              ),
+            ),
+        if (_manualArea) ...[
+          const SizedBox(height: 18),
+          TextField(
+            controller: _area,
+            maxLength: 100,
+            decoration: const InputDecoration(labelText: 'Area pilihan'),
+          ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 
   void _advance() {
     if (_step == 1 && !_form.currentState!.validate()) return;
@@ -761,40 +925,63 @@ class _PreferencesFormState extends State<_PreferencesForm> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
         child: Row(
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Langkah ${_step + 1} dari 3'),
+                  Text('Langkah ${_step + 1} dari 3', style: _caption),
                   const SizedBox(height: 6),
-                  LinearProgressIndicator(
-                    value: (_step + 1) / 3,
-                    minHeight: 9,
-                    borderRadius: BorderRadius.circular(20),
-                    color: questGold,
+                  SizedBox(
+                    height: 10,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: const Color(0xffe5e7eb),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: (_step + 1) / 4,
+                        heightFactor: 1,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xfff2b705), Color(0xffc2400d)],
+                            ),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
+            const SizedBox(width: 12),
             if (_step > 0)
-              TextButton(
+              IconButton(
+                tooltip: 'Kembali',
                 onPressed: _busy ? null : () => setState(() => _step--),
-                child: const Text('Kembali'),
-              ),
+                icon: SvgPicture.asset(
+                  'assets/auth/back.svg',
+                  width: 20,
+                  height: 20,
+                  excludeFromSemantics: true,
+                ),
+              )
+            else
+              const SizedBox(width: 40),
             TextButton(
+              style: TextButton.styleFrom(textStyle: _actionText),
               onPressed: _busy
                   ? null
                   : () {
                       if (widget.onboarding || _step == 2) {
                         _save(skip: widget.onboarding);
                       } else {
-                        if (_step == 1 && !_form.currentState!.validate()) {
-                          return;
-                        }
-                        setState(() => _step++);
+                        _advance();
                       }
                     },
               child: const Text('Lewati'),
@@ -805,7 +992,9 @@ class _PreferencesFormState extends State<_PreferencesForm> {
       Expanded(
         child: ListView(
           key: ValueKey(_step),
-          padding: const EdgeInsets.all(16),
+          padding: _step == 2
+              ? const EdgeInsets.symmetric(horizontal: 24, vertical: 8)
+              : const EdgeInsets.fromLTRB(16, 4, 16, 8),
           children: [
             QuestReveal(
               child: switch (_step) {
@@ -818,11 +1007,12 @@ class _PreferencesFormState extends State<_PreferencesForm> {
         ),
       ),
       SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             FilledButton(
+              style: FilledButton.styleFrom(textStyle: _actionText),
               onPressed: _busy
                   ? null
                   : _step < 2
@@ -843,6 +1033,10 @@ class _PreferencesFormState extends State<_PreferencesForm> {
                       },
               ),
             ),
+            if (_step == 2 &&
+                !_manualArea &&
+                (_locationIssue == null || !kIsWeb))
+              const SizedBox(height: 8),
             if (_step == 2 && !_manualArea && _locationIssue != null && !kIsWeb)
               OutlinedButton(
                 onPressed: _busy
@@ -863,6 +1057,11 @@ class _PreferencesFormState extends State<_PreferencesForm> {
                 onPressed: _busy
                     ? null
                     : () => setState(() => _manualArea = true),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  minimumSize: const Size(0, 48),
+                  textStyle: _actionText,
+                ),
                 child: const Text('Atur Lokasi Manual'),
               ),
           ],
@@ -896,9 +1095,12 @@ class _InterestTile extends StatelessWidget {
             ? Duration.zero
             : const Duration(milliseconds: 180),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xfffbe5ab) : Colors.white,
+          color: selected ? const Color(0xfffde5ae) : Colors.white,
           borderRadius: radius,
-          border: Border.all(color: selected ? questMaroon : questBorder),
+          border: Border.all(
+            color: selected ? questMaroon : questBorder,
+            width: selected ? 2 : 1,
+          ),
           boxShadow: const [
             BoxShadow(color: Color(0xffdec9ac), offset: Offset(0, 3)),
           ],
@@ -908,21 +1110,25 @@ class _InterestTile extends StatelessWidget {
           child: InkWell(
             borderRadius: radius,
             onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 112),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.all(8),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  QuestArt(art, width: 56, height: 56),
+                  QuestArt(art, width: 52, height: 52),
                   const SizedBox(height: 4),
                   Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleSmall,
+                    style: _PreferencesFormState._strong,
                   ),
-                  Text(
-                    selected ? 'Dipilih' : 'Ketuk untuk pilih',
-                    style: const TextStyle(color: questMuted, fontSize: 12),
-                  ),
+                  if (!selected)
+                    const Text(
+                      'Ketuk untuk pilih',
+                      style: _PreferencesFormState._caption,
+                    ),
                 ],
               ),
             ),
