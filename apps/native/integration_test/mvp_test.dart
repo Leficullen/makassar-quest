@@ -225,8 +225,16 @@ void main() {
       await tapVisible(tester, find.text('Riwayat'));
       await tapCampaign(tester, campaign, 'Lihat voucher');
       await waitFor(tester, find.text('Voucher'));
-      await waitFor(tester, find.text('Ditukar'));
+      await waitFor(tester, find.text('Voucher berhasil dipakai!'));
       expect(find.text('Salin kode'), findsNothing);
+      await tapVisible(tester, find.text('Lihat Riwayat'));
+      await tapCampaign(tester, campaign, 'Lihat voucher');
+      await waitFor(tester, find.text('Voucher berhasil dipakai!'));
+      await tapVisible(tester, find.text('Lanjut Jelajahi'));
+      await waitFor(
+        tester,
+        find.text('Punya waktu berapa lama? Tanya aku, ya.'),
+      );
     },
     skip:
         checkinCode.isEmpty ||

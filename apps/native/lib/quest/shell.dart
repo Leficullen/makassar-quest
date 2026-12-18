@@ -288,6 +288,7 @@ class _QuestShellState extends State<QuestShell> {
         api: widget.api,
         tourist: _tourist,
         requireLogin: _requireLogin,
+        continueExploring: () => setState(() => _tab = 0),
       ),
     ];
     return Scaffold(
