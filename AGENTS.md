@@ -24,7 +24,7 @@ Gunakan prefix `feat/` untuk branch feature dan specialist di repo ini.
 ## Batas implementasi
 
 - Pertahankan scaffold Express, Flutter dan paket yang berfungsi. Kontrak produk ada di `docs/openapi.json`. Kontrak contoh scaffold ada di `packages/api/src/openapi.json`.
-- Better Auth memakai satu sesi PostgreSQL dan Bearer token opaque. Backend menentukan role, status akun dan scope merchant. Flutter memulihkan sesi lewat `me` dan menyimpan credential di secure storage.
+- Better Auth memakai satu sesi PostgreSQL dan Bearer token opaque. Backend menentukan role, status akun dan scope merchant. Flutter memulihkan sesi lewat `me` dan menyimpan credential di secure storage. Login Google web menggunakan tombol Google Identity Services melalui `google_sign_in_web`; build Pages menerima repository variable `GOOGLE_SERVER_CLIENT_ID` sebagai Client ID OAuth Web.
 - Gunakan fixture sintetis di `docs/demo.seed.json`, database demo/test terisolasi dan label SIMULASI. Stamp berasal dari konfirmasi foto, sedangkan eligibility reward bergantung pada verified visit. Claim dan redemption harus atomik.
 - Simpan rahasia di luar Git. Foto melewati staging privat selama maksimal 15 menit dan normalisasi dengan Sharp. Foto yang telah dikonfirmasi memakai Cloudinary privat atau penyimpanan lokal untuk demo nonproduksi, dengan akses lewat proxy Bearer. Validasi perubahan dengan perintah yang sesuai dan catat hasil aktual. Minta konfirmasi sebelum perubahan mendasar, deployment eksternal, atau operasi database destruktif.
 

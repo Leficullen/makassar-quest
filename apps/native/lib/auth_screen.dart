@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -6,6 +9,9 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
 import 'auth_client.dart';
+import 'google_button_stub.dart'
+    if (dart.library.js_interop) 'google_button_web.dart'
+    as google_button;
 import 'quest/api.dart';
 import 'quest/components.dart';
 import 'quest/discovery.dart';
@@ -48,7 +54,9 @@ class _AuthScreenState extends State<AuthScreen> {
     _auth.readToken,
     _sessionExpired,
   );
-  Future<void>? _googleInitialization;
+  static Future<void>? _googleInitialization;
+  StreamSubscription<GoogleSignInAuthenticationEvent>? _googleEvents;
+  bool _googleReady = false;
 
   Future<void> _sessionExpired() async {
     await _auth.forgetSession();
@@ -75,10 +83,14 @@ class _AuthScreenState extends State<AuthScreen> {
   void initState() {
     super.initState();
     _restore(showSplash: true);
+    if (kIsWeb && _googleClientId.isNotEmpty) {
+      _initializeWebGoogle();
+    }
   }
 
   @override
   void dispose() {
+    _googleEvents?.cancel();
     _http.close();
     _email.dispose();
     _password.dispose();
@@ -192,17 +204,55 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  Future<void> _initializeWebGoogle() async {
+    try {
+      final google = GoogleSignIn.instance;
+      await (_googleInitialization ??= google.initialize(
+        clientId: _googleClientId,
+      ));
+      if (!mounted) return;
+      _googleEvents = google.authenticationEvents.listen(
+        (event) {
+          if (event is GoogleSignInAuthenticationEventSignIn &&
+              _page == _Page.options &&
+              !_busy) {
+            _perform(() => _exchangeGoogleToken(event.user));
+          }
+        },
+        onError: (Object error) {
+          if (!mounted || _page != _Page.options) return;
+          if (error is GoogleSignInException &&
+              error.code == GoogleSignInExceptionCode.canceled) {
+            return;
+          }
+          setState(() => _error = 'Login Google gagal. Silakan coba lagi.');
+        },
+      );
+      setState(() => _googleReady = true);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = 'Login Google belum tersedia. Muat ulang halaman.',
+        );
+      }
+    }
+  }
+
+  Future<AuthUser> _exchangeGoogleToken(GoogleSignInAccount account) async {
+    final token = account.authentication.idToken;
+    if (token == null) {
+      throw const AuthFailure('Google tidak mengirim token masuk.');
+    }
+    return _auth.google(token);
+  }
+
   Future<AuthUser> _signInWithGoogle() async {
     final google = GoogleSignIn.instance;
     await (_googleInitialization ??= google.initialize(
       serverClientId: _googleClientId,
     ));
     final account = await google.authenticate();
-    final token = account.authentication.idToken;
-    if (token == null) {
-      throw const AuthFailure('Google tidak mengirim token masuk.');
-    }
-    return _auth.google(token);
+    return _exchangeGoogleToken(account);
   }
 
   void _selectRole(_Page role) {
@@ -357,13 +407,22 @@ class _AuthScreenState extends State<AuthScreen> {
       ),
       const SizedBox(height: 24),
       if (_error != null) _errorMessage(context),
-      OutlinedButton(
-        style: _outlinedStyle,
-        onPressed: _busy || _googleClientId.isEmpty
-            ? null
-            : () => _perform(_signInWithGoogle),
-        child: const Text('Lanjut dengan Google'),
-      ),
+      if (kIsWeb && _googleClientId.isNotEmpty && _googleReady)
+        IgnorePointer(
+          ignoring: _busy,
+          child: Opacity(
+            opacity: _busy ? 0.5 : 1,
+            child: google_button.buildGoogleButton(),
+          ),
+        )
+      else
+        OutlinedButton(
+          style: _outlinedStyle,
+          onPressed: kIsWeb || _busy || _googleClientId.isEmpty
+              ? null
+              : () => _perform(_signInWithGoogle),
+          child: const Text('Lanjut dengan Google'),
+        ),
       const SizedBox(height: 12),
       OutlinedButton(
         style: _outlinedStyle,
