@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'auth_client.dart';
 import 'quest/api.dart';
 import 'quest/components.dart';
+import 'quest/discovery.dart';
 import 'quest/launch_screens.dart';
 import 'quest/shell.dart';
 
@@ -54,6 +55,7 @@ class _AuthScreenState extends State<AuthScreen> {
     Navigator.of(context).popUntil((route) => route.isFirst);
     setState(() {
       _user = null;
+      _onboarding = null;
       _page = _Page.options;
       _error = 'Sesi berakhir. Silakan masuk lagi.';
     });
@@ -61,6 +63,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   _Page _page = _Page.welcome;
   AuthUser? _user;
+  PreferenceResult? _onboarding;
   String? _error;
   bool _restoring = true;
   bool _restoreFailed = false;
@@ -112,7 +115,31 @@ class _AuthScreenState extends State<AuthScreen> {
     });
   }
 
+  Future<PreferenceResult?> _openOnboarding({Json? guest}) =>
+      Navigator.of(context).push<PreferenceResult>(
+        MaterialPageRoute(
+          builder: (_) =>
+              PreferencesScreen(api: _quest, guest: guest, onboarding: true),
+        ),
+      );
+
+  Future<void> _startGuest() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final result = await _openOnboarding(
+        guest: _onboarding?.preferences ?? emptyPreferences,
+      );
+      if (!mounted || result == null) return;
+      _onboarding = result;
+      _navigate(_Page.guest);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _perform(Future<AuthUser?> Function() operation) async {
+    if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -123,6 +150,13 @@ class _AuthScreenState extends State<AuthScreen> {
       _user = user;
       _email.clear();
       _name.clear();
+      _password.clear();
+      _onboarding = null;
+      if (user != null && !user.isMerchant) {
+        final result = await _openOnboarding();
+        if (!mounted || _user != user) return;
+        _onboarding = result;
+      }
       _navigate(user == null ? _Page.options : _Page.profile);
     } on GoogleSignInException catch (error) {
       if (!mounted || error.code == GoogleSignInExceptionCode.canceled) return;
@@ -334,7 +368,7 @@ class _AuthScreenState extends State<AuthScreen> {
           foregroundColor: questBrown,
           textStyle: _buttonText,
         ),
-        onPressed: _busy ? null : () => _navigate(_Page.guest),
+        onPressed: _busy ? null : _startGuest,
         child: const Text('Lanjut sebagai Tamu'),
       ),
       const SizedBox(height: 12),
@@ -493,7 +527,7 @@ class _AuthScreenState extends State<AuthScreen> {
     if (_restoring) return const QuestSplash();
     if (!_restoreFailed && _page == _Page.welcome) {
       return QuestWelcome(
-        onExplore: () => _navigate(_Page.guest),
+        onExplore: () => _navigate(_Page.options),
         onSignIn: () => _navigate(_Page.options),
       );
     }
@@ -503,6 +537,7 @@ class _AuthScreenState extends State<AuthScreen> {
       return QuestShell(
         api: _quest,
         user: _user,
+        onboarding: _onboarding,
         signIn: () => _navigate(_Page.options),
         logout: () => _perform(() async {
           await _auth.logout();

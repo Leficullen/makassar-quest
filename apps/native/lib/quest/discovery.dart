@@ -432,10 +432,16 @@ class _DiscoveryLoading extends StatelessWidget {
 typedef PreferenceResult = ({Json preferences, Json? location});
 
 class PreferencesScreen extends StatefulWidget {
-  const PreferencesScreen({super.key, required this.api, this.guest});
+  const PreferencesScreen({
+    super.key,
+    required this.api,
+    this.guest,
+    this.onboarding = false,
+  });
 
   final QuestApi api;
   final Json? guest;
+  final bool onboarding;
 
   @override
   State<PreferencesScreen> createState() => _PreferencesScreenState();
@@ -449,26 +455,36 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Preferensi perjalanan')),
-    body: RemoteContent(
-      future: _initial,
-      retry: () => setState(() {
-        _initial = _load();
-      }),
-      builder: (initial) => _PreferencesForm(
-        initial: initial,
-        save: (values) => widget.guest == null
-            ? widget.api.send('PUT', 'preferences', body: values)
-            : Future.value(values),
+    appBar: widget.onboarding
+        ? null
+        : AppBar(title: const Text('Preferensi perjalanan')),
+    body: SafeArea(
+      child: RemoteContent(
+        future: _initial,
+        retry: () => setState(() {
+          _initial = _load();
+        }),
+        builder: (initial) => _PreferencesForm(
+          initial: initial,
+          onboarding: widget.onboarding,
+          save: (values) => widget.guest == null
+              ? widget.api.send('PUT', 'preferences', body: values)
+              : Future.value(values),
+        ),
       ),
     ),
   );
 }
 
 class _PreferencesForm extends StatefulWidget {
-  const _PreferencesForm({required this.initial, required this.save});
+  const _PreferencesForm({
+    required this.initial,
+    required this.save,
+    required this.onboarding,
+  });
 
   final Json initial;
+  final bool onboarding;
   final Future<Json> Function(Json) save;
 
   @override
@@ -522,14 +538,21 @@ class _PreferencesFormState extends State<_PreferencesForm> {
         : null;
   }
 
-  Future<void> _save({bool useLocation = false}) async {
-    final values = {
-      ..._profile,
-      'interests': _interests.toList(),
-      'durationMinutes': int.tryParse(_duration.text.trim()),
-      'budgetMaxIdr': int.tryParse(_budget.text.trim()),
-      'area': _area.text.trim().isEmpty ? null : _area.text.trim(),
-    };
+  Future<void> _save({bool useLocation = false, bool skip = false}) async {
+    if (_busy) return;
+    final values = skip && _step == 1
+        ? {...widget.initial, 'interests': _interests.toList()}
+        : {
+            ..._profile,
+            'interests': _interests.toList(),
+            'durationMinutes': int.tryParse(_duration.text.trim()),
+            'budgetMaxIdr': int.tryParse(_budget.text.trim()),
+            'area': skip
+                ? widget.initial['area']
+                : _area.text.trim().isEmpty
+                ? null
+                : _area.text.trim(),
+          };
     setState(() => _busy = true);
     try {
       final location = useLocation ? await readDiscoveryLocation() : null;
@@ -765,8 +788,8 @@ class _PreferencesFormState extends State<_PreferencesForm> {
               onPressed: _busy
                   ? null
                   : () {
-                      if (_step == 2) {
-                        _save();
+                      if (widget.onboarding || _step == 2) {
+                        _save(skip: widget.onboarding);
                       } else {
                         if (_step == 1 && !_form.currentState!.validate()) {
                           return;

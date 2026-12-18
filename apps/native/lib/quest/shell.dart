@@ -20,6 +20,7 @@ class QuestShell extends StatefulWidget {
     required this.logout,
     required this.healthPage,
     this.authError,
+    this.onboarding,
     this.signingOut = false,
   });
 
@@ -30,6 +31,7 @@ class QuestShell extends StatefulWidget {
   final WidgetBuilder healthPage;
   final String? authError;
   final bool signingOut;
+  final PreferenceResult? onboarding;
 
   @override
   State<QuestShell> createState() => _QuestShellState();
@@ -40,8 +42,10 @@ class _QuestShellState extends State<QuestShell> {
   int _discoveryVersion = 0;
   int _catalogVersion = 0;
   String? _category;
-  Json _guestPreferences = emptyPreferences;
-  Json? _discoveryLocation;
+  late Json _guestPreferences = _tourist
+      ? emptyPreferences
+      : widget.onboarding?.preferences ?? emptyPreferences;
+  late Json? _discoveryLocation = widget.onboarding?.location;
   bool get _tourist => widget.user != null && !widget.user!.isMerchant;
 
   void _requireLogin() {
