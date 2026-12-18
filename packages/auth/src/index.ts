@@ -9,7 +9,7 @@ export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, { provider: "postgresql" }),
-  trustedOrigins: [env.CORS_ORIGIN],
+  trustedOrigins: env.CORS_ORIGIN,
   emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
   rateLimit: {
     enabled: true,
