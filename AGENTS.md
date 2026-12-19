@@ -4,7 +4,7 @@ This file provides context about the project for AI assistants.
 
 ## Project overview
 
-Makassar Quest adalah aplikasi Flutter/Dart Android-first dengan Express/TypeScript, PostgreSQL/Prisma, Better Auth, REST/OpenAPI dan Zod. Bun dan Turborepo mengelola workspace. Integrasi produk mencakup Gemini, Google Maps, Cloudflare R2 dan Cloudinary untuk foto lama. Flutter memakai pointer_interceptor agar kontrol di atas peta web tetap dapat digunakan. Docker dan Nginx melayani rencana deployment backend.
+Makassar Quest adalah aplikasi Flutter/Dart Android-first dengan Express/TypeScript, PostgreSQL/Prisma, Better Auth, REST/OpenAPI dan Zod. Bun dan Turborepo mengelola workspace. Integrasi produk mencakup Gemini, Google Maps, Cloudflare R2 dan Cloudinary untuk foto lama. Flutter memakai pointer_interceptor agar kontrol di atas peta web tetap dapat digunakan. Navigasi web memakai Routes library di Maps JavaScript API dengan Routes API; posisi hanya sementara dan rute tidak diperbarui otomatis. Docker dan Nginx melayani rencana deployment backend.
 
 Baca [Blueprint](docs/README.md), [OpenAPI produk](docs/openapi.json), [aturan bisnis](docs/03_BUSINESS_LOGIC.md), [rencana eksekusi](docs/06_HACKING_DAY_TASKS.md) dan [prompt specialist](prompts/README.md). Development boleh dimulai sebelum Hacking Day. Hacking Day difokuskan pada penyempurnaan produk, QA, demo dan submission.
 

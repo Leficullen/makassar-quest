@@ -33,7 +33,7 @@ Script ini hanya memutakhirkan nama dan deskripsi empat merchant dan judul empat
 
 ## Kontrak dan operasi
 
-Metadata untuk katalog paket dibundel ke server dari `references/catalog-metadata.json`; bila diubah, server perlu dibangun ulang. API expose jenis listing, kategori ketelitian koordinat, status harga perkiraan dan kebutuhan verifikasi, tanpa mengklaim kemitraan. Map hanya memplot titik non-demo, discovery memilih katalog nyata jika tersedia, dan listing riset tidak dapat menggunakan check-in kode. Jarak adalah garis lurus ke titik perkiraan. Belum ada navigasi ke lokasi riset: titik perlu ditinjau sebelum dijadikan tujuan navigasi. Jika dataset bertambah lebih dari kapasitas 50 item API saat ini, tambahkan pagination menyeluruh.
+Metadata untuk katalog paket dibundel ke server dari `references/catalog-metadata.json`; bila diubah, server perlu dibangun ulang. API expose jenis listing, kategori ketelitian koordinat, status harga perkiraan dan kebutuhan verifikasi, tanpa mengklaim kemitraan. Map hanya memplot titik non-demo, discovery memilih katalog nyata jika tersedia, dan listing riset tidak dapat menggunakan check-in kode. Jarak adalah garis lurus ke titik perkiraan. Rute web untuk titik riset menampilkan keterangan bahwa tujuan masih perkiraan; titik pulau tidak menawarkan rute darat. Verifikasi lapangan tetap diperlukan sebelum rilis. Jika dataset bertambah lebih dari kapasitas 50 item API saat ini, tambahkan pagination menyeluruh.
 
 Jalankan `bash scripts/verify-catalog.sh` untuk uji importer dan API dengan PostgreSQL sementara.
 

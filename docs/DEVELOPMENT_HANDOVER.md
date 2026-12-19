@@ -10,8 +10,10 @@ Untuk seed regresi gunakan prosedur seed sintetis yang ada. Untuk dataset riset 
 
 ## Status dan penyelesaian
 
-Katalog riset, provenance, importer lokal, pemisahan sample offer, guard check-in dan tampilan data kosong tersedia dalam perubahan ini. Reward yang masih aktif hanya contoh, bukan kerja sama bisnis. Aturan akun, foto privat dan transaksi yang sudah ada dipertahankan. Lihat [batasan](KNOWN_ISSUES.md) dan [laporan verifikasi](VERIFICATION_REPORT.md) sebelum pengujian perangkat atau deployment. Field verification, izin sumber/gambar, pagination untuk katalog yang lebih besar, navigasi yang layak dan pengujian seluruh skenario masih diperlukan.
+Katalog riset, provenance, importer lokal, pemisahan sample offer, guard check-in dan tampilan data kosong tersedia dalam perubahan ini. Reward yang masih aktif hanya contoh, bukan kerja sama bisnis. Aturan akun, foto privat dan transaksi yang sudah ada dipertahankan. Lihat [batasan](KNOWN_ISSUES.md) dan [laporan verifikasi](VERIFICATION_REPORT.md) sebelum pengujian perangkat atau deployment. Field verification, izin sumber/gambar, pagination untuk katalog yang lebih besar, verifikasi lapangan navigasi dan pengujian seluruh skenario masih diperlukan.
 
 ## Deployment
 
 Workflow `deploy-api-main.yml` membangun image Docker dan menjalankan migrasi saat perubahan yang relevan digabung ke `main`. Workflow `deploy-web-staging.yml` menerbitkan Flutter web saat perubahan yang relevan masuk ke `staging`. Masing-masing menggunakan konfigurasi dan secret lingkungan yang dikelola terpisah. Import dataset tidak berjalan otomatis sebagai bagian deployment. Periksa target, secret, akses staging, backup dan dampak migrasi; deployment dan perubahan database bersama memerlukan persetujuan. Jangan menempatkan sample offer di production.
+
+Navigasi web memakai Maps JavaScript Routes library dan memerlukan Routes API diaktifkan serta diizinkan pada key web. Navigasi adalah rute awal dengan posisi bergerak, tanpa rerouting otomatis atau instruksi suara; titik riset tetap perkiraan.

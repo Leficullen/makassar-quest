@@ -44,6 +44,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      - run: node --test test/routes_web.test.mjs
 
       - name: Build web
         env:

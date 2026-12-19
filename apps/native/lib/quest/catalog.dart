@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -10,6 +12,8 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'api.dart';
 import 'components.dart';
 import 'maps_loader.dart';
+import 'map_labels.dart';
+import 'navigation_route.dart';
 
 class Experience {
   Experience(this.data);
@@ -241,6 +245,63 @@ class _CatalogScreenState extends State<CatalogScreen> {
     ),
   );
 
+  Widget _viewSwitcher() => Container(
+    height: 48,
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: questCream,
+      border: Border.all(color: questBorder),
+      borderRadius: BorderRadius.circular(24),
+    ),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        AnimatedAlign(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 260),
+          curve: Curves.easeInOutCubic,
+          alignment: _map ? Alignment.centerLeft : Alignment.centerRight,
+          child: FractionallySizedBox(
+            widthFactor: 0.5,
+            heightFactor: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: questMaroon,
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+          ),
+        ),
+        Row(
+          children: [
+            for (final isMap in [true, false])
+              Expanded(
+                child: Semantics(
+                  selected: _map == isMap,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: _map == isMap
+                          ? Colors.white
+                          : questMuted,
+                      textStyle: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      padding: EdgeInsets.zero,
+                    ),
+                    onPressed: () => setState(() => _map = isMap),
+                    child: Text(isMap ? 'Peta' : 'Daftar'),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+
   Widget _controls() => Padding(
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
     child: Column(
@@ -268,6 +329,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
             _reload();
           },
         ),
+        const SizedBox(height: 8),
+        if (mapsEnabled && !mapsReady)
+          const Text('Peta belum tersedia. Silakan gunakan daftar.'),
+        if (mapsReady) _viewSwitcher(),
         const SizedBox(height: 8),
         SizedBox(
           height: 48,
@@ -305,26 +370,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ),
           ),
         ),
-        if (mapsEnabled && !mapsReady)
-          const Text('Peta belum tersedia. Silakan gunakan daftar.'),
-        if (mapsReady)
-          Row(
-            children: [
-              _chip(
-                'Peta',
-                null,
-                selected: _map,
-                onTap: () => setState(() => _map = true),
-              ),
-              const SizedBox(width: 8),
-              _chip(
-                'Daftar',
-                null,
-                selected: !_map,
-                onTap: () => setState(() => _map = false),
-              ),
-            ],
-          ),
       ],
     ),
   );
@@ -414,7 +459,18 @@ class _CatalogMapState extends State<_CatalogMap> {
   String? _selectedId;
   GoogleMapController? _mapController;
   bool _locating = false;
+  bool _routing = false;
+  bool _trackingFailed = false;
+  int _navigationGeneration = 0;
+  StreamSubscription<Position>? _positionSubscription;
+  NavigationRoute? _route;
+  LatLng? _currentPosition;
+  double? _locationAccuracy;
   Map<String, BitmapDescriptor> _icons = {};
+  final Map<String, BitmapDescriptor> _labelIcons = {};
+  Set<String> _visibleLabels = {};
+  double _cameraZoom = 13;
+  int _labelGeneration = 0;
   List<Experience> get _pins => widget.items
       .where((item) => item.location != null && !item.isDemo)
       .toList();
@@ -423,11 +479,145 @@ class _CatalogMapState extends State<_CatalogMap> {
   void initState() {
     super.initState();
     _loadIcons();
+    _restoreLocationIfAllowed();
+  }
+
+  @override
+  void dispose() {
+    _navigationGeneration++;
+    _labelGeneration++;
+    _positionSubscription?.cancel();
+    super.dispose();
+  }
+
+  void _stopNavigation() {
+    _navigationGeneration++;
+    _positionSubscription?.cancel();
+    _positionSubscription = null;
+    setState(() {
+      _route = null;
+      _routing = false;
+      _trackingFailed = false;
+    });
+  }
+
+  Future<void> _startNavigation(Experience destination) async {
+    if (_routing || destination.location == null) return;
+    final generation = ++_navigationGeneration;
+    setState(() {
+      _routing = true;
+      _trackingFailed = false;
+    });
+    var gettingLocation = true;
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        throw StateError('LOCATION_DISABLED');
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission != LocationPermission.always &&
+          permission != LocationPermission.whileInUse) {
+        throw StateError('LOCATION_DENIED');
+      }
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 12),
+        ),
+      );
+      final origin = LatLng(position.latitude, position.longitude);
+      gettingLocation = false;
+      final route = await computeNavigationRoute(origin, destination.location!);
+      if (!mounted || generation != _navigationGeneration) return;
+      setState(() {
+        _route = route;
+        _currentPosition = origin;
+        _locationAccuracy = position.accuracy;
+        _routing = false;
+      });
+      final points = [...route.points, origin, destination.location!];
+      final minLat = points.map((p) => p.latitude).reduce(math.min);
+      final maxLat = points.map((p) => p.latitude).reduce(math.max);
+      final minLng = points.map((p) => p.longitude).reduce(math.min);
+      final maxLng = points.map((p) => p.longitude).reduce(math.max);
+      try {
+        await _mapController?.animateCamera(
+          CameraUpdate.newLatLngBounds(
+            LatLngBounds(
+              southwest: LatLng(minLat, minLng),
+              northeast: LatLng(maxLat, maxLng),
+            ),
+            48,
+          ),
+        );
+      } catch (_) {
+        // The route remains usable if camera fitting is unavailable.
+      }
+      if (!mounted || generation != _navigationGeneration) return;
+      _positionSubscription =
+          Geolocator.getPositionStream(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              distanceFilter: 10,
+            ),
+          ).listen(
+            (update) {
+              if (mounted && generation == _navigationGeneration) {
+                final current = LatLng(update.latitude, update.longitude);
+                setState(() {
+                  _currentPosition = current;
+                  _locationAccuracy = update.accuracy;
+                });
+                final controller = _mapController;
+                if (controller != null) {
+                  unawaited(
+                    controller
+                        .animateCamera(CameraUpdate.newLatLng(current))
+                        .catchError((Object _) {}),
+                  );
+                }
+              }
+            },
+            onError: (Object _) {
+              if (mounted && generation == _navigationGeneration) {
+                setState(() => _trackingFailed = true);
+              }
+            },
+            onDone: () {
+              if (mounted && generation == _navigationGeneration) {
+                setState(() => _trackingFailed = true);
+              }
+            },
+            cancelOnError: true,
+          );
+    } catch (error) {
+      if (mounted && generation == _navigationGeneration) {
+        setState(() {
+          _routing = false;
+          if (_route != null) _trackingFailed = true;
+        });
+        final text = gettingLocation || error.toString().contains('LOCATION_')
+            ? 'Lokasi belum tersedia. Periksa izin dan layanan lokasi.'
+            : 'Rute belum tersedia. Pastikan Routes API aktif dan coba lagi.';
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(text)));
+      }
+    }
   }
 
   Future<void> _loadIcons() async {
     final icons = <String, BitmapDescriptor>{};
-    for (final name in ['heritage', 'culinary', 'craft', 'hidden', 'moment']) {
+    for (final name in [
+      'heritage',
+      'culinary',
+      'craft',
+      'hidden',
+      'moment',
+      'position',
+    ]) {
       try {
         final picture = await vg.loadPicture(
           SvgAssetLoader('assets/quest/map-pin-$name.svg'),
@@ -451,7 +641,106 @@ class _CatalogMapState extends State<_CatalogMap> {
         // The default Google marker remains available if an asset fails to load.
       }
     }
+    final positionLabel = await _labelledIcon('position', 'Lokasi Anda');
+    if (positionLabel != null) icons['position-label'] = positionLabel;
     if (mounted) setState(() => _icons = icons);
+  }
+
+  Future<void> _restoreLocationIfAllowed() async {
+    try {
+      final permission = await Geolocator.checkPermission();
+      if (permission != LocationPermission.whileInUse &&
+          permission != LocationPermission.always) {
+        return;
+      }
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.low,
+          timeLimit: Duration(seconds: 8),
+        ),
+      );
+      if (!mounted || _currentPosition != null) return;
+      setState(() {
+        _currentPosition = LatLng(position.latitude, position.longitude);
+        _locationAccuracy = position.accuracy;
+      });
+    } catch (_) {
+      // Location stays optional until the user requests it.
+    }
+  }
+
+  Future<BitmapDescriptor?> _labelledIcon(String icon, String label) async {
+    try {
+      final picture = await vg.loadPicture(
+        SvgAssetLoader('assets/quest/map-pin-$icon.svg'),
+        null,
+      );
+      final text = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: const TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+            color: questBrown,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+        ellipsis: '…',
+      )..layout(maxWidth: 264);
+      final width = math.max(104.0, text.width + 24).ceil();
+      const height = 150;
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      canvas.save();
+      canvas.translate((width - 104) / 2, 0);
+      canvas.scale(104 / picture.size.width, 104 / picture.size.height);
+      canvas.drawPicture(picture.picture);
+      canvas.restore();
+      final rect = RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, 108, width.toDouble(), 38),
+        const Radius.circular(12),
+      );
+      canvas.drawRRect(rect, Paint()..color = Colors.white);
+      canvas.drawRRect(
+        rect,
+        Paint()
+          ..color = questBorder
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+      text.paint(canvas, Offset((width - text.width) / 2, 111));
+      final image = await recorder.endRecording().toImage(width, height);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      picture.picture.dispose();
+      image.dispose();
+      if (bytes == null) return null;
+      return BitmapDescriptor.bytes(
+        bytes.buffer.asUint8List(),
+        imagePixelRatio: 2,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _updateVisibleLabels() async {
+    final generation = ++_labelGeneration;
+    final visible = visibleMapLabelIds(
+      _pins.map((item) => MapLabelPoint(item.id, item.location!)).toList(),
+      _cameraZoom,
+      selectedId: _selectedId,
+    );
+    if (mounted) setState(() => _visibleLabels = visible);
+    for (final item in _pins.where(
+      (item) => visible.contains(item.id) && !_labelIcons.containsKey(item.id),
+    )) {
+      final icon = await _labelledIcon(_iconFor(item.category), item.name);
+      if (!mounted || generation != _labelGeneration) return;
+      if (icon != null) _labelIcons[item.id] = icon;
+    }
+    if (mounted && generation == _labelGeneration) setState(() {});
   }
 
   Future<void> _showMyLocation() async {
@@ -475,9 +764,13 @@ class _CatalogMapState extends State<_CatalogMap> {
           timeLimit: Duration(seconds: 8),
         ),
       );
-      await _mapController?.animateCamera(
-        CameraUpdate.newLatLng(LatLng(position.latitude, position.longitude)),
-      );
+      if (!mounted) return;
+      final current = LatLng(position.latitude, position.longitude);
+      setState(() {
+        _currentPosition = current;
+        _locationAccuracy = position.accuracy;
+      });
+      await _mapController?.animateCamera(CameraUpdate.newLatLng(current));
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -499,13 +792,200 @@ class _CatalogMapState extends State<_CatalogMap> {
     _ => 'hidden',
   };
 
+  Widget _mapSheet(Experience selected, double maxHeight) {
+    final isIsland =
+        selected.provenance?['coordinatePrecision'] == 'island_centroid';
+    return PointerInterceptor(
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x2e4a2b1a),
+              blurRadius: 18,
+              offset: Offset(0, -3),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: SingleChildScrollView(
+              key: ValueKey('${selected.id}-${_route != null}'),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: const Color(0xffe5e7eb),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  QuestCard(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 68,
+                          height: 68,
+                          decoration: BoxDecoration(
+                            color: questCream,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: _CategoryIcon(category: selected.category),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                categoryLabels[selected.category] ??
+                                    selected.category,
+                                style: const TextStyle(
+                                  color: questMaroon,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              Text(
+                                selected.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              Text(
+                                [
+                                  if (selected.area != null) selected.area!,
+                                  if (selected.duration != null)
+                                    selected.durationText,
+                                ].join(' · '),
+                                style: const TextStyle(
+                                  color: questMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  if (_route != null) ...[
+                    Text(
+                      'Rute awal · ${(_route!.distanceMeters / 1000).toStringAsFixed(1).replaceAll('.', ',')} km · ±${math.max(1, (_route!.duration.inSeconds / 60).ceil())} menit',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: questBrown,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    for (final warning in _route!.warnings)
+                      Text(
+                        localizeRouteWarning(warning),
+                        style: const TextStyle(color: questMuted, fontSize: 12),
+                      ),
+                    if (_locationAccuracy != null &&
+                        _locationAccuracy!.isFinite &&
+                        _locationAccuracy! > 0)
+                      Text(
+                        'Akurasi lokasi ±${_locationAccuracy!.round()} m',
+                        style: const TextStyle(color: questMuted, fontSize: 12),
+                      ),
+                    Text(
+                      _trackingFailed
+                          ? 'Pembaruan lokasi terhenti.'
+                          : 'Posisi diperbarui; rute tidak diperbarui otomatis.',
+                      style: const TextStyle(color: questMuted, fontSize: 12),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  if (kIsWeb && isIsland)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'Perjalanan ke pulau memerlukan penyeberangan.',
+                        style: TextStyle(color: questMuted, fontSize: 12),
+                      ),
+                    ),
+                  if (kIsWeb && !isIsland) ...[
+                    const Text(
+                      'Titik tujuan masih perkiraan. Lokasi awal dikirim ke Google untuk menghitung rute.',
+                      style: TextStyle(color: questMuted, fontSize: 12),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _routing
+                            ? null
+                            : _route == null
+                            ? () => _startNavigation(selected)
+                            : _stopNavigation,
+                        child: Text(
+                          _routing
+                              ? 'Menyiapkan rute…'
+                              : _route == null
+                              ? 'Lihat Rute Mobil'
+                              : 'Akhiri Navigasi',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () {
+                          if (!openGoogleMaps(selected.location!)) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Izinkan pop-up untuk membuka Google Maps.',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        child: const Text('Buka Google Maps'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: () {
+                        if (_route != null || _routing) _stopNavigation();
+                        widget.open(selected);
+                      },
+                      child: const Text('Lihat Detail'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pins = _pins;
     if (pins.isEmpty) {
       return const Center(
         child: Padding(
-          padding: EdgeInsets.only(top: 160),
+          padding: EdgeInsets.only(top: 180),
           child: Text('Lokasi belum tersedia. Pilih Daftar.'),
         ),
       );
@@ -517,163 +997,112 @@ class _CatalogMapState extends State<_CatalogMap> {
         final showSheet =
             constraints.maxHeight >= 300 &&
             MediaQuery.viewInsetsOf(context).bottom == 0;
-        final sheetPadding = showSheet
-            ? (constraints.maxHeight < 400 ? 195.0 : 215.0)
-            : 0.0;
-        return Stack(
+        final maxSheetHeight = math.min(constraints.maxHeight * 0.53, 365.0);
+        return Column(
           children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              bottom: sheetPadding,
-              child: GoogleMap(
-                style:
-                    '[{"featureType":"landscape","elementType":"geometry","stylers":[{"color":"#e9efd9"}]},{"featureType":"water","elementType":"geometry","stylers":[{"color":"#bfddf2"}]},{"featureType":"road","elementType":"geometry","stylers":[{"color":"#ffffff"}]},{"featureType":"poi","stylers":[{"visibility":"off"}]},{"featureType":"transit","stylers":[{"visibility":"off"}]}]',
-                initialCameraPosition: CameraPosition(
-                  target: selected.location!,
-                  zoom: 13,
-                ),
-                padding: const EdgeInsets.only(top: 160),
-                markers: {
-                  for (final item in pins)
-                    Marker(
-                      markerId: MarkerId(item.id),
-                      position: item.location!,
-                      icon:
-                          _icons[_iconFor(item.category)] ??
-                          BitmapDescriptor.defaultMarker,
-                      onTap: () => setState(() => _selectedId = item.id),
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: GoogleMap(
+                      style:
+                          '[{"featureType":"landscape","elementType":"geometry","stylers":[{"color":"#e9efd9"}]},{"featureType":"water","elementType":"geometry","stylers":[{"color":"#bfddf2"}]},{"featureType":"road","elementType":"geometry","stylers":[{"color":"#ffffff"}]},{"featureType":"poi","stylers":[{"visibility":"off"}]},{"featureType":"transit","stylers":[{"visibility":"off"}]}]',
+                      initialCameraPosition: CameraPosition(
+                        target: selected.location!,
+                        zoom: 13,
+                      ),
+                      padding: const EdgeInsets.only(top: 168),
+                      markers: {
+                        for (final item in pins)
+                          Marker(
+                            markerId: MarkerId(item.id),
+                            position: item.location!,
+                            icon:
+                                (_visibleLabels.contains(item.id)
+                                    ? _labelIcons[item.id]
+                                    : null) ??
+                                _icons[_iconFor(item.category)] ??
+                                BitmapDescriptor.defaultMarker,
+                            anchor:
+                                _visibleLabels.contains(item.id) &&
+                                    _labelIcons.containsKey(item.id)
+                                ? const Offset(0.5, 104 / 150)
+                                : const Offset(0.5, 1),
+                            onTap: () {
+                              if (_selectedId != item.id &&
+                                  (_route != null || _routing)) {
+                                _stopNavigation();
+                              }
+                              setState(() => _selectedId = item.id);
+                              _updateVisibleLabels();
+                            },
+                          ),
+                        if (_currentPosition != null)
+                          Marker(
+                            markerId: const MarkerId('current-position'),
+                            position: _currentPosition!,
+                            icon:
+                                _icons['position-label'] ??
+                                _icons['position'] ??
+                                BitmapDescriptor.defaultMarker,
+                            anchor: _icons.containsKey('position-label')
+                                ? const Offset(0.5, 52 / 150)
+                                : const Offset(0.5, 0.5),
+                            infoWindow: const InfoWindow(title: 'Lokasi Anda'),
+                          ),
+                      },
+                      polylines: {
+                        if (_route != null)
+                          Polyline(
+                            polylineId: const PolylineId('navigation-route'),
+                            points: _route!.points,
+                            color: questMaroon,
+                            width: 5,
+                          ),
+                      },
+                      onCameraMove: (camera) => _cameraZoom = camera.zoom,
+                      onCameraIdle: _updateVisibleLabels,
+                      onMapCreated: (controller) => _mapController = controller,
+                      myLocationButtonEnabled: false,
+                      mapToolbarEnabled: false,
+                      zoomControlsEnabled: false,
+                      onTap: (_) => FocusScope.of(context).unfocus(),
                     ),
-                },
-                onMapCreated: (controller) => _mapController = controller,
-                myLocationButtonEnabled: false,
-                mapToolbarEnabled: false,
-                zoomControlsEnabled: false,
-                onTap: (_) => FocusScope.of(context).unfocus(),
+                  ),
+                  Positioned(
+                    right: 16,
+                    bottom: 16,
+                    child: PointerInterceptor(
+                      child: Material(
+                        color: Colors.white,
+                        shape: const CircleBorder(
+                          side: BorderSide(color: questBorder),
+                        ),
+                        child: IconButton(
+                          tooltip: 'Lokasi saya',
+                          onPressed: _locating ? null : _showMyLocation,
+                          icon: _locating
+                              ? const SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.my_location,
+                                  color: questMaroon,
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             if (showSheet)
-              Positioned(
-                right: 16,
-                bottom: sheetPadding + 14,
-                child: PointerInterceptor(
-                  child: Material(
-                    color: Colors.white,
-                    shape: const CircleBorder(
-                      side: BorderSide(color: questBorder),
-                    ),
-                    child: IconButton(
-                      tooltip: 'Lokasi saya',
-                      onPressed: _locating ? null : _showMyLocation,
-                      icon: _locating
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.my_location, color: questMaroon),
-                    ),
-                  ),
-                ),
-              ),
-            if (showSheet)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: PointerInterceptor(
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(24),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x2e4a2b1a),
-                          blurRadius: 18,
-                          offset: Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: const Color(0xffe5e7eb),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        QuestCard(
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 76,
-                                height: 76,
-                                decoration: BoxDecoration(
-                                  color: questCream,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: _CategoryIcon(
-                                  category: selected.category,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      categoryLabels[selected.category] ??
-                                          selected.category,
-                                      style: const TextStyle(
-                                        color: questMaroon,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                    Text(
-                                      selected.name,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleMedium,
-                                    ),
-                                    Text(
-                                      [
-                                        if (selected.area != null)
-                                          selected.area!,
-                                        if (selected.duration != null)
-                                          selected.durationText,
-                                      ].join(' · '),
-                                      style: const TextStyle(
-                                        color: questMuted,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: () => widget.open(selected),
-                            child: const Text('Lihat Detail'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              Flexible(
+                fit: FlexFit.loose,
+                child: _mapSheet(selected, maxSheetHeight),
               ),
           ],
         );
