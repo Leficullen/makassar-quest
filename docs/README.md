@@ -9,6 +9,7 @@ Blueprint v1 direkonsiliasi pada 17 Desember 2026 dengan scaffold Better Fullsta
 5. [Aturan demo seed](05_DEMO_SEED.md) dan [fixture sintetis](demo.seed.json)
 6. [Rencana eksekusi dan Hacking Day](06_HACKING_DAY_TASKS.md)
 7. [Laporan verifikasi MVP](07_MVP_VERIFICATION.md)
+8. [Integrasi dataset riset](DATASET_INTEGRATION.md) dan [handover](DEVELOPMENT_HANDOVER.md)
 
 ## Pemetaan implementasi
 
@@ -22,7 +23,7 @@ Blueprint v1 direkonsiliasi pada 17 Desember 2026 dengan scaffold Better Fullsta
 - Guest dapat menjelajah tanpa akun. Pengguna terdaftar mendapat role TOURIST. DEMO_MERCHANT diprovisikan melalui seed, dengan scope merchant dari server.
 - Sesi PostgreSQL Better Auth dikirim sebagai Bearer. OpenAPI v2 mencatat perubahan payload sesi, logout, dan penghapusan refresh endpoint.
 - Stamp berasal dari konfirmasi foto. Verified visit berasal dari kode check-in simulasi yang divalidasi di server. Hanya verified visit yang dihitung untuk eligibility reward.
-- Dataset dan merchant sepenuhnya sintetis. Seluruh titik, kampanye, kode dan voucher demo wajib dilabeli SIMULASI. Demo tanpa transaksi uang atau navigasi ke lokasi fiktif.
+- Dataset regresi dan merchant contoh bersifat sintetis. Katalog riset nyata disimpan terpisah dengan metadata sumber, tanpa klaim kemitraan atau verifikasi lapangan. Kampanye, kode dan voucher contoh wajib dilabeli SIMULASI dan tidak berlaku di bisnis nyata.
 - Express modular monolith, Prisma dan Zod. Riverpod, Dio dan GoRouter tetap kandidat untuk Flutter. PWA, fitur iOS dan merchant produksi di luar cakupan MVP.
 - Deployment eksternal memerlukan konfirmasi. Catat penggunaan boilerplate dan alat pengembangan secara faktual serta ikuti ketentuan submission panitia, termasuk teknologi Google dan Antigravity.
 

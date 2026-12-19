@@ -34,6 +34,13 @@ Future<void> enterCredentials(
   await tester.tap(submit);
 }
 
+Future<void> skipOnboarding(WidgetTester tester) async {
+  final skip = find.text('Lewati');
+  await waitFor(tester, skip);
+  await tester.tap(skip);
+  await tester.pumpAndSettle();
+}
+
 Future<void> openSignIn(WidgetTester tester) async {
   final action = find.text('Sudah punya akun? Masuk');
   await waitFor(tester, action);
@@ -63,6 +70,7 @@ void main() {
       'tourist.a@example.invalid',
       touristPassword,
     );
+    await skipOnboarding(tester);
     final profile = find.byTooltip('Profil');
     await waitFor(tester, profile);
     await tester.tap(profile);

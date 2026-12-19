@@ -16,8 +16,10 @@ const redemptionQuery = z.strictObject({
 const limitVoucherAction = rateLimit(30);
 const newestRedemptions = [{ redeemedAt: "desc" }, { id: "asc" }] as const;
 
+const sampleOffersEnabled = env.DEMO_MODE && (env.NODE_ENV !== "production" || process.env.DEPLOYMENT_ENVIRONMENT === "staging");
+
 function demoOnly() {
-  if (!env.DEMO_MODE) throw new ApiError(404, "NOT_FOUND", "Fitur simulasi tidak tersedia.");
+  if (!sampleOffersEnabled) throw new ApiError(404, "NOT_FOUND", "Fitur simulasi tidak tersedia.");
 }
 
 function scopedRedemptions(merchantId: string) {
@@ -40,12 +42,12 @@ export const rewardsRouter: Router = Router();
 
 rewardsRouter.get("/rewards", productAccess("guest-or-tourist", async (_req, res, user) => {
   const [campaigns, context] = await Promise.all([
-    prisma.campaign.findMany({ where: { isDemo: true, active: true, merchant: { isDemo: true, active: true } },
+    prisma.campaign.findMany({ where: { isDemo: true, active: true, merchant: { isDemo: true, active: true }, requirements: { every: { experience: { isDemo: true } } } },
       include: campaignInclude, orderBy: [{ title: "asc" }, { id: "asc" }] }),
     rewardContext(user?.id),
   ]);
   const now = new Date();
-  res.json({ items: env.DEMO_MODE ? campaigns.map((campaign) =>
+  res.json({ items: sampleOffersEnabled ? campaigns.map((campaign) =>
     campaignView(campaign, Boolean(user), context.visits, context.vouchers.get(campaign.id), now)) : [] });
 }));
 
@@ -69,7 +71,7 @@ rewardsRouter.post("/rewards/:id/claim", productAccess("TOURIST", async (req, re
 }));
 
 rewardsRouter.get("/vouchers", productAccess("TOURIST", async (_req, res, user) => {
-  const rows = env.DEMO_MODE ? await prisma.voucher.findMany({
+  const rows = sampleOffersEnabled ? await prisma.voucher.findMany({
     where: { userId: user.id, campaign: { isDemo: true } }, include: voucherInclude,
     orderBy: [{ claimedAt: "desc" }, { id: "asc" }],
   }) : [];

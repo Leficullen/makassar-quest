@@ -44,7 +44,7 @@ export async function claimReward(userId: string, campaignId: string, key: strin
       return { voucher: existing, created: false };
     }
     const campaign = await tx.campaign.findFirst({
-      where: { id: campaignId, isDemo: true }, include: campaignInclude,
+      where: { id: campaignId, isDemo: true, requirements: { every: { experience: { isDemo: true } } } }, include: campaignInclude,
     });
     if (!campaign) throw rewardNotFound();
     const visits = await tx.verifiedVisit.findMany({

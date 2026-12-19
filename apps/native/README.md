@@ -44,6 +44,20 @@ Jalankan backend dengan `CORS_ORIGIN=http://localhost:8080`. Dari folder ini jal
 flutter run -d chrome --web-hostname localhost --web-port 8080 --dart-define=API_BASE_URL=http://localhost:3000
 ```
 
+Untuk mengaktifkan Google Maps pada Chrome, aktifkan Maps JavaScript API dan buat key dengan application restriction Websites untuk `http://localhost:8080/*`. Di terminal yang sama, jalankan:
+
+```sh
+read -rs "GOOGLE_MAPS_WEB_API_KEY?Tempel API key Google Maps web: "
+echo
+export GOOGLE_MAPS_WEB_API_KEY
+flutter run -d chrome --web-hostname localhost --web-port 8080 \
+  --dart-define=API_BASE_URL=http://localhost:3000 \
+  --dart-define=GOOGLE_MAPS_ENABLED=true \
+  --dart-define=GOOGLE_MAPS_WEB_API_KEY="$GOOGLE_MAPS_WEB_API_KEY"
+```
+
+API key web terlihat di browser sehingga harus dibatasi pada situs dan API yang digunakan. Untuk GitHub Pages, tambahkan domain Pages pada pembatasan key dan atur repository variable `GOOGLE_MAPS_WEB_API_KEY`; workflow staging akan mengaktifkan peta saat variabel tersedia. Tanpa variabel, build tetap memakai daftar. Ini tidak mengubah atau mengimpor database server.
+
 Pada jendela dengan lebar lebih dari 500 piksel, aplikasi tampil dalam frame mobile Swapify. Untuk menilai tampilan ponsel tanpa frame, kecilkan viewport atau aktifkan emulasi ponsel di DevTools Chrome.
 
 ## Hasil verifikasi Android T01
@@ -79,6 +93,12 @@ Aplikasi memakai daftar katalog saat Maps belum diaktifkan. Untuk menyiapkan Map
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000 --dart-define=GOOGLE_MAPS_ENABLED=true
 ```
 
-Set `GOOGLE_MAPS_API_KEY` di environment shell sebelum menjalankan build. Lokasi perkiraan diminta saat wisatawan memilihnya di Discovery. Titik demo dilabeli SIMULASI dan detailnya memakai data katalog.
+Set `GOOGLE_MAPS_API_KEY` di environment shell sebelum menjalankan build. Lokasi perkiraan diminta saat wisatawan memilihnya di Discovery. Titik sintetis tidak ditampilkan di peta; data riset merupakan titik perkiraan yang masih perlu diverifikasi.
 
 Dari root monorepo, jalankan `bash scripts/verify-mvp.sh --android <device-id>` untuk menguji mode tamu, login, check-in manual, klaim, penukaran sebagai merchant, dan pembaruan status dari backend sementara. Untuk penggunaan kamera dan scanner, gunakan foto milik tim serta QR demo di Android. Input kode manual dan galeri juga tersedia.
+
+## Rute dan navigasi web
+
+Di Google Cloud, aktifkan Routes API selain Maps JavaScript API dan izinkan keduanya pada pembatasan API key web. Gunakan localhost atau HTTPS untuk izin lokasi browser. Di Explore, pilih pin lalu **Lihat Rute Mobil**; baca keterangan titik perkiraan dan izinkan akses lokasi di browser. Peta menampilkan rute awal, estimasi jarak dan waktu serta posisi yang diperbarui. Gunakan **Akhiri Navigasi** untuk berhenti atau **Buka di Google Maps** untuk petunjuk belokan.
+
+Aplikasi hanya menghitung rute saat diminta; estimasi dan rute tidak diperbarui otomatis dan tidak ada instruksi suara. Posisi awal dikirim ke Google untuk menghitung rute; aplikasi tidak menyimpan posisi. Navigasi berhenti ketika pengguna meninggalkan peta atau memilih tempat lain. Titik dataset riset bersifat perkiraan; tujuan dengan koordinat pulau tidak memiliki rute darat. Pengujian dengan lokasi perangkat, key dan layanan Routes API nyata tetap diperlukan.

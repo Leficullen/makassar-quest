@@ -3302,6 +3302,41 @@
           },
           "isDemo": {
             "type": "boolean"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "entityType": {
+                    "type": "string",
+                    "enum": [
+                      "PLACE",
+                      "INDEPENDENT_BUSINESS"
+                    ]
+                  },
+                  "coordinatePrecision": {
+                    "type": "string"
+                  },
+                  "priceEstimated": {
+                    "type": "boolean"
+                  },
+                  "needsFieldVerification": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "entityType",
+                  "coordinatePrecision",
+                  "priceEstimated",
+                  "needsFieldVerification"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3316,7 +3351,8 @@
           "priceMaxIdr",
           "imageAsset",
           "collectible",
-          "isDemo"
+          "isDemo",
+          "provenance"
         ],
         "additionalProperties": false
       },

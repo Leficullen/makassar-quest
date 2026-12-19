@@ -1,0 +1,22 @@
+{
+  "experienceIds": [
+    "real_pallubasa_serigala",
+    "real_coto_paraikatte",
+    "real_coto_nusantara",
+    "real_konro_karebosi",
+    "real_sop_saudara_irian",
+    "real_fort_rotterdam",
+    "real_la_galigo",
+    "real_museum_kota",
+    "real_makam_tallo",
+    "real_cahaya",
+    "real_losari",
+    "real_samalona",
+    "real_lae_lae",
+    "real_paotere",
+    "real_taman_macan",
+    "real_masjid_99",
+    "real_masjid_raya"
+  ],
+  "note": "Prioritas staging: terdapat titik referensi publik. Bukan audit lapangan; rekomendasi jarak garis lurus saja."
+}

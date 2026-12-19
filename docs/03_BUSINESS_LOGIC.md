@@ -3,12 +3,12 @@
 ## Invariants
 1. Recognized or manual photo → memory and collectible only. Verified visit → eligibility only. A stamp is NOT evidence of visiting. Check-in does not silently create a stamp.
 2. Guest may browse and receive basic contextual discovery; authenticated tourist owns persistent preferences/memories/visits/vouchers. Merchant role provisioned, never chosen at signup. Role switch in UI only selects login view.
-3. Every reward is a simulated campaign; no real financial value, cash-out, or partnership. Every demo pin/data is synthetic; no route to fictional merchant.
+3. Every reward is a simulated campaign; no real financial value, cash-out, or partnership. Demo records are synthetic and cannot be routed to as real places. Public-source research listings are separate from fictional merchants and are not partner endorsements; their coordinates and prices remain provisional.
 4. Backend is authoritative. Client never trusts AI facts, self-reported status or QR content without server checks.
 5. API sends dates ISO UTC, currency IDR; UI formats Asia/Makassar, integers, real/unknown labels.
 
 ## Recommendation
-Input: preferences (category codes, durationMinutes, budgetMaxIdr, area/travelerType/partyType/travelStyle), optional transient coarse location, optional prompt, prior experiences. Anonymous request may supply intent; authenticated preference is saved only with PUT /preferences. User overrides apply to current request. Fetch active experiences; filter explicitly selected category only for catalog search, not AI recommendations. Filter known durations > available minutes and known max prices > budget; unknown fields may remain, labeled unknown, never promised affordable. If all filtered, return [] plus reason FILTERS_TOO_STRICT (do not silently relax).
+Input: preferences (category codes, durationMinutes, budgetMaxIdr, area/travelerType/partyType/travelStyle), optional transient coarse location, optional prompt, prior experiences. Anonymous request may supply intent; authenticated preference is saved only with PUT /preferences. User overrides apply to current request. When real listings exist, discovery ranks those listings separately from the synthetic reward sandbox. Fetch active experiences; filter explicitly selected category only for catalog search, not AI recommendations. Filter known durations > available minutes and known max prices > budget; unknown fields may remain, labeled unknown, never promised affordable. If all filtered, return [] plus reason FILTERS_TOO_STRICT (do not silently relax).
 Gemini converts bounded natural language into structured categories + inferred context; validate codes, numeric range, user explicit constraints take precedence. Gemini may optionally return candidate IDs/reasons verified against catalog. Never allow arbitrary IDs or external URLs. Use deterministic server rank:
 - interest 0.35: 1 if matching category, 0 otherwise; omit if no interests.
 - proximity 0.25: max(0, 1 - distanceKm/10), Haversine straight-line not travel time; omit without location/coordinates; do NOT use fabricated pin distances as truth.
@@ -23,7 +23,7 @@ POST multipart /recognitions requires auth and consent (image <= 5 MB, JPEG/PNG/
 Capture denied -> gallery; image invalid -> retry; no match -> choose manual; upload/DB fail -> error and retry, no phantom stamp.
 
 ## Check-in
-Check-in screen must accept QR or manual code and display SIMULASI. User must be authenticated and choose an experience. Code resolves server-side to scoped challenge, valid [opensAt,expiresAt), active, same demo realm as experience. Hash compare, reject random/expired/mismatched code. Unique user+experience; valid repeat is idempotent. Physical visit not proven by static demo code; production verification is future work. GPS denied does not bypass check. No raw code logged.
+Check-in screen must accept QR or manual code and display SIMULASI. User must be authenticated and choose an experience. Code resolves server-side to scoped challenge, valid [opensAt,expiresAt), active, same demo realm as experience. Hash compare, reject random/expired/mismatched code. Unique user+experience; valid repeat is idempotent. Physical visit not proven by static demo code; production verification is future work. Imported research listings cannot use check-in challenges. GPS denied does not bypass check. No raw code logged.
 
 ## Rewards state machine
 ```mermaid

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "merchant_1",
+    "name": "Rona Pesisir",
+    "description": "Etalase fiktif untuk camilan dan buah tangan. Tidak menerima pembayaran nyata.",
+    "isDemo": true,
+    "active": true
+  },
+  {
+    "id": "merchant_2",
+    "name": "Bingkisan Arunika",
+    "description": "Etalase fiktif untuk bingkisan khas. Tidak menerima pembayaran nyata.",
+    "isDemo": true,
+    "active": true
+  },
+  {
+    "id": "merchant_3",
+    "name": "Kriya Qalontara",
+    "description": "Studio fiktif untuk miniatur dan suvenir. Tidak menerima pembayaran nyata.",
+    "isDemo": true,
+    "active": true
+  },
+  {
+    "id": "merchant_4",
+    "name": "Rupa Layar Nusa",
+    "description": "Studio fiktif untuk kerajinan dan motif. Tidak menerima pembayaran nyata.",
+    "isDemo": true,
+    "active": true
+  }
+]

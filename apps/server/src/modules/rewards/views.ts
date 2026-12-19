@@ -11,7 +11,7 @@ export const voucherInclude = {
 } as const;
 
 export async function readCampaign(id: string) {
-  return prisma.campaign.findFirst({ where: { id, isDemo: true }, include: campaignInclude });
+  return prisma.campaign.findFirst({ where: { id, isDemo: true, requirements: { every: { experience: { isDemo: true } } } }, include: campaignInclude });
 }
 
 export async function readVoucher(id: string, userId: string): Promise<Voucher | null> {

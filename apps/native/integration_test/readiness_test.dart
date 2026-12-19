@@ -19,10 +19,11 @@ void main() {
     await tester.ensureVisible(guest);
     await tester.tap(guest);
     await tester.pumpAndSettle();
-    final preferences = find.text('Preferensi');
-    await waitFor(tester, preferences);
-    await tester.ensureVisible(preferences);
-    await tester.tap(preferences);
+    final guestAuth = find.text('Lanjut sebagai Tamu');
+    await waitFor(tester, guestAuth);
+    await tester.ensureVisible(guestAuth);
+    await tester.pumpAndSettle();
+    await tester.tap(guestAuth);
     await tester.pumpAndSettle();
     final culinary = find.text('Kuliner');
     await tester.ensureVisible(culinary);

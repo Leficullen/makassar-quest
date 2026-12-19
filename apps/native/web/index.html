@@ -8,6 +8,48 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="icon" type="image/png" href="favicon.png">
     <title>Makassar Quest</title>
+    <script>
+      window.makassarLoadMaps = function (key) {
+        return new Promise(function (resolve) {
+          const script = document.createElement('script');
+          const timer = setTimeout(function () { resolve(false); }, 12000);
+          script.src = 'https://maps.googleapis.com/maps/api/js?language=id&region=ID&key=' + encodeURIComponent(key);
+          script.async = true;
+          script.onload = function () { clearTimeout(timer); resolve(true); };
+          script.onerror = function () { clearTimeout(timer); resolve(false); };
+          document.head.appendChild(script);
+        });
+      };
+      window.makassarComputeRoute = async function (requestJson) {
+        const request = JSON.parse(requestJson);
+        const { Route } = await google.maps.importLibrary('routes');
+        const { routes } = await Route.computeRoutes({
+          origin: request.origin,
+          destination: request.destination,
+          travelMode: 'DRIVING',
+          fields: ['path', 'distanceMeters', 'durationMillis', 'warnings'],
+        });
+        if (!routes || !routes.length || !routes[0].path) throw new Error('NO_ROUTE');
+        const route = routes[0];
+        return JSON.stringify({
+          path: route.path.map(point => ({
+            lat: typeof point.lat === 'function' ? point.lat() : point.lat,
+            lng: typeof point.lng === 'function' ? point.lng() : point.lng,
+          })),
+          distanceMeters: route.distanceMeters,
+          durationMillis: route.durationMillis,
+          warnings: route.warnings || [],
+        });
+      };
+      window.makassarOpenGoogleMaps = function (latitude, longitude) {
+        const destination = encodeURIComponent(latitude + ',' + longitude);
+        const url = 'https://www.google.com/maps/dir/?api=1&destination=' + destination + '&travelmode=driving';
+        const opened = window.open(url, '_blank');
+        if (!opened) return false;
+        opened.opener = null;
+        return true;
+      };
+    </script>
   </head>
   <body>
     <script src="flutter_bootstrap.js" async></script>
