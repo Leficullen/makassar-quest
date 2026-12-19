@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Mie Titi",
+    "category": "CULINARY",
+    "status": "RESEARCH_REQUIRED",
+    "reason": "Pilih cabang dan cocokkan alamat, titik dan kisaran harga."
+  },
+  {
+    "name": "Pisang Epe Losari",
+    "category": "CULINARY",
+    "status": "RESEARCH_REQUIRED",
+    "reason": "Tetapkan kawasan; jangan mengklaim satu penjual atau harga."
+  },
+  {
+    "name": "Pusat Kerajinan Tangan Indonesia",
+    "category": "CRAFT",
+    "status": "RESEARCH_REQUIRED",
+    "reason": "Beberapa sumber menyebut jalan berbeda; konfirmasi outlet, hindari duplikasi."
+  },
+  {
+    "name": "Pasar Butung",
+    "category": "HIDDEN_GEM",
+    "status": "RESEARCH_REQUIRED",
+    "reason": "Verifikasi akses wisata, alamat, titik referensi dan kategori."
+  }
+]

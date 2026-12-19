@@ -42,6 +42,10 @@ bash scripts/verify-mvp.sh --android emulator-5554
 
 Siapkan Docker, Bun, Node 24, `jq` dan OpenSSL. Untuk mode Android, jalankan emulator dan `flutter pub get` di `apps/native` terlebih dahulu. Gunakan ID dari `flutter devices`. Skrip menyiapkan PostgreSQL sementara, migrasi, seed, dan akun test, lalu membersihkannya setelah tes.
 
-Untuk demo manual menggunakan database terisolasi, set `DEMO_MODE=true` saat menjalankan server. Pakai [fixture demo](docs/05_DEMO_SEED.md) untuk membuat kode check-in dengan secret seed yang sama. Email dan penyimpanan foto privat lokal mendukung demo offline dari layanan eksternal. Atur `GEMINI_API_KEY` untuk discovery dan recognition nyata. Atur ketiga kredensial Cloudinary untuk penyimpanan privat pada runtime produksi. Gunakan `BETTER_AUTH_URL` yang tetap mengarah ke origin API sebagai basis URL media dan jaga `BETTER_AUTH_SECRET` stabil selama voucher masih aktif.
+Untuk demo manual menggunakan database terisolasi, set `DEMO_MODE=true` saat menjalankan server. Pakai [fixture demo](docs/05_DEMO_SEED.md) untuk membuat kode check-in dengan secret seed yang sama. Email dan penyimpanan foto privat lokal mendukung demo offline dari layanan eksternal. Atur `GEMINI_API_KEY` untuk discovery dan recognition nyata. Atur kredensial R2 untuk foto baru dan pertahankan Cloudinary jika ada foto lama yang masih menggunakannya. Gunakan `BETTER_AUTH_URL` yang tetap mengarah ke origin API sebagai basis URL media dan jaga `BETTER_AUTH_SECRET` stabil selama voucher masih aktif.
 
 Cara build dan opsi SDK ada di [README Flutter](apps/native/README.md). Status penerimaan dan langkah menuju submission ada di [laporan verifikasi](docs/07_MVP_VERIFICATION.md).
+
+## Katalog riset
+
+Dataset sumber dan provenance tersedia di [docs/catalog/v1](docs/catalog/v1/README.md). Prosedur impor dan batasannya ada di [panduan integrasi dataset](docs/DATASET_INTEGRATION.md). Hasil uji aktual dan pekerjaan tersisa ada di [handover](docs/DEVELOPMENT_HANDOVER.md).

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "campaign_1",
+    "merchantId": "merchant_1",
+    "title": "Camilan Pesisir",
+    "requiredExperienceIds": [
+      "exp_coto"
+    ],
+    "discountPercent": 20,
+    "minSpendIdr": 25000,
+    "quotaTotal": 5,
+    "quotaRemaining": 5,
+    "startsAtOffsetMinutes": -10,
+    "endsAtOffsetMinutes": 1440,
+    "active": true,
+    "isDemo": true,
+    "operation": "DISPLAY_TITLE_ONLY"
+  },
+  {
+    "id": "campaign_2",
+    "merchantId": "merchant_2",
+    "title": "Bingkisan Arunika",
+    "requiredExperienceIds": [
+      "exp_heritage"
+    ],
+    "discountPercent": 15,
+    "minSpendIdr": 30000,
+    "quotaTotal": 3,
+    "quotaRemaining": 3,
+    "startsAtOffsetMinutes": -10,
+    "endsAtOffsetMinutes": 1440,
+    "active": true,
+    "isDemo": true,
+    "operation": "DISPLAY_TITLE_ONLY"
+  },
+  {
+    "id": "campaign_3",
+    "merchantId": "merchant_3",
+    "title": "Miniatur Kapal",
+    "requiredExperienceIds": [
+      "exp_pinisi"
+    ],
+    "discountPercent": 10,
+    "minSpendIdr": 40000,
+    "quotaTotal": 1,
+    "quotaRemaining": 1,
+    "startsAtOffsetMinutes": -10,
+    "endsAtOffsetMinutes": 1440,
+    "active": true,
+    "isDemo": true,
+    "operation": "DISPLAY_TITLE_ONLY"
+  },
+  {
+    "id": "campaign_4",
+    "merchantId": "merchant_4",
+    "title": "Koleksi Kriya",
+    "requiredExperienceIds": [
+      "exp_tenun",
+      "exp_dance"
+    ],
+    "discountPercent": 10,
+    "minSpendIdr": 50000,
+    "quotaTotal": 2,
+    "quotaRemaining": 2,
+    "startsAtOffsetMinutes": -10,
+    "endsAtOffsetMinutes": 1440,
+    "active": true,
+    "isDemo": true,
+    "operation": "DISPLAY_TITLE_ONLY"
+  },
+  {
+    "id": "campaign_mq_5",
+    "merchantId": "merchant_1",
+    "title": "Bingkisan Sore",
+    "requiredExperienceIds": [
+      "exp_sunset"
+    ],
+    "discountPercent": 15,
+    "minSpendIdr": 35000,
+    "quotaTotal": 4,
+    "quotaRemaining": 4,
+    "startsAtOffsetMinutes": -10,
+    "endsAtOffsetMinutes": 1440,
+    "active": true,
+    "isDemo": true,
+    "operation": "OPTIONAL_NEW_STAGING_FIXTURE"
+  },
+  {
+    "id": "campaign_mq_6",
+    "merchantId": "merchant_4",
+    "title": "Rupa Pesisir",
+    "requiredExperienceIds": [
+      "exp_garden",
+      "exp_moment"
+    ],
+    "discountPercent": 20,
+    "minSpendIdr": 50000,
+    "quotaTotal": 2,
+    "quotaRemaining": 2,
+    "startsAtOffsetMinutes": -10,
+    "endsAtOffsetMinutes": 1440,
+    "active": true,
+    "isDemo": true,
+    "operation": "OPTIONAL_NEW_STAGING_FIXTURE"
+  }
+]

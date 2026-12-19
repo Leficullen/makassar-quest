@@ -1,0 +1,23 @@
+{
+  "realExperienceChallenges": [],
+  "preserveExistingSyntheticChallengeIds": [
+    "challenge_exp_coto",
+    "challenge_exp_pisang-ijo",
+    "challenge_exp_konro",
+    "challenge_exp_heritage",
+    "challenge_exp_pinisi",
+    "challenge_exp_tenun",
+    "challenge_exp_souvenir",
+    "challenge_exp_snack",
+    "challenge_exp_sunset",
+    "challenge_exp_garden",
+    "challenge_exp_dance",
+    "challenge_exp_moment"
+  ],
+  "rules": [
+    "No new real check-in challenges",
+    "Do not copy or print existing raw codes",
+    "Keep real offers and synthetic vouchers separate",
+    "Generate new codes via authorized staging seed only"
+  ]
+}

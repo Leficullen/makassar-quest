@@ -88,6 +88,10 @@ class _RewardsScreenState extends State<RewardsScreen> {
   @override
   Widget build(BuildContext context) => Column(
     children: [
+      const Padding(
+        padding: EdgeInsets.all(12),
+        child: Text('Voucher simulasi tidak berlaku di bisnis nyata.'),
+      ),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),

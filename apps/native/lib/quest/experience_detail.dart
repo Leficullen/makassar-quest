@@ -144,6 +144,18 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
           ),
           const SizedBox(height: 16),
           Text(item.description),
+          if (item.provenance?['entityType'] == 'INDEPENDENT_BUSINESS')
+            const Text(
+              'Informasi tempat; belum terafiliasi dengan Makassar Quest.',
+            ),
+          if (item.provenance != null)
+            const Text(
+              'Informasi lokasi dan harga perlu diverifikasi kembali.',
+            ),
+          if (item.provenance?['coordinatePrecision'] == 'island_centroid')
+            const Text(
+              'Lokasi perkiraan pulau; perjalanan memerlukan penyeberangan.',
+            ),
           if (widget.reason != null) ...[
             const SizedBox(height: 12),
             Container(

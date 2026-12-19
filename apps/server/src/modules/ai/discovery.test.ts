@@ -41,3 +41,27 @@ test("Gemini uses at most one timeout retry", async () => {
   await assert.rejects(gemini("test", [], {}), /GEMINI_UNAVAILABLE/);
   assert.equal(calls, 2);
 });
+
+test("real coordinates rank without conflating missing values or rewards", () => {
+  const real = { ...demo, id: "real", isDemo: false, priceMaxIdr: null };
+  const unknown = { ...real, id: "unknown", location: null };
+  const result = rankExperiences([unknown, real], preferences, demo.location, null, new Set());
+  assert.equal(result.find((row) => row.experience.id === "real")?.distanceKm, 0);
+  assert.equal(result.find((row) => row.experience.id === "unknown")?.distanceKm, null);
+  assert.match(result.find((row) => row.experience.id === "real")!.reason, /Biaya belum diketahui/);
+});
+
+test("research dataset preserves unknown distance, budget and time behavior", async () => {
+  const { default: data } = await import("../../../../../docs/catalog/v1/data/experiences.json");
+  const all = data.map((item) => ({ ...item, isDemo: false }));
+  const base = { interests: [] as string[], durationMinutes: null, budgetMaxIdr: null, area: null };
+  const byName = (term: string) => all.find((item) => item.name.includes(term))!;
+  const noPoint = all.find((item) => item.location === null)!;
+  const zero = { latitude: -5.15683, longitude: 119.43638 };
+  const ranked = rankExperiences([noPoint], base, zero, null, new Set());
+  assert.equal(ranked[0]!.distanceKm, null);
+  assert.equal(rankExperiences([byName("Samalona")], { ...base, durationMinutes: 30 }, zero, null, new Set()).length, 0);
+  const priced = all.find((item) => item.priceMaxIdr !== null && item.priceMaxIdr > 50_000)!;
+  assert.equal(rankExperiences([priced], { ...base, budgetMaxIdr: 50_000 }, zero, null, new Set()).length, 0);
+  assert.equal(rankExperiences([byName("Pallubasa Serigala")], base, null, null, new Set())[0]!.distanceKm, null);
+});

@@ -139,6 +139,7 @@ class _MerchantScreenState extends State<MerchantScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         const SimulationLabel(),
+        const Text('Voucher simulasi tidak berlaku di bisnis nyata.'),
         Text(widget.displayName, style: Theme.of(context).textTheme.titleLarge),
         if (widget.authError != null)
           Text(widget.authError!, style: const TextStyle(color: questMaroon)),

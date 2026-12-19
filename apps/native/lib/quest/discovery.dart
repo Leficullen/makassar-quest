@@ -174,7 +174,12 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 ),
                 Text('${item.durationText} · ${item.price}'),
                 if (row['distanceKm'] != null)
-                  Text('±${row['distanceKm']} km (garis lurus)'),
+                  Text(
+                    '±${row['distanceKm']} km (garis lurus, titik perkiraan)',
+                  ),
+                if (item.provenance?['coordinatePrecision'] ==
+                    'island_centroid')
+                  const Text('Perjalanan memerlukan penyeberangan.'),
                 const SizedBox(height: 8),
                 Text(row['reason'] as String),
                 const SizedBox(height: 12),
