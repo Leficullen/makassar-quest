@@ -268,23 +268,25 @@ class _QuestShellState extends State<QuestShell> {
       ),
     ];
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          [
-            'Halo, ${user?.displayName ?? 'Penjelajah'}!',
-            'Explore',
-            'Paspor',
-            'Reward lokal',
-          ][_tab],
-        ),
-        actions: [
-          IconButton(
-            onPressed: _showProfile,
-            tooltip: 'Profil',
-            icon: const Icon(Icons.account_circle_outlined),
-          ),
-        ],
-      ),
+      appBar: _tab == 1
+          ? null
+          : AppBar(
+              title: Text(
+                [
+                  'Halo, ${user?.displayName ?? 'Penjelajah'}!',
+                  'Explore',
+                  'Paspor',
+                  'Reward lokal',
+                ][_tab],
+              ),
+              actions: [
+                IconButton(
+                  onPressed: _showProfile,
+                  tooltip: 'Profil',
+                  icon: const Icon(Icons.account_circle_outlined),
+                ),
+              ],
+            ),
       body: Column(
         children: [
           if (widget.authError != null)

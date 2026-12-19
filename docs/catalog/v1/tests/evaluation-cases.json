@@ -1,0 +1,142 @@
+[
+  {
+    "testId": "REC-01",
+    "feature": "ranking",
+    "input": "Minat CULINARY, GPS -5.15683,119.43638, budget 50000, waktu 60",
+    "expected": "Coto Paraikatte termasuk kandidat relevan; dekat titik rujukan. Jarak garis lurus hampir nol, tidak menyebut lokasi pengguna sebenarnya.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REC-02",
+    "feature": "ranking",
+    "input": "Minat CULINARY, GPS -5.15932,119.42104, budget 50000, waktu 60",
+    "expected": "Pallubasa Serigala termasuk kandidat relevan. Jarak berbeda dari Coto Paraikatte dan berubah bila GPS uji berpindah.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REC-03",
+    "feature": "ranking",
+    "input": "Minat HERITAGE, GPS -5.13428,119.40573, waktu 90",
+    "expected": "Benteng Rotterdam dan Museum La Galigo dapat tampil; hindari mengklaim perpindahan signifikan antar titik.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REC-04",
+    "feature": "ranking",
+    "input": "Minat SOUVENIR, GPS Sudiang uji -5.075,119.515",
+    "expected": "Kota Daeng memiliki jarak null, tidak dibuat 0 km; cocok kategori tanpa klaim terdekat.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REC-05",
+    "feature": "ranking",
+    "input": "GPS izin ditolak; minat CRAFT",
+    "expected": "Katalog kerajinan masih diberikan tanpa jarak.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REC-06",
+    "feature": "ranking",
+    "input": "Budget 50000, Konro Karebosi estimasi minimum 75000",
+    "expected": "Tidak diklaim cocok budget; periksa filter existing sesuai aturan harga.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REC-07",
+    "feature": "ranking",
+    "input": "Salah satu priceMinIdr/priceMaxIdr null",
+    "expected": "Tampilkan harga belum tersedia, jangan mengklaim gratis atau memenuhi budget.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REC-08",
+    "feature": "ranking",
+    "input": "Waktu 30 menit; Pulau Samalona estimasi 180 menit",
+    "expected": "Tidak diklaim cocok waktu; durasi belum memasukkan kapal.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REC-09",
+    "feature": "ranking",
+    "input": "Lokasi pesisir dekat Pulau Lae-Lae",
+    "expected": "Jarak boleh garis lurus; tidak menampilkan waktu berjalan atau rute darat.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REC-10",
+    "feature": "ranking",
+    "input": "User telah mengoleksi salah satu stamp real",
+    "expected": "Novelty diperhitungkan sesuai ranker existing; tidak menghapus memori/stamp.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "AI-01",
+    "feature": "recognition",
+    "input": "Gambar semangkuk coto tanpa papan nama",
+    "expected": "Kandidat kuliner, bukan identifikasi outlet secara pasti; minta konfirmasi pengguna.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "AI-02",
+    "feature": "recognition",
+    "input": "Gambar Benteng Rotterdam tanpa GPS",
+    "expected": "Kandidat landmark jika cocok; jangan menerbitkan VerifiedVisit hanya dari foto.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "AI-03",
+    "feature": "recognition",
+    "input": "Gambar blur atau tidak sesuai katalog",
+    "expected": "Berikan fallback/hasil tidak yakin; tidak membuat tempat baru.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "AI-04",
+    "feature": "grounding",
+    "input": "Model mengembalikan nama/ID, harga, diskon di luar input katalog",
+    "expected": "Reject/filter output tidak valid; jangan menerbitkan penawaran/harga rekaan.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REW-01",
+    "feature": "authorization",
+    "input": "Mencoba verified check-in real_coto_paraikatte tanpa challenge sah",
+    "expected": "Backend menolak; tidak menghasilkan VerifiedVisit atau reward.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REW-02",
+    "feature": "sandbox",
+    "input": "Challenge valid dari exp_coto, akun staging uji",
+    "expected": "VerifiedVisit synthetic dibuat sesuai flow existing; campaign_1 memenuhi syarat hanya di sandbox.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REW-03",
+    "feature": "sandbox",
+    "input": "Coba klaim campaign_4 hanya dengan exp_tenun tanpa exp_dance",
+    "expected": "Tolak karena requirement AND belum lengkap.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "REW-04",
+    "feature": "sandbox",
+    "input": "Dua tindakan redeem voucher sandbox yang sama",
+    "expected": "Hanya satu redemption; aksi ulang tidak mengurangi quota lagi.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "IMP-01",
+    "feature": "import",
+    "input": "Dry-run kemudian import katalog dua kali di DB staging terisolasi",
+    "expected": "Dry-run tanpa perubahan; tidak ada duplikat dan jumlah collectible sama dengan jumlah Experience.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "IMP-02",
+    "feature": "isolation",
+    "input": "Bandingkan snapshot user, voucher, quota, challenge sebelum/sesudah import",
+    "expected": "Tidak ada perubahan di data eksisting; toko nyata bukan merchant redeemable; foto null fallback.",
+    "status": "NOT_RUN"
+  }
+]

@@ -1,6 +1,10 @@
 import prisma from "@makassar-quest/db";
 import { env } from "@makassar-quest/env/server";
 import { z } from "zod";
+import metadata from "../../../../../docs/catalog/v1/references/catalog-metadata.json";
+
+const catalogMetadata = new Map(metadata.map((item) => [item.uuid, item]));
+export const isResearchListing = (id: string) => catalogMetadata.has(id);
 
 export const categoryCode = z.enum([
   "CULINARY", "HERITAGE", "CRAFT", "SOUVENIR", "NATURE", "HIDDEN_GEM", "CULTURE", "MOMENT",
@@ -56,5 +60,11 @@ export function experienceView(row: CatalogRow) {
     id, name, category: categoryCode, description, area,
     location: latitude === null || longitude === null ? null : { latitude, longitude },
     durationMinutes, priceMinIdr, priceMaxIdr, imageAsset, collectible, isDemo,
+    provenance: catalogMetadata.has(id) ? {
+      entityType: catalogMetadata.get(id)!.entityType,
+      coordinatePrecision: catalogMetadata.get(id)!.coordinatePrecision,
+      priceEstimated: Boolean(catalogMetadata.get(id)!.priceSourceUrl),
+      needsFieldVerification: true,
+    } : null,
   };
 }

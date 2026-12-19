@@ -1,0 +1,219 @@
+[
+  {
+    "id": "stamp_real_pallubasa_serigala",
+    "experienceId": "real_pallubasa_serigala",
+    "name": "Jejak Pallubasa",
+    "collection": "Rasa Makassar",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_coto_paraikatte",
+    "experienceId": "real_coto_paraikatte",
+    "name": "Semangkuk Coto Pettarani",
+    "collection": "Rasa Makassar",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_coto_nusantara",
+    "experienceId": "real_coto_nusantara",
+    "name": "Coto Kota Tua",
+    "collection": "Rasa Makassar",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_konro_karebosi",
+    "experienceId": "real_konro_karebosi",
+    "name": "Rasa Konro",
+    "collection": "Rasa Makassar",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_sop_saudara_irian",
+    "experienceId": "real_sop_saudara_irian",
+    "name": "Hangatnya Sop Saudara",
+    "collection": "Rasa Makassar",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_bravo_andalas",
+    "experienceId": "real_bravo_andalas",
+    "name": "Manisnya Pisang Ijo",
+    "collection": "Rasa Makassar",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_jalangkote_lasinrang",
+    "experienceId": "real_jalangkote_lasinrang",
+    "name": "Gigitan Jalangkote",
+    "collection": "Rasa Makassar",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_fort_rotterdam",
+    "experienceId": "real_fort_rotterdam",
+    "name": "Penjelajah Benteng",
+    "collection": "Jejak Sejarah",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_la_galigo",
+    "experienceId": "real_la_galigo",
+    "name": "Cerita La Galigo",
+    "collection": "Jejak Sejarah",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_museum_kota",
+    "experienceId": "real_museum_kota",
+    "name": "Kisah Kota Daeng",
+    "collection": "Jejak Sejarah",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_mandala",
+    "experienceId": "real_mandala",
+    "name": "Jejak Mandala",
+    "collection": "Jejak Sejarah",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_makam_tallo",
+    "experienceId": "real_makam_tallo",
+    "name": "Warisan Tallo",
+    "collection": "Jejak Sejarah",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_cahaya",
+    "experienceId": "real_cahaya",
+    "name": "Buah Tangan Cahaya",
+    "collection": "Buah Tangan",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_kota_daeng",
+    "experienceId": "real_kota_daeng",
+    "name": "Oleh-oleh Sudiang",
+    "collection": "Buah Tangan",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_losari_oleh",
+    "experienceId": "real_losari_oleh",
+    "name": "Buah Tangan Losari",
+    "collection": "Buah Tangan",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_rejeki",
+    "experienceId": "real_rejeki",
+    "name": "Singgah Somba Opu",
+    "collection": "Buah Tangan",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_serba_ole",
+    "experienceId": "real_serba_ole",
+    "name": "Serba Buah Tangan",
+    "collection": "Buah Tangan",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_somba_opu",
+    "experienceId": "real_somba_opu",
+    "name": "Ragam Kriya Somba Opu",
+    "collection": "Kriya Nusantara",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_makassar_handicraft",
+    "experienceId": "real_makassar_handicraft",
+    "name": "Kriya Kota Makassar",
+    "collection": "Kriya Nusantara",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_keradjinan",
+    "experienceId": "real_keradjinan",
+    "name": "Ragam Keradjinan",
+    "collection": "Kriya Nusantara",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_unggul",
+    "experienceId": "real_unggul",
+    "name": "Karya Unggul",
+    "collection": "Kriya Nusantara",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_losari",
+    "experienceId": "real_losari",
+    "name": "Senja Losari",
+    "collection": "Pesisir & Pulau",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_samalona",
+    "experienceId": "real_samalona",
+    "name": "Jejak Samalona",
+    "collection": "Pesisir & Pulau",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_lae_lae",
+    "experienceId": "real_lae_lae",
+    "name": "Singgah Lae-Lae",
+    "collection": "Pesisir & Pulau",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_akkarena",
+    "experienceId": "real_akkarena",
+    "name": "Sore di Akkarena",
+    "collection": "Pesisir & Pulau",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_tanjung_bayang",
+    "experienceId": "real_tanjung_bayang",
+    "name": "Angin Tanjung Bayang",
+    "collection": "Pesisir & Pulau",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_kodingareng",
+    "experienceId": "real_kodingareng",
+    "name": "Pesona Kodingareng",
+    "collection": "Pesisir & Pulau",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_paotere",
+    "experienceId": "real_paotere",
+    "name": "Cerita Paotere",
+    "collection": "Sudut Kota",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_taman_macan",
+    "experienceId": "real_taman_macan",
+    "name": "Teduh Taman Macan",
+    "collection": "Sudut Kota",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_masjid_99",
+    "experienceId": "real_masjid_99",
+    "name": "Arsitektur 99 Kubah",
+    "collection": "Warisan Budaya",
+    "assetKey": null
+  },
+  {
+    "id": "stamp_real_masjid_raya",
+    "experienceId": "real_masjid_raya",
+    "name": "Warisan Masjid Raya",
+    "collection": "Warisan Budaya",
+    "assetKey": null
+  }
+]

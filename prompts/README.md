@@ -1,8 +1,8 @@
-# Handoff specialist Codex
+# Handoff specialist development
 
 Prompt ini mengikuti [Blueprint](../docs/README.md), [kontrak API](../docs/openapi.json), [rencana eksekusi](../docs/06_HACKING_DAY_TASKS.md) dan [ownership](../AGENTS.md). Tech lead menyiapkan worktree dan mengaktifkan agent setelah fondasi terverifikasi. Semua worktree mengambil commit fondasi yang sama.
 
-| Agent | Branch rencana | Lokasi relatif terhadap `~/.codex/worktrees/` |
+| Agent | Branch rencana | Lokasi worktree (contoh) |
 | --- | --- | --- |
 | [Backend](backend.md) | `feat/makassar-quest-backend` | `mq-backend/makassar-quest` |
 | [AI](ai.md) | `feat/makassar-quest-ai` | `mq-ai/makassar-quest` |

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { ApiError } from "../../http";
 import { productAccess } from "../../product-access";
 import { rateLimit } from "../../rate-limit";
+import { isResearchListing } from "../catalog/repository";
 
 const checkin = z.strictObject({ experienceId: z.uuid(), code: z.string().trim().min(4).max(256) });
 const visitFields = { id: true, experienceId: true, verifiedAt: true, isDemo: true } as const;
@@ -25,6 +26,7 @@ checkinRouter.get("/check-ins/me", productAccess("TOURIST", async (_req, res, us
 checkinRouter.post("/check-ins/verify", productAccess("TOURIST", async (req, res, user) => {
   limitVerification(user.id);
   const { experienceId, code } = checkin.parse(req.body);
+  if (isResearchListing(experienceId)) throw new ApiError(422, "INVALID_CODE", "Check-in belum tersedia untuk tempat ini.");
   const codeHash = createHash("sha256").update(code).digest("hex");
   const result = await prisma.$transaction(async (tx) => {
     const challenge = await tx.checkinChallenge.findUnique({

@@ -5,13 +5,18 @@ import 'auth_screen.dart';
 import 'health_client.dart';
 import 'quest/components.dart';
 import 'quest/mobile_frame.dart';
+import 'quest/maps_loader.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
   defaultValue: 'http://10.0.2.2:3000',
 );
 
-void main() => runApp(const BetterFullstackApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeMaps();
+  runApp(const BetterFullstackApp());
+}
 
 class BetterFullstackApp extends StatelessWidget {
   const BetterFullstackApp({super.key, this.checkHealth});

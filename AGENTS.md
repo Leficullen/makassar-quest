@@ -4,7 +4,7 @@ This file provides context about the project for AI assistants.
 
 ## Project overview
 
-Makassar Quest adalah aplikasi Flutter/Dart Android-first dengan Express/TypeScript, PostgreSQL/Prisma, Better Auth, REST/OpenAPI dan Zod. Bun dan Turborepo mengelola workspace. Integrasi produk mencakup Gemini, Google Maps, Cloudflare R2 dan Cloudinary untuk foto lama. Docker dan Nginx melayani rencana deployment backend.
+Makassar Quest adalah aplikasi Flutter/Dart Android-first dengan Express/TypeScript, PostgreSQL/Prisma, Better Auth, REST/OpenAPI dan Zod. Bun dan Turborepo mengelola workspace. Integrasi produk mencakup Gemini, Google Maps, Cloudflare R2 dan Cloudinary untuk foto lama. Flutter memakai pointer_interceptor agar kontrol di atas peta web tetap dapat digunakan. Navigasi web memakai Routes library di Maps JavaScript API dengan Routes API; posisi hanya sementara dan rute tidak diperbarui otomatis. Docker dan Nginx melayani rencana deployment backend.
 
 Baca [Blueprint](docs/README.md), [OpenAPI produk](docs/openapi.json), [aturan bisnis](docs/03_BUSINESS_LOGIC.md), [rencana eksekusi](docs/06_HACKING_DAY_TASKS.md) dan [prompt specialist](prompts/README.md). Development boleh dimulai sebelum Hacking Day. Hacking Day difokuskan pada penyempurnaan produk, QA, demo dan submission.
 
@@ -24,13 +24,14 @@ Gunakan prefix `feat/` untuk branch feature dan specialist di repo ini.
 ## Batas implementasi
 
 - Pertahankan scaffold Express, Flutter dan paket yang berfungsi. Kontrak produk ada di `docs/openapi.json`. Kontrak contoh scaffold ada di `packages/api/src/openapi.json`.
-- Better Auth memakai satu sesi PostgreSQL dan Bearer token opaque. Backend menentukan role, status akun dan scope merchant. Flutter memulihkan sesi lewat `me` dan menyimpan credential di secure storage. CORS_ORIGIN menerima origin HTTP(S) yang dipisahkan koma untuk Express dan trusted origins Better Auth. Login Google web menggunakan tombol Google Identity Services melalui `google_sign_in_web`; build Pages menerima repository variable `GOOGLE_SERVER_CLIENT_ID` sebagai Client ID OAuth Web.
-- Gunakan fixture sintetis di `docs/demo.seed.json`, database demo/test terisolasi dan label SIMULASI. Stamp berasal dari konfirmasi foto, sedangkan eligibility reward bergantung pada verified visit. Claim dan redemption harus atomik.
+- Better Auth memakai satu sesi PostgreSQL dan Bearer token opaque. Backend menentukan role, status akun dan scope merchant. Flutter memulihkan sesi lewat `me` dan menyimpan credential di secure storage. CORS_ORIGIN menerima origin HTTP(S) yang dipisahkan koma untuk Express dan trusted origins Better Auth. Login Google web menggunakan tombol Google Identity Services melalui `google_sign_in_web`; build Pages menerima repository variable `GOOGLE_SERVER_CLIENT_ID` sebagai Client ID OAuth Web. Google Maps web memakai `GOOGLE_MAPS_WEB_API_KEY` dan Maps JavaScript API; key harus dibatasi berdasarkan website dan API.
+- Gunakan fixture sintetis di `docs/demo.seed.json` untuk pengujian, database demo/test terisolasi dan label SIMULASI. Dataset riset terpisah berada di `docs/catalog/v1`; ikuti `docs/DATASET_INTEGRATION.md` dan jangan menganggap listing nyata sebagai mitra. Stamp berasal dari konfirmasi foto, sedangkan eligibility reward bergantung pada verified visit. Claim dan redemption harus atomik.
 - Simpan rahasia di luar Git. Foto melewati staging privat selama maksimal 15 menit dan normalisasi dengan Sharp. Foto yang telah dikonfirmasi memakai R2 privat saat dikonfigurasi, Cloudinary privat untuk kompatibilitas, atau penyimpanan lokal untuk demo nonproduksi, dengan akses lewat proxy Bearer. Validasi perubahan dengan perintah yang sesuai dan catat hasil aktual. Minta konfirmasi sebelum perubahan mendasar, deployment eksternal, atau operasi database destruktif.
 
 ## Perintah relevan
 
 - `bun run --filter @makassar-quest/api openapi:verify` memeriksa OpenAPI scaffold.
+- Importer katalog dan sample offer memakai dry-run default dan hanya menerima database lokal terisolasi; lihat `docs/DATASET_INTEGRATION.md`.
 - `bun run db:generate` membuat Prisma Client. Jalankan `db:deploy`, `db:status`, dan `db:seed` dengan URL database dev/test yang eksplisit.
 - `bun run dev:server` menjalankan Express. Gunakan `GET /api/v1/health` untuk kesiapan PostgreSQL.
 - Jalankan `bash scripts/verify-mvp.sh` untuk alur Coto dan uji konkurensi di PostgreSQL sementara. Tambahkan `--android DEVICE_ID` untuk integrasi emulator.

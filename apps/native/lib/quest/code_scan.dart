@@ -57,9 +57,11 @@ class CodeScanner extends StatefulWidget {
     super.key,
     required this.title,
     required this.manualLabel,
+    this.isDemo = false,
   });
   final String title;
   final String manualLabel;
+  final bool isDemo;
 
   @override
   State<CodeScanner> createState() => _CodeScannerState();
@@ -125,12 +127,14 @@ class _CodeScannerState extends State<CodeScanner> {
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'SIMULASI',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: questGold, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 16),
+          if (widget.isDemo) ...[
+            const Text(
+              'SIMULASI',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: questGold, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+          ],
           const Text(
             'Arahkan kamera ke QR. Kode dipindai saat terbaca.',
             textAlign: TextAlign.center,

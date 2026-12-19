@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "apps/server/**"
+      - "docs/catalog/v1/references/catalog-metadata.json"
       - "packages/**"
       - "bun.lock"
       - "package.json"
