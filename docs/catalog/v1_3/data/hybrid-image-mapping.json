@@ -156,6 +156,32 @@
     "merchantPartnershipStatus": "NOT_CONFIRMED"
   },
   {
+    "experienceId": "real_muda_mudi_pisang_ijo",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "pisang_ijo",
+    "fallbackImageIds": [
+      "fallback_commons_198479812",
+      "fallback_commons_198479817"
+    ],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 2,
+    "fallbackLabel": "Ilustrasi es pisang ijo (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
     "experienceId": "real_jalangkote_lasinrang",
     "exactPhotoCount": 0,
     "exactImageIds": [],

@@ -448,5 +448,105 @@
         "mimeType": "image/webp"
       }
     ]
+  },
+  {
+    "id": "fallback_commons_198479812",
+    "pool": "pisang_ijo",
+    "sortOrder": 2,
+    "provider": "WIKIMEDIA_COMMONS",
+    "matchType": "CATEGORY_ILLUSTRATION",
+    "title": "Es pisang ijo otentik Makassar-2.jpg",
+    "author": "Oceanmuse",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Es_pisang_ijo_otentik_Makassar-2.jpg",
+    "originalImageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Es_pisang_ijo_otentik_Makassar-2.jpg",
+    "originalDate": "2026-08-30",
+    "originalWidth": 4032,
+    "originalHeight": 3024,
+    "commonsPageId": 198479812,
+    "sourceDescription": "Es pisang ijo otentik Makassar-2",
+    "attributionRequired": true,
+    "shareAlike": false,
+    "displayLabel": "Ilustrasi es pisang ijo (bukan foto merchant)",
+    "altText": "Ilustrasi es pisang ijo",
+    "contextNote": "Merchant identity and availability not asserted.",
+    "reviewedAt": "2026-12-20",
+    "status": "READY_AS_CATEGORY_ILLUSTRATION",
+    "attribution": "Es pisang ijo otentik Makassar-2.jpg — Oceanmuse / Wikimedia Commons — CC BY 4.0; resized & re-encoded.",
+    "modifications": "Resized and re-encoded to WebP; aspect ratio preserved; no cropping or content edits.",
+    "reviewScope": "Source metadata + visual contact sheet; no venue/stock or subject-rights clearance beyond photo metadata.",
+    "variants": [
+      {
+        "variant": "cover",
+        "assetKey": "catalog/fallback/pisang_ijo/198479812/cover.webp",
+        "relativePath": "assets/catalog/fallback/pisang_ijo/198479812/cover.webp",
+        "width": 1080,
+        "height": 810,
+        "bytes": 231416,
+        "sha256": "e12f07edae525ce8bdbd733218150ef4c5c692cec7c20be3b321ab148130afa1",
+        "mimeType": "image/webp"
+      },
+      {
+        "variant": "thumbnail",
+        "assetKey": "catalog/fallback/pisang_ijo/198479812/thumbnail.webp",
+        "relativePath": "assets/catalog/fallback/pisang_ijo/198479812/thumbnail.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 41208,
+        "sha256": "4490b4758921c007ef1aaacf82122f914736fd10a5163aa365caad2b84da0811",
+        "mimeType": "image/webp"
+      }
+    ]
+  },
+  {
+    "id": "fallback_commons_198479817",
+    "pool": "pisang_ijo",
+    "sortOrder": 3,
+    "provider": "WIKIMEDIA_COMMONS",
+    "matchType": "CATEGORY_ILLUSTRATION",
+    "title": "Es pisang ijo otentik Makassar-3.jpg",
+    "author": "Oceanmuse",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Es_pisang_ijo_otentik_Makassar-3.jpg",
+    "originalImageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Es_pisang_ijo_otentik_Makassar-3.jpg",
+    "originalDate": "2026-08-30",
+    "originalWidth": 4032,
+    "originalHeight": 3024,
+    "commonsPageId": 198479817,
+    "sourceDescription": "Es pisang ijo otentik Makassar-3",
+    "attributionRequired": true,
+    "shareAlike": false,
+    "displayLabel": "Ilustrasi es pisang ijo (bukan foto merchant)",
+    "altText": "Ilustrasi es pisang ijo",
+    "contextNote": "Merchant identity and availability not asserted.",
+    "reviewedAt": "2026-12-20",
+    "status": "READY_AS_CATEGORY_ILLUSTRATION",
+    "attribution": "Es pisang ijo otentik Makassar-3.jpg — Oceanmuse / Wikimedia Commons — CC BY 4.0; resized & re-encoded.",
+    "modifications": "Resized and re-encoded to WebP; aspect ratio preserved; no cropping or content edits.",
+    "reviewScope": "Source metadata + visual contact sheet; no venue/stock or subject-rights clearance beyond photo metadata.",
+    "variants": [
+      {
+        "variant": "cover",
+        "assetKey": "catalog/fallback/pisang_ijo/198479817/cover.webp",
+        "relativePath": "assets/catalog/fallback/pisang_ijo/198479817/cover.webp",
+        "width": 1080,
+        "height": 810,
+        "bytes": 142826,
+        "sha256": "552d6852876f428c662c46a02de08459a1821c4c100bb86d6a9cfba3de7a0944",
+        "mimeType": "image/webp"
+      },
+      {
+        "variant": "thumbnail",
+        "assetKey": "catalog/fallback/pisang_ijo/198479817/thumbnail.webp",
+        "relativePath": "assets/catalog/fallback/pisang_ijo/198479817/thumbnail.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 32252,
+        "sha256": "4015df4c60ba30d569c834744940721912c88bfb86f31335879f12ceae210418",
+        "mimeType": "image/webp"
+      }
+    ]
   }
 ]

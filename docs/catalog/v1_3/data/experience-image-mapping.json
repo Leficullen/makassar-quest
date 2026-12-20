@@ -66,6 +66,17 @@
     "galleryAssets": []
   },
   {
+    "experienceId": "real_muda_mudi_pisang_ijo",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
     "experienceId": "real_jalangkote_lasinrang",
     "provider": "FALLBACK",
     "coverAssetKey": null,

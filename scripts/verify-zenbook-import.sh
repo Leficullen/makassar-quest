@@ -19,12 +19,12 @@ before=$(docker exec "$container" psql -U mqtest -d makassar_quest_dev -Atc 'SEL
 if bun packages/db/src/import-catalog.ts --zenbook >/dev/null 2>&1; then echo 'missing target confirmation accepted' >&2; exit 1; fi
 export MQ_IMPORT_TARGET=ZENBOOK_MAKASSAR_QUEST_DEV
 output=$(bun packages/db/src/import-catalog.ts --zenbook)
-[[ "$output" == *'"create":17,"update":0,"skip":0,"review":0'* ]]
+[[ "$output" == *'"create":19,"update":0,"skip":0,"review":0'* ]]
 [[ $(docker exec "$container" psql -U mqtest -d makassar_quest_dev -Atc 'SELECT count(*) FROM experience WHERE NOT is_demo;') == 0 ]]
 bun packages/db/src/import-catalog.ts --zenbook --apply | tail -1
 output=$(bun packages/db/src/import-catalog.ts --zenbook --apply)
-[[ "$output" == *'"create":0,"update":0,"skip":17,"review":0'* ]]
-[[ $(docker exec "$container" psql -U mqtest -d makassar_quest_dev -Atc 'SELECT count(*) FROM experience WHERE NOT is_demo;') == 17 ]]
+[[ "$output" == *'"create":0,"update":0,"skip":19,"review":0'* ]]
+[[ $(docker exec "$container" psql -U mqtest -d makassar_quest_dev -Atc 'SELECT count(*) FROM experience WHERE NOT is_demo;') == 19 ]]
 after=$(docker exec "$container" psql -U mqtest -d makassar_quest_dev -Atc 'SELECT (SELECT count(*) FROM "user"), (SELECT count(*) FROM voucher), (SELECT count(*) FROM memory), (SELECT count(*) FROM passport_stamp), (SELECT sum(quota_remaining) FROM campaign);')
 [[ "$before" == "$after" ]]
 docker exec "$container" psql -U mqtest -d makassar_quest_dev -c "UPDATE experience SET description='conflict' WHERE name='Coto Paraikatte';" >/dev/null
