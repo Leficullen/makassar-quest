@@ -16,7 +16,11 @@ bun packages/db/src/import-catalog.ts --all
 bun packages/db/src/import-catalog.ts --all --apply
 ```
 
-Importer membuat experience dan collectible dalam satu transaksi dan tidak menghapus record. ID stabil menggunakan namespace dataset. Record yang berbeda, relasi tidak cocok, dan benturan ID ditandai REVIEW dan menghentikan apply; tidak ada mode overwrite otomatis. Seed awal dan state pengguna, voucher serta kuota tetap terpisah. Tinjau sumber dan konflik secara manual. Importer saat ini **tidak mendukung database staging bersama atau produksi**; perubahan dan eksekusi di lingkungan tersebut membutuhkan prosedur yang ditinjau dan persetujuan eksplisit.
+Importer membuat experience dan collectible dalam satu transaksi dan tidak menghapus record. ID stabil menggunakan namespace dataset. Record yang berbeda, relasi tidak cocok, nama yang sama, dan benturan ID ditandai REVIEW dan menghentikan apply; tidak ada mode overwrite otomatis. Seed awal dan state pengguna, voucher serta kuota tetap terpisah. Tinjau sumber dan konflik secara manual.
+
+Untuk database Zenbook yang sudah diidentifikasi secara eksplisit, mode `--zenbook` menerima hanya database `makassar_quest_dev` pada loopback dan mewajibkan `MQ_IMPORT_TARGET=ZENBOOK_MAKASSAR_QUEST_DEV`. Sebelum digunakan, verifikasi target dan backup; jalankan tanpa `--apply`, tinjau seluruh hasil dan selesaikan semua REVIEW. Jalankan `--zenbook --apply` hanya setelah dry-run ditinjau dan penulisan disetujui. Mode ini tidak dimaksudkan sebagai prosedur umum import production. Pengujian terisolasi: `bash scripts/verify-zenbook-import.sh`.
+
+Pada Zenbook, dari checkout repository dengan dependency terpasang, `bash scripts/zenbook-import-catalog.sh` memeriksa container, binding loopback, dan arsip backup `~/makassar-quest-backup/sebelum-import.dump`, lalu menjalankan dry-run. Setelah hasil ditinjau, tambahkan `--apply` untuk menulis. Pemeriksaan arsip bukan uji restore penuh. Script membaca password dari environment container tanpa menampilkannya; jangan cetak URL database atau isi environment.
 
 ## Data merchant dan reward contoh
 

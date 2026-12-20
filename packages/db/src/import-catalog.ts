@@ -14,13 +14,15 @@ const uuid = (namespace: string, name: string) => {
 };
 const namespace = uuid("6ba7b811-9dad-11d1-80b4-00c04fd430c8", "urn:makassar-quest:catalog:v1");
 const args = new Set(process.argv.slice(2));
-if ([...args].some((arg) => !["--apply", "--all"].includes(arg))) throw new Error("Usage: bun packages/db/src/import-catalog.ts [--all] [--apply]");
+if ([...args].some((arg) => !["--apply", "--all", "--zenbook"].includes(arg))) throw new Error("Usage: bun packages/db/src/import-catalog.ts [--all] [--apply] [--zenbook]");
 const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl || process.env.NODE_ENV === "production") throw new Error("Use an explicit isolated local test/dev database and non-production NODE_ENV.");
+const zenbook = args.has("--zenbook");
+if (!databaseUrl || (process.env.NODE_ENV === "production" && !zenbook)) throw new Error("Use an explicit isolated local test/dev database and non-production NODE_ENV.");
 const target = new URL(databaseUrl);
-if (!["postgres:", "postgresql:"].includes(target.protocol) || !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) || !/^\/makassar_quest_(dev|test|demo)(_[a-z0-9]+)*$/.test(target.pathname) || target.search || target.hash) {
+if (!["postgres:", "postgresql:"].includes(target.protocol) || !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) || !(zenbook ? target.pathname === "/makassar_quest_dev" : /^\/makassar_quest_(dev|test|demo)(_[a-z0-9]+)*$/.test(target.pathname)) || target.search || target.hash) {
   throw new Error("Only isolated local makassar_quest_dev/test/demo databases are allowed.");
 }
+if (zenbook && process.env.MQ_IMPORT_TARGET !== "ZENBOOK_MAKASSAR_QUEST_DEV") throw new Error("Set MQ_IMPORT_TARGET=ZENBOOK_MAKASSAR_QUEST_DEV after confirming the database target and backup.");
 const [items, collectibles, priority, seed] = await Promise.all([
   load<Item[]>("experiences.json"), load<Collectible[]>("collectibles.json"), load<{ experienceIds: string[] }>("priority-import.json"),
   JSON.parse(await readFile(new URL("../../../docs/demo.seed.json", import.meta.url), "utf8")) as { categories: { code: string; label: string; sortOrder: number }[] },
@@ -32,15 +34,16 @@ try {
     const collectible = collectibles.find((entry) => entry.id === item.collectibleId && entry.experienceId === item.id);
     if (!collectible || item.isDemo || !item.active || (item.location && (!Number.isFinite(item.location.latitude) || !Number.isFinite(item.location.longitude)))) throw new Error(`Invalid dataset entry: ${item.id}`);
     const id = uuid(namespace, item.id); const collectibleId = uuid(namespace, collectible.id);
-    const [existing, existingCollectible, byExperience] = await Promise.all([
+    const [existing, existingCollectible, byExperience, sameName] = await Promise.all([
       db.experience.findUnique({ where: { id } }), db.collectible.findUnique({ where: { id: collectibleId } }),
       db.collectible.findUnique({ where: { experienceId: id } }),
+      db.experience.findFirst({ where: { name: { equals: item.name, mode: "insensitive" }, NOT: { id } }, select: { id: true } }),
     ]);
     const desired = { categoryCode: item.category, name: item.name, description: item.description, area: item.area, latitude: item.location?.latitude ?? null, longitude: item.location?.longitude ?? null, durationMinutes: item.durationMinutes, priceMinIdr: item.priceMinIdr, priceMaxIdr: item.priceMaxIdr, imageAsset: item.imageAsset, recognitionHint: item.recognitionHint, active: item.active, isDemo: false };
     const collectibleFields = { experienceId: id, name: collectible.name, collection: collectible.collection, assetKey: collectible.assetKey };
     const diff = existing ? Object.keys(desired).filter((key) => existing[key as keyof typeof desired] !== desired[key as keyof typeof desired]) : [];
     const collectibleDiff = existingCollectible ? Object.keys(collectibleFields).filter((key) => existingCollectible[key as keyof typeof collectibleFields] !== collectibleFields[key as keyof typeof collectibleFields]) : [];
-    const conflict = (byExperience && byExperience.id !== collectibleId) || (existingCollectible && existingCollectible.experienceId !== id) || (existing && existing.isDemo);
+    const conflict = sameName || (byExperience && byExperience.id !== collectibleId) || (existingCollectible && existingCollectible.experienceId !== id) || (existing && existing.isDemo);
     const status = conflict || diff.length || collectibleDiff.length || Boolean(existing) !== Boolean(existingCollectible) ? "REVIEW" : existing ? "SKIP" : "CREATE";
     return { alias: item.id, id, collectibleId, desired, collectibleFields, status, diff, collectibleDiff };
   }));
