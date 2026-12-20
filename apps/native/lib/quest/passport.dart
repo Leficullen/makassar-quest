@@ -168,59 +168,239 @@ class _CaptureScreenState extends State<CaptureScreen> {
     }
   }
 
+  bool _showManualPicker = false;
+
   void _discardPhoto() => setState(() {
     _photo = null;
     _preview = null;
+    _recognition = null;
+    _selection = null;
+    _showManualPicker = false;
     _consent = false;
     _error = null;
   });
 
-  Widget _photoPreview({required double height}) => ClipRRect(
-    borderRadius: BorderRadius.circular(24),
-    child: SizedBox(
-      height: height,
-      width: double.infinity,
-      child: Image.memory(
-        _preview!,
-        fit: BoxFit.contain,
-        errorBuilder: (_, _, _) =>
-            const Center(child: Text('Pratinjau tidak tersedia.')),
+  void _showCaptureHelp() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: questSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: questBorder,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Tips memotret pengalaman',
+                style: Theme.of(
+                  sheetContext,
+                ).textTheme.titleLarge?.copyWith(color: questBrown),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                '• Pastikan makanan, bangunan, atau suvenir berada di tengah bingkai dan cukup terang.\n'
+                '• Hindari memotret wajah orang lain untuk menjaga privasi.\n'
+                '• Jika kamera bermasalah, kamu bisa memilih foto dari Galeri.',
+                style: TextStyle(color: questMuted, fontSize: 13.5, height: 1.5),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => Navigator.pop(sheetContext),
+                child: const Text('Mengerti'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _photoPreview({required double height}) => Container(
+    height: height,
+    width: double.infinity,
+    decoration: BoxDecoration(
+      color: Colors.black.withValues(alpha: 0.25),
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Image.memory(
+      _preview!,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => const Center(
+        child: Text(
+          'Pratinjau tidak tersedia.',
+          style: TextStyle(color: Colors.white),
+        ),
       ),
     ),
   );
 
   Widget _captureEntry() => Scaffold(
-    appBar: AppBar(title: const Text('Capture')),
-    body: ListView(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 16),
-      children: [
-        const QuestFeedback(
-          art: 'camera-permission',
-          title: 'Izinkan kamera',
-          message: 'Kamera hanya dipakai saat kamu memotret pengalaman.',
+    backgroundColor: questBrown,
+    appBar: AppBar(
+      backgroundColor: questBrown,
+      foregroundColor: Colors.white,
+      centerTitle: true,
+      title: const Text('Capture', style: TextStyle(color: Colors.white)),
+      leading: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Material(
+          color: Colors.white,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            tooltip: 'Tutup',
+            icon: const Icon(Icons.close, color: questBrown, size: 20),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
         ),
-        if (_error != null) ...[
-          const SizedBox(height: 16),
-          Text(_error!, textAlign: TextAlign.center),
-        ],
-      ],
+      ),
     ),
-    bottomNavigationBar: SafeArea(
-      minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FilledButton(
-            onPressed: _busy ? null : () => _pick(ImageSource.camera),
-            child: const Text('Izinkan Kamera'),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: _busy ? null : () => _pick(ImageSource.gallery),
-            child: const Text('Pilih dari galeri'),
-          ),
-        ],
+    body: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: const Color(0xff5b3723),
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const QuestArt(
+                              'camera-permission',
+                              height: 150,
+                              width: 160,
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              widget.experience != null
+                                  ? 'Potret ${widget.experience!.name}'
+                                  : 'Siap menangkap momen Makassar?',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontFamily: 'Poppins',
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (_error != null) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                _error!,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: questGold,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    for (final alignment in const [
+                      Alignment.topLeft,
+                      Alignment.topRight,
+                      Alignment.bottomLeft,
+                      Alignment.bottomRight,
+                    ])
+                      Align(
+                        alignment: alignment,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: _ViewfinderCorner(alignment: alignment),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'Ambil foto makanan, landmark, atau pengalaman lokal yang sedang kamu nikmati.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: questCream, fontSize: 12.5, height: 1.4),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _CaptureSideButton(
+                  label: 'Galeri',
+                  icon: Icons.photo_library_outlined,
+                  onTap: _busy ? null : () => _pick(ImageSource.gallery),
+                ),
+                GestureDetector(
+                  onTap: _busy ? null : () => _pick(ImageSource.camera),
+                  child: Container(
+                    width: 74,
+                    height: 74,
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                    ),
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: questGold,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.photo_camera_rounded,
+                        color: questBrown,
+                        size: 30,
+                      ),
+                    ),
+                  ),
+                ),
+                _CaptureSideButton(
+                  label: 'Bantuan',
+                  icon: Icons.help_outline_rounded,
+                  onTap: _showCaptureHelp,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'Kamera bermasalah? Pilih foto dari galeri.',
+              style: TextStyle(color: Colors.white70, fontSize: 11.5),
+            ),
+            const SizedBox(height: 8),
+            const QuestArt('qoqo', width: 46, height: 52),
+          ],
+        ),
       ),
     ),
   );
@@ -230,51 +410,90 @@ class _CaptureScreenState extends State<CaptureScreen> {
     appBar: AppBar(
       backgroundColor: questBrown,
       foregroundColor: Colors.white,
+      centerTitle: true,
       title: const Text('Pratinjau', style: TextStyle(color: Colors.white)),
-      leading: IconButton(
-        tooltip: 'Tutup pratinjau',
-        icon: const Icon(Icons.close),
-        onPressed: _busy ? null : _discardPhoto,
+      leading: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Material(
+          color: Colors.white,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            tooltip: 'Tutup pratinjau',
+            icon: const Icon(Icons.close, color: questBrown, size: 20),
+            onPressed: _busy ? null : _discardPhoto,
+          ),
+        ),
       ),
     ),
     body: ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       children: [
-        _photoPreview(height: 320),
-        const SizedBox(height: 12),
+        _photoPreview(height: 310),
+        const SizedBox(height: 14),
         const Text(
           'Pastikan objeknya terlihat jelas. Hindari memotret wajah orang lain.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: questCream, fontSize: 13, height: 1.4),
         ),
         if (widget.experience?.isDemo == true)
-          const Center(
-            child: Text('SIMULASI', style: TextStyle(color: questGold)),
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Center(
+              child: Text(
+                'SIMULASI',
+                style: TextStyle(
+                  color: questGold,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           ),
-        if (_error != null)
-          Text(_error!, style: const TextStyle(color: questGold)),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _consent,
-          checkColor: questBrown,
-          activeColor: questGold,
-          side: const BorderSide(color: Colors.white),
-          onChanged: _busy
-              ? null
-              : (value) => setState(() => _consent = value ?? false),
-          title: const Text(
-            'Saya setuju foto ini diproses untuk mengenali pengalaman.',
-            style: TextStyle(color: Colors.white),
+        if (_error != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            _error!,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: questGold, fontSize: 13),
           ),
-          subtitle: const Text(
-            'Foto dapat diproses oleh Gemini. Kenangan privat disimpan setelah konfirmasi.',
-            style: TextStyle(color: questCream),
+        ],
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          ),
+          child: CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _consent,
+            checkColor: questBrown,
+            activeColor: questGold,
+            side: const BorderSide(color: Colors.white),
+            onChanged: _busy
+                ? null
+                : (value) => setState(() => _consent = value ?? false),
+            title: const Text(
+              'Saya setuju foto ini diproses untuk mengenali pengalaman.',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            subtitle: const Text(
+              'Foto dapat diproses oleh Gemini. Kenangan privat disimpan setelah konfirmasi.',
+              style: TextStyle(color: questCream, fontSize: 11.5),
+            ),
           ),
         ),
       ],
     ),
     bottomNavigationBar: SafeArea(
-      minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      minimum: const EdgeInsets.fromLTRB(20, 8, 20, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -284,7 +503,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
               foregroundColor: questBrown,
               backgroundColor: questGold,
               disabledBackgroundColor: questMuted,
-              disabledForegroundColor: Colors.white,
+              disabledForegroundColor: Colors.white70,
             ),
             onPressed: _busy || !_consent ? null : _upload,
             child: const Text('Identifikasi Pengalaman'),
@@ -298,6 +517,12 @@ class _CaptureScreenState extends State<CaptureScreen> {
             onPressed: _busy ? null : _discardPhoto,
             child: const Text('Foto Ulang'),
           ),
+          const SizedBox(height: 8),
+          const Text(
+            'Foto bersifat pribadi dan hanya dipakai untuk mengenali pengalaman.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.white70, fontSize: 11),
+          ),
         ],
       ),
     ),
@@ -307,76 +532,338 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Widget build(BuildContext context) {
     if (_photo == null) return _captureEntry();
     if (!_uploading && _recognition == null) return _previewScreen();
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_uploading ? 'Memproses foto' : 'Hasil pengenalan'),
-      ),
-      body: _uploading
-          ? ListView(
-              padding: const EdgeInsets.fromLTRB(24, 44, 24, 24),
-              children: const [
-                QuestFeedback(
-                  art: 'recognition-processing',
-                  title: 'Qoqo sedang mencari tahu',
-                  message:
-                      'Kami sedang memeriksa pengalaman yang cocok dengan fotomu.',
-                ),
-                SizedBox(height: 20),
-                QuestArt('processing-dots', width: 60, height: 18),
-              ],
-            )
-          : ListView(
-              padding: const EdgeInsets.all(16),
+    if (_uploading) {
+      return Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
+            child: Column(
               children: [
-                if (widget.experience?.isDemo == true) const SimulationLabel(),
-                if (widget.experience != null) Text(widget.experience!.name),
-                _photoPreview(height: 280),
-                const SizedBox(height: 16),
-                if (_busy) const LinearProgressIndicator(),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      _error!,
-                      style: const TextStyle(color: questMaroon),
-                    ),
-                  ),
-                Text(_recognition!['message'] as String),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: _selection,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Pilih pengalaman',
-                  ),
-                  items: [
-                    for (final item in _catalog)
-                      DropdownMenuItem(
-                        value: item.id,
-                        child: Text(
-                          item.isDemo ? '${item.name} · SIMULASI' : item.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                const Spacer(),
+                const QuestArt(
+                  'recognition-processing',
+                  height: 184,
+                  width: 195,
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  'Qoqo sedang mencari tahu pengalaman apa yang kamu temukan...',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: questBrown),
+                ),
+                const SizedBox(height: 14),
+                const QuestArt('processing-dots', width: 56, height: 16),
+                const SizedBox(height: 22),
+                const QuestCard(
+                  padding: EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Tahukah kamu?',
+                        style: TextStyle(
+                          color: questMaroon,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                  ],
-                  onChanged: _busy
-                      ? null
-                      : (value) => setState(() => _selection = value),
+                      SizedBox(height: 4),
+                      Text(
+                        'Coto Makassar biasa disantap bersama buras atau ketupat dengan kuah rempah khas Sulawesi Selatan.',
+                        style: TextStyle(
+                          color: questMuted,
+                          fontSize: 13,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: _busy || _selection == null ? null : _confirm,
-                  child: const Text('Konfirmasi dan simpan kenangan'),
-                ),
+                const Spacer(),
                 TextButton(
-                  onPressed: _busy ? null : () => _pick(ImageSource.gallery),
-                  child: const Text('Ganti foto'),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  child: const Text(
+                    'Batalkan',
+                    style: TextStyle(
+                      color: questMaroon,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
+          ),
+        ),
+      );
+    }
+
+    final selectedItem = _catalog
+        .where((item) => item.id == _selection)
+        .firstOrNull;
+    final showPicker = _showManualPicker || selectedItem == null;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Hasil pengenalan')),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    _photoPreview(height: 200),
+                    const Positioned(
+                      right: 8,
+                      bottom: -14,
+                      child: QuestArt('qoqo', width: 56, height: 64),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                if (_busy) const LinearProgressIndicator(),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(color: questMaroon, fontSize: 13),
+                    ),
+                  ),
+                if (selectedItem != null) ...[
+                  if (selectedItem.isDemo)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 4),
+                      child: SimulationLabel(),
+                    ),
+                  Text(
+                    'Kami menemukan ${selectedItem.name}!',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.headlineSmall?.copyWith(color: questBrown),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    [
+                      categoryLabels[selectedItem.category] ??
+                          selectedItem.category,
+                      if (selectedItem.collectible['collection'] != null)
+                        selectedItem.collectible['collection'] as String,
+                    ].join(' · '),
+                    style: const TextStyle(
+                      color: questMaroon,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    selectedItem.description,
+                    style: const TextStyle(
+                      color: questBrown,
+                      fontSize: 13.5,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  QuestCard(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        QuestStampArt(
+                          category: selectedItem.category,
+                          isCoto: selectedItem.isCoto,
+                          size: 52,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Stamp yang bisa kamu dapat',
+                                style: TextStyle(
+                                  color: questMuted,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                selectedItem.collectible['name'] as String? ??
+                                    selectedItem.name,
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(color: questBrown),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else ...[
+                  Text(
+                    'Pilih pengalaman yang sesuai',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleLarge?.copyWith(color: questBrown),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _recognition!['message'] as String,
+                    style: const TextStyle(color: questMuted, fontSize: 13.5),
+                  ),
+                ],
+                if (showPicker) ...[
+                  const SizedBox(height: 14),
+                  DropdownButtonFormField<String>(
+                    initialValue: _selection,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Pilih pengalaman dari katalog',
+                    ),
+                    items: [
+                      for (final item in _catalog)
+                        DropdownMenuItem(
+                          value: item.id,
+                          child: Text(
+                            item.isDemo ? '${item.name} · SIMULASI' : item.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: _busy
+                        ? null
+                        : (value) => setState(() => _selection = value),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                const Text(
+                  'Hasil pengenalan AI bisa keliru. Periksa dulu sebelum menyimpan.',
+                  style: TextStyle(color: questMuted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            decoration: const BoxDecoration(
+              color: questSurface,
+              border: Border(top: BorderSide(color: questBorder)),
+            ),
+            child: SafeArea(
+              top: false,
+              minimum: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton(
+                    onPressed: _busy || _selection == null ? null : _confirm,
+                    child: const Text('Simpan ke Passport'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: _busy
+                        ? null
+                        : () {
+                            if (!_showManualPicker && selectedItem != null) {
+                              setState(() => _showManualPicker = true);
+                            } else {
+                              _pick(ImageSource.gallery);
+                            }
+                          },
+                    child: Text(
+                      !_showManualPicker && selectedItem != null
+                          ? 'Bukan Ini'
+                          : 'Ganti Foto',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
+}
+
+class _ViewfinderCorner extends StatelessWidget {
+  const _ViewfinderCorner({required this.alignment});
+
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = alignment.y < 0;
+    final left = alignment.x < 0;
+    return SizedBox(
+      width: 24,
+      height: 24,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: top
+                ? const BorderSide(color: questGold, width: 3)
+                : BorderSide.none,
+            bottom: !top
+                ? const BorderSide(color: questGold, width: 3)
+                : BorderSide.none,
+            left: left
+                ? const BorderSide(color: questGold, width: 3)
+                : BorderSide.none,
+            right: !left
+                ? const BorderSide(color: questGold, width: 3)
+                : BorderSide.none,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CaptureSideButton extends StatelessWidget {
+  const _CaptureSideButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Material(
+        color: Colors.white,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Icon(icon, color: questBrown, size: 22),
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        label,
+        style: const TextStyle(
+          color: questCream,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    ],
+  );
 }
 
 class PassportScreen extends StatefulWidget {
