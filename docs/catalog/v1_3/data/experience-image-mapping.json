@@ -1,0 +1,696 @@
+[
+  {
+    "experienceId": "real_pallubasa_serigala",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_coto_paraikatte",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_coto_nusantara",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_konro_karebosi",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_sop_saudara_irian",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_bravo_andalas",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_jalangkote_lasinrang",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_fort_rotterdam",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/fort_rotterdam/cover.webp",
+    "thumbnailAssetKey": "catalog/fort_rotterdam/thumbnail.webp",
+    "primaryImageId": "photo_real_fort_rotterdam",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_fort_rotterdam",
+      "photo_real_fort_rotterdam_commons_188874751",
+      "photo_real_fort_rotterdam_commons_188872482",
+      "photo_real_fort_rotterdam_commons_188872500",
+      "photo_real_fort_rotterdam_commons_108454129"
+    ],
+    "photoCount": 5,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_fort_rotterdam",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/fort_rotterdam/cover.webp",
+        "thumbnailAssetKey": "catalog/fort_rotterdam/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_fort_rotterdam_commons_188874751",
+        "sortOrder": 1,
+        "coverAssetKey": "catalog/fort_rotterdam/gallery/188874751/cover.webp",
+        "thumbnailAssetKey": "catalog/fort_rotterdam/gallery/188874751/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_fort_rotterdam_commons_188872482",
+        "sortOrder": 2,
+        "coverAssetKey": "catalog/fort_rotterdam/gallery/188872482/cover.webp",
+        "thumbnailAssetKey": "catalog/fort_rotterdam/gallery/188872482/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_fort_rotterdam_commons_188872500",
+        "sortOrder": 3,
+        "coverAssetKey": "catalog/fort_rotterdam/gallery/188872500/cover.webp",
+        "thumbnailAssetKey": "catalog/fort_rotterdam/gallery/188872500/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_fort_rotterdam_commons_108454129",
+        "sortOrder": 4,
+        "coverAssetKey": "catalog/fort_rotterdam/gallery/108454129/cover.webp",
+        "thumbnailAssetKey": "catalog/fort_rotterdam/gallery/108454129/thumbnail.webp"
+      }
+    ]
+  },
+  {
+    "experienceId": "real_la_galigo",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/la_galigo/cover.webp",
+    "thumbnailAssetKey": "catalog/la_galigo/thumbnail.webp",
+    "primaryImageId": "photo_real_la_galigo",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_la_galigo",
+      "photo_real_la_galigo_commons_188873293",
+      "photo_real_la_galigo_commons_193498850",
+      "photo_real_la_galigo_commons_193498851"
+    ],
+    "photoCount": 4,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_la_galigo",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/la_galigo/cover.webp",
+        "thumbnailAssetKey": "catalog/la_galigo/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_la_galigo_commons_188873293",
+        "sortOrder": 1,
+        "coverAssetKey": "catalog/la_galigo/gallery/188873293/cover.webp",
+        "thumbnailAssetKey": "catalog/la_galigo/gallery/188873293/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_la_galigo_commons_193498850",
+        "sortOrder": 2,
+        "coverAssetKey": "catalog/la_galigo/gallery/193498850/cover.webp",
+        "thumbnailAssetKey": "catalog/la_galigo/gallery/193498850/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_la_galigo_commons_193498851",
+        "sortOrder": 3,
+        "coverAssetKey": "catalog/la_galigo/gallery/193498851/cover.webp",
+        "thumbnailAssetKey": "catalog/la_galigo/gallery/193498851/thumbnail.webp"
+      }
+    ]
+  },
+  {
+    "experienceId": "real_museum_kota",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/museum_kota/cover.webp",
+    "thumbnailAssetKey": "catalog/museum_kota/thumbnail.webp",
+    "primaryImageId": "photo_real_museum_kota",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_museum_kota",
+      "photo_real_museum_kota_commons_156851894",
+      "photo_real_museum_kota_commons_156851899",
+      "photo_real_museum_kota_commons_156851912",
+      "photo_real_museum_kota_commons_156851909"
+    ],
+    "photoCount": 5,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_museum_kota",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/museum_kota/cover.webp",
+        "thumbnailAssetKey": "catalog/museum_kota/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_museum_kota_commons_156851894",
+        "sortOrder": 1,
+        "coverAssetKey": "catalog/museum_kota/gallery/156851894/cover.webp",
+        "thumbnailAssetKey": "catalog/museum_kota/gallery/156851894/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_museum_kota_commons_156851899",
+        "sortOrder": 2,
+        "coverAssetKey": "catalog/museum_kota/gallery/156851899/cover.webp",
+        "thumbnailAssetKey": "catalog/museum_kota/gallery/156851899/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_museum_kota_commons_156851912",
+        "sortOrder": 3,
+        "coverAssetKey": "catalog/museum_kota/gallery/156851912/cover.webp",
+        "thumbnailAssetKey": "catalog/museum_kota/gallery/156851912/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_museum_kota_commons_156851909",
+        "sortOrder": 4,
+        "coverAssetKey": "catalog/museum_kota/gallery/156851909/cover.webp",
+        "thumbnailAssetKey": "catalog/museum_kota/gallery/156851909/thumbnail.webp"
+      }
+    ]
+  },
+  {
+    "experienceId": "real_mandala",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/mandala/cover.webp",
+    "thumbnailAssetKey": "catalog/mandala/thumbnail.webp",
+    "primaryImageId": "photo_real_mandala",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_mandala",
+      "photo_real_mandala_commons_188873974",
+      "photo_real_mandala_commons_199757016"
+    ],
+    "photoCount": 3,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_mandala",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/mandala/cover.webp",
+        "thumbnailAssetKey": "catalog/mandala/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_mandala_commons_188873974",
+        "sortOrder": 1,
+        "coverAssetKey": "catalog/mandala/gallery/188873974/cover.webp",
+        "thumbnailAssetKey": "catalog/mandala/gallery/188873974/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_mandala_commons_199757016",
+        "sortOrder": 2,
+        "coverAssetKey": "catalog/mandala/gallery/199757016/cover.webp",
+        "thumbnailAssetKey": "catalog/mandala/gallery/199757016/thumbnail.webp"
+      }
+    ]
+  },
+  {
+    "experienceId": "real_makam_tallo",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/makam_tallo/cover.webp",
+    "thumbnailAssetKey": "catalog/makam_tallo/thumbnail.webp",
+    "primaryImageId": "photo_real_makam_tallo",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_makam_tallo",
+      "photo_real_makam_tallo_commons_199779522",
+      "photo_real_makam_tallo_commons_199779517",
+      "photo_real_makam_tallo_commons_199779540",
+      "photo_real_makam_tallo_commons_199779529"
+    ],
+    "photoCount": 5,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_makam_tallo",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/makam_tallo/cover.webp",
+        "thumbnailAssetKey": "catalog/makam_tallo/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_makam_tallo_commons_199779522",
+        "sortOrder": 1,
+        "coverAssetKey": "catalog/makam_tallo/gallery/199779522/cover.webp",
+        "thumbnailAssetKey": "catalog/makam_tallo/gallery/199779522/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_makam_tallo_commons_199779517",
+        "sortOrder": 2,
+        "coverAssetKey": "catalog/makam_tallo/gallery/199779517/cover.webp",
+        "thumbnailAssetKey": "catalog/makam_tallo/gallery/199779517/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_makam_tallo_commons_199779540",
+        "sortOrder": 3,
+        "coverAssetKey": "catalog/makam_tallo/gallery/199779540/cover.webp",
+        "thumbnailAssetKey": "catalog/makam_tallo/gallery/199779540/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_makam_tallo_commons_199779529",
+        "sortOrder": 4,
+        "coverAssetKey": "catalog/makam_tallo/gallery/199779529/cover.webp",
+        "thumbnailAssetKey": "catalog/makam_tallo/gallery/199779529/thumbnail.webp"
+      }
+    ]
+  },
+  {
+    "experienceId": "real_cahaya",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_kota_daeng",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_losari_oleh",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_rejeki",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_serba_ole",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_somba_opu",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_makassar_handicraft",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_keradjinan",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_unggul",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_losari",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/losari/cover.webp",
+    "thumbnailAssetKey": "catalog/losari/thumbnail.webp",
+    "primaryImageId": "photo_real_losari",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_losari",
+      "photo_real_losari_commons_89646998",
+      "photo_real_losari_commons_61625792",
+      "photo_real_losari_commons_78635806",
+      "photo_real_losari_commons_190752146"
+    ],
+    "photoCount": 5,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_losari",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/losari/cover.webp",
+        "thumbnailAssetKey": "catalog/losari/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_losari_commons_89646998",
+        "sortOrder": 1,
+        "coverAssetKey": "catalog/losari/gallery/89646998/cover.webp",
+        "thumbnailAssetKey": "catalog/losari/gallery/89646998/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_losari_commons_61625792",
+        "sortOrder": 2,
+        "coverAssetKey": "catalog/losari/gallery/61625792/cover.webp",
+        "thumbnailAssetKey": "catalog/losari/gallery/61625792/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_losari_commons_78635806",
+        "sortOrder": 3,
+        "coverAssetKey": "catalog/losari/gallery/78635806/cover.webp",
+        "thumbnailAssetKey": "catalog/losari/gallery/78635806/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_losari_commons_190752146",
+        "sortOrder": 4,
+        "coverAssetKey": "catalog/losari/gallery/190752146/cover.webp",
+        "thumbnailAssetKey": "catalog/losari/gallery/190752146/thumbnail.webp"
+      }
+    ]
+  },
+  {
+    "experienceId": "real_samalona",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/samalona/cover.webp",
+    "thumbnailAssetKey": "catalog/samalona/thumbnail.webp",
+    "primaryImageId": "photo_real_samalona",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_samalona",
+      "photo_real_samalona_commons_85005450",
+      "photo_real_samalona_commons_200360187",
+      "photo_real_samalona_commons_76229524"
+    ],
+    "photoCount": 4,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_samalona",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/samalona/cover.webp",
+        "thumbnailAssetKey": "catalog/samalona/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_samalona_commons_85005450",
+        "sortOrder": 1,
+        "coverAssetKey": "catalog/samalona/gallery/85005450/cover.webp",
+        "thumbnailAssetKey": "catalog/samalona/gallery/85005450/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_samalona_commons_200360187",
+        "sortOrder": 2,
+        "coverAssetKey": "catalog/samalona/gallery/200360187/cover.webp",
+        "thumbnailAssetKey": "catalog/samalona/gallery/200360187/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_samalona_commons_76229524",
+        "sortOrder": 3,
+        "coverAssetKey": "catalog/samalona/gallery/76229524/cover.webp",
+        "thumbnailAssetKey": "catalog/samalona/gallery/76229524/thumbnail.webp"
+      }
+    ]
+  },
+  {
+    "experienceId": "real_lae_lae",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_akkarena",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/akkarena/cover.webp",
+    "thumbnailAssetKey": "catalog/akkarena/thumbnail.webp",
+    "primaryImageId": "photo_real_akkarena",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_akkarena"
+    ],
+    "photoCount": 1,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_akkarena",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/akkarena/cover.webp",
+        "thumbnailAssetKey": "catalog/akkarena/thumbnail.webp"
+      }
+    ]
+  },
+  {
+    "experienceId": "real_tanjung_bayang",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_kodingareng",
+    "provider": "FALLBACK",
+    "coverAssetKey": null,
+    "thumbnailAssetKey": null,
+    "primaryImageId": null,
+    "placesLookupEligible": true,
+    "galleryImageIds": [],
+    "photoCount": 0,
+    "galleryAssets": []
+  },
+  {
+    "experienceId": "real_paotere",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/paotere/cover.webp",
+    "thumbnailAssetKey": "catalog/paotere/thumbnail.webp",
+    "primaryImageId": "photo_real_paotere",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_paotere",
+      "photo_real_paotere_commons_198728860",
+      "photo_real_paotere_commons_198728868",
+      "photo_real_paotere_commons_198730240"
+    ],
+    "photoCount": 4,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_paotere",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/paotere/cover.webp",
+        "thumbnailAssetKey": "catalog/paotere/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_paotere_commons_198728860",
+        "sortOrder": 1,
+        "coverAssetKey": "catalog/paotere/gallery/198728860/cover.webp",
+        "thumbnailAssetKey": "catalog/paotere/gallery/198728860/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_paotere_commons_198728868",
+        "sortOrder": 2,
+        "coverAssetKey": "catalog/paotere/gallery/198728868/cover.webp",
+        "thumbnailAssetKey": "catalog/paotere/gallery/198728868/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_paotere_commons_198730240",
+        "sortOrder": 3,
+        "coverAssetKey": "catalog/paotere/gallery/198730240/cover.webp",
+        "thumbnailAssetKey": "catalog/paotere/gallery/198730240/thumbnail.webp"
+      }
+    ]
+  },
+  {
+    "experienceId": "real_taman_macan",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/taman_macan/cover.webp",
+    "thumbnailAssetKey": "catalog/taman_macan/thumbnail.webp",
+    "primaryImageId": "photo_real_taman_macan",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_taman_macan",
+      "photo_real_taman_macan_commons_195127571"
+    ],
+    "photoCount": 2,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_taman_macan",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/taman_macan/cover.webp",
+        "thumbnailAssetKey": "catalog/taman_macan/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_taman_macan_commons_195127571",
+        "sortOrder": 1,
+        "coverAssetKey": "catalog/taman_macan/gallery/195127571/cover.webp",
+        "thumbnailAssetKey": "catalog/taman_macan/gallery/195127571/thumbnail.webp"
+      }
+    ]
+  },
+  {
+    "experienceId": "real_masjid_99",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/masjid_99/cover.webp",
+    "thumbnailAssetKey": "catalog/masjid_99/thumbnail.webp",
+    "primaryImageId": "photo_real_masjid_99",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_masjid_99",
+      "photo_real_masjid_99_commons_188601600",
+      "photo_real_masjid_99_commons_163003248",
+      "photo_real_masjid_99_commons_188872494",
+      "photo_real_masjid_99_commons_181544404"
+    ],
+    "photoCount": 5,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_masjid_99",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/masjid_99/cover.webp",
+        "thumbnailAssetKey": "catalog/masjid_99/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_masjid_99_commons_188601600",
+        "sortOrder": 1,
+        "coverAssetKey": "catalog/masjid_99/gallery/188601600/cover.webp",
+        "thumbnailAssetKey": "catalog/masjid_99/gallery/188601600/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_masjid_99_commons_163003248",
+        "sortOrder": 2,
+        "coverAssetKey": "catalog/masjid_99/gallery/163003248/cover.webp",
+        "thumbnailAssetKey": "catalog/masjid_99/gallery/163003248/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_masjid_99_commons_188872494",
+        "sortOrder": 3,
+        "coverAssetKey": "catalog/masjid_99/gallery/188872494/cover.webp",
+        "thumbnailAssetKey": "catalog/masjid_99/gallery/188872494/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_masjid_99_commons_181544404",
+        "sortOrder": 4,
+        "coverAssetKey": "catalog/masjid_99/gallery/181544404/cover.webp",
+        "thumbnailAssetKey": "catalog/masjid_99/gallery/181544404/thumbnail.webp"
+      }
+    ]
+  },
+  {
+    "experienceId": "real_masjid_raya",
+    "provider": "WIKIMEDIA_COMMONS",
+    "coverAssetKey": "catalog/masjid_raya/cover.webp",
+    "thumbnailAssetKey": "catalog/masjid_raya/thumbnail.webp",
+    "primaryImageId": "photo_real_masjid_raya",
+    "placesLookupEligible": false,
+    "galleryImageIds": [
+      "photo_real_masjid_raya",
+      "photo_real_masjid_raya_commons_4438766",
+      "photo_real_masjid_raya_commons_188873060",
+      "photo_real_masjid_raya_commons_116027606"
+    ],
+    "photoCount": 4,
+    "galleryAssets": [
+      {
+        "imageId": "photo_real_masjid_raya",
+        "sortOrder": 0,
+        "coverAssetKey": "catalog/masjid_raya/cover.webp",
+        "thumbnailAssetKey": "catalog/masjid_raya/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_masjid_raya_commons_4438766",
+        "sortOrder": 1,
+        "coverAssetKey": "catalog/masjid_raya/gallery/4438766/cover.webp",
+        "thumbnailAssetKey": "catalog/masjid_raya/gallery/4438766/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_masjid_raya_commons_188873060",
+        "sortOrder": 2,
+        "coverAssetKey": "catalog/masjid_raya/gallery/188873060/cover.webp",
+        "thumbnailAssetKey": "catalog/masjid_raya/gallery/188873060/thumbnail.webp"
+      },
+      {
+        "imageId": "photo_real_masjid_raya_commons_116027606",
+        "sortOrder": 3,
+        "coverAssetKey": "catalog/masjid_raya/gallery/116027606/cover.webp",
+        "thumbnailAssetKey": "catalog/masjid_raya/gallery/116027606/thumbnail.webp"
+      }
+    ]
+  }
+]

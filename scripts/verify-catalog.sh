@@ -34,6 +34,16 @@ export BETTER_AUTH_SECRET=01234567890123456789012345678901 BETTER_AUTH_URL="http
 node apps/server/dist/index.mjs >$scratch/api.log 2>&1 & api_pid=$!
 for i in $(seq 1 30); do if curl -fsS "http://127.0.0.1:$api_port/health" >/dev/null 2>&1; then break; fi; sleep 1; done
 curl -fsS "http://127.0.0.1:$api_port/api/v1/experiences?limit=50" > $scratch/catalog.json
+first_real_id=$(python3 -c 'import json,sys; print(next(x["id"] for x in json.load(open(sys.argv[1]))["items"] if not x["isDemo"]))' "$scratch/catalog.json")
+curl -fsS -D "$scratch/places.headers" "http://127.0.0.1:$api_port/api/v1/experiences/$first_real_id/place-photos" > "$scratch/places.json"
+python3 - "$scratch" <<'PY3'
+import json, sys
+from pathlib import Path
+scratch = Path(sys.argv[1])
+assert json.loads((scratch / 'places.json').read_text()) == {'items': []}
+assert 'no-store' in (scratch / 'places.headers').read_text().lower()
+print('Places: unverified listing returns no photos with no-store')
+PY3
 curl -fsS -H 'Content-Type: application/json' -d '{"location":{"latitude":-5.15683,"longitude":119.43638}}' "http://127.0.0.1:$api_port/api/v1/discovery" > $scratch/discovery.json
 curl -fsS "http://127.0.0.1:$api_port/api/v1/rewards" > $scratch/rewards.json
 python3 - "$scratch" <<'PY2'

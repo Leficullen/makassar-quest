@@ -11,6 +11,7 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import 'api.dart';
 import 'components.dart';
+import 'catalog_images.dart';
 import 'maps_loader.dart';
 import 'map_labels.dart';
 import 'navigation_route.dart';
@@ -102,7 +103,11 @@ class ExperienceCard extends StatelessWidget {
                       padding: EdgeInsets.all(7),
                       child: QuestArt('coto-card'),
                     )
-                  : _CategoryIcon(category: item.category),
+                  : CatalogImages(
+                      id: item.id,
+                      compact: true,
+                      fallback: ExperienceCategoryIcon(category: item.category),
+                    ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -134,8 +139,8 @@ class ExperienceCard extends StatelessWidget {
   );
 }
 
-class _CategoryIcon extends StatelessWidget {
-  const _CategoryIcon({required this.category});
+class ExperienceCategoryIcon extends StatelessWidget {
+  const ExperienceCategoryIcon({super.key, required this.category});
   final String category;
 
   @override
@@ -841,7 +846,9 @@ class _CatalogMapState extends State<_CatalogMap> {
                             color: questCream,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: _CategoryIcon(category: selected.category),
+                          child: ExperienceCategoryIcon(
+                            category: selected.category,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(

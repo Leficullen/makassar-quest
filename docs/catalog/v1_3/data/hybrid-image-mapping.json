@@ -1,0 +1,851 @@
+[
+  {
+    "experienceId": "real_pallubasa_serigala",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "pallubasa",
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [
+      "fallback_commons_198479267",
+      "fallback_commons_31360783"
+    ],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": "Ilustrasi hidangan pallubasa (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ICON",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_coto_paraikatte",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "coto",
+    "fallbackImageIds": [
+      "fallback_commons_198479133",
+      "fallback_commons_31360754"
+    ],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 2,
+    "fallbackLabel": "Ilustrasi hidangan coto Makassar (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_coto_nusantara",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "coto",
+    "fallbackImageIds": [
+      "fallback_commons_198479133",
+      "fallback_commons_31360754"
+    ],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 2,
+    "fallbackLabel": "Ilustrasi hidangan coto Makassar (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_konro_karebosi",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "konro",
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [
+      "fallback_commons_85893951",
+      "fallback_commons_65225786"
+    ],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": "Ilustrasi hidangan konro bakar (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ICON",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_sop_saudara_irian",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "sop_saudara",
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [
+      "fallback_commons_48599527",
+      "fallback_commons_31360786"
+    ],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": "Ilustrasi hidangan sop saudara (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ICON",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_bravo_andalas",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "pisang_ijo",
+    "fallbackImageIds": [
+      "fallback_commons_198479813",
+      "fallback_commons_74801226"
+    ],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 2,
+    "fallbackLabel": "Ilustrasi es pisang ijo (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_jalangkote_lasinrang",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "jalangkote",
+    "fallbackImageIds": [
+      "fallback_commons_98927449"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_73232951",
+      "fallback_commons_89128573"
+    ],
+    "fallbackPhotoCount": 1,
+    "fallbackLabel": "Ilustrasi jalangkote (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_fort_rotterdam",
+    "exactPhotoCount": 5,
+    "exactImageIds": [
+      "photo_real_fort_rotterdam",
+      "photo_real_fort_rotterdam_commons_188874751",
+      "photo_real_fort_rotterdam_commons_188872482",
+      "photo_real_fort_rotterdam_commons_188872500",
+      "photo_real_fort_rotterdam_commons_108454129"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_la_galigo",
+    "exactPhotoCount": 4,
+    "exactImageIds": [
+      "photo_real_la_galigo",
+      "photo_real_la_galigo_commons_188873293",
+      "photo_real_la_galigo_commons_193498850",
+      "photo_real_la_galigo_commons_193498851"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_museum_kota",
+    "exactPhotoCount": 5,
+    "exactImageIds": [
+      "photo_real_museum_kota",
+      "photo_real_museum_kota_commons_156851894",
+      "photo_real_museum_kota_commons_156851899",
+      "photo_real_museum_kota_commons_156851912",
+      "photo_real_museum_kota_commons_156851909"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_mandala",
+    "exactPhotoCount": 3,
+    "exactImageIds": [
+      "photo_real_mandala",
+      "photo_real_mandala_commons_188873974",
+      "photo_real_mandala_commons_199757016"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_makam_tallo",
+    "exactPhotoCount": 5,
+    "exactImageIds": [
+      "photo_real_makam_tallo",
+      "photo_real_makam_tallo_commons_199779522",
+      "photo_real_makam_tallo_commons_199779517",
+      "photo_real_makam_tallo_commons_199779540",
+      "photo_real_makam_tallo_commons_199779529"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_cahaya",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "regional_souvenirs",
+    "fallbackImageIds": [
+      "fallback_commons_89128568",
+      "fallback_commons_89128570",
+      "fallback_commons_198518250"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_144046160"
+    ],
+    "fallbackPhotoCount": 3,
+    "fallbackLabel": "Ilustrasi kuliner dan buah tangan khas Sulawesi Selatan (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_kota_daeng",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "regional_souvenirs",
+    "fallbackImageIds": [
+      "fallback_commons_89128568",
+      "fallback_commons_89128570",
+      "fallback_commons_198518250"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_144046160"
+    ],
+    "fallbackPhotoCount": 3,
+    "fallbackLabel": "Ilustrasi kuliner dan buah tangan khas Sulawesi Selatan (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_losari_oleh",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "regional_souvenirs",
+    "fallbackImageIds": [
+      "fallback_commons_89128568",
+      "fallback_commons_89128570",
+      "fallback_commons_198518250"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_144046160"
+    ],
+    "fallbackPhotoCount": 3,
+    "fallbackLabel": "Ilustrasi kuliner dan buah tangan khas Sulawesi Selatan (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_rejeki",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "regional_souvenirs",
+    "fallbackImageIds": [
+      "fallback_commons_89128568",
+      "fallback_commons_89128570",
+      "fallback_commons_198518250"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_144046160"
+    ],
+    "fallbackPhotoCount": 3,
+    "fallbackLabel": "Ilustrasi kuliner dan buah tangan khas Sulawesi Selatan (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_serba_ole",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "regional_souvenirs",
+    "fallbackImageIds": [
+      "fallback_commons_89128568",
+      "fallback_commons_89128570",
+      "fallback_commons_198518250"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_144046160"
+    ],
+    "fallbackPhotoCount": 3,
+    "fallbackLabel": "Ilustrasi kuliner dan buah tangan khas Sulawesi Selatan (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_somba_opu",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "regional_crafts",
+    "fallbackImageIds": [
+      "fallback_commons_73951847"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_131339853",
+      "fallback_commons_188873121",
+      "fallback_commons_157817603"
+    ],
+    "fallbackPhotoCount": 1,
+    "fallbackLabel": "Ilustrasi kerajinan dan budaya Sulawesi Selatan (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_makassar_handicraft",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "regional_crafts",
+    "fallbackImageIds": [
+      "fallback_commons_73951847"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_131339853",
+      "fallback_commons_188873121",
+      "fallback_commons_157817603"
+    ],
+    "fallbackPhotoCount": 1,
+    "fallbackLabel": "Ilustrasi kerajinan dan budaya Sulawesi Selatan (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_keradjinan",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "regional_crafts",
+    "fallbackImageIds": [
+      "fallback_commons_73951847"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_131339853",
+      "fallback_commons_188873121",
+      "fallback_commons_157817603"
+    ],
+    "fallbackPhotoCount": 1,
+    "fallbackLabel": "Ilustrasi kerajinan dan budaya Sulawesi Selatan (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_unggul",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": "regional_crafts",
+    "fallbackImageIds": [
+      "fallback_commons_73951847"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_131339853",
+      "fallback_commons_188873121",
+      "fallback_commons_157817603"
+    ],
+    "fallbackPhotoCount": 1,
+    "fallbackLabel": "Ilustrasi kerajinan dan budaya Sulawesi Selatan (bukan foto merchant)",
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ILLUSTRATION",
+    "merchantPartnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_losari",
+    "exactPhotoCount": 5,
+    "exactImageIds": [
+      "photo_real_losari",
+      "photo_real_losari_commons_89646998",
+      "photo_real_losari_commons_61625792",
+      "photo_real_losari_commons_78635806",
+      "photo_real_losari_commons_190752146"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_samalona",
+    "exactPhotoCount": 4,
+    "exactImageIds": [
+      "photo_real_samalona",
+      "photo_real_samalona_commons_85005450",
+      "photo_real_samalona_commons_200360187",
+      "photo_real_samalona_commons_76229524"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_lae_lae",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ICON",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_akkarena",
+    "exactPhotoCount": 1,
+    "exactImageIds": [
+      "photo_real_akkarena"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_tanjung_bayang",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ICON",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_kodingareng",
+    "exactPhotoCount": 0,
+    "exactImageIds": [],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": true,
+    "placeId": null,
+    "placeMatchStatus": "NEEDS_BRANCH_AND_PHOTO_VERIFICATION",
+    "dynamicPhotoTarget": 3,
+    "dynamicPhotoLimit": 5,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "CATEGORY_ICON",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_paotere",
+    "exactPhotoCount": 4,
+    "exactImageIds": [
+      "photo_real_paotere",
+      "photo_real_paotere_commons_198728860",
+      "photo_real_paotere_commons_198728868",
+      "photo_real_paotere_commons_198730240"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_taman_macan",
+    "exactPhotoCount": 2,
+    "exactImageIds": [
+      "photo_real_taman_macan",
+      "photo_real_taman_macan_commons_195127571"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_masjid_99",
+    "exactPhotoCount": 5,
+    "exactImageIds": [
+      "photo_real_masjid_99",
+      "photo_real_masjid_99_commons_188601600",
+      "photo_real_masjid_99_commons_163003248",
+      "photo_real_masjid_99_commons_188872494",
+      "photo_real_masjid_99_commons_181544404"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  },
+  {
+    "experienceId": "real_masjid_raya",
+    "exactPhotoCount": 4,
+    "exactImageIds": [
+      "photo_real_masjid_raya",
+      "photo_real_masjid_raya_commons_4438766",
+      "photo_real_masjid_raya_commons_188873060",
+      "photo_real_masjid_raya_commons_116027606"
+    ],
+    "fallbackPool": null,
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [],
+    "fallbackPhotoCount": 0,
+    "fallbackLabel": null,
+    "placesLookupEligible": false,
+    "placeId": null,
+    "placeMatchStatus": "NOT_REQUESTED",
+    "dynamicPhotoTarget": 0,
+    "dynamicPhotoLimit": 0,
+    "displayPriority": [
+      "EXACT_LOCAL",
+      "GOOGLE_PLACES_VERIFIED_LIVE",
+      "CATEGORY_ILLUSTRATION",
+      "CATEGORY_ICON"
+    ],
+    "offlineProvider": "EXACT_LOCAL",
+    "merchantPartnershipStatus": "NOT_APPLICABLE"
+  }
+]
