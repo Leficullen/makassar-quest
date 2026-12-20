@@ -267,17 +267,104 @@ class _QuestShellState extends State<QuestShell> {
         continueExploring: () => setState(() => _tab = 0),
       ),
     ];
+    final displayName = user?.displayName ?? 'Penjelajah';
+    final initials = displayName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .map((part) => part[0].toUpperCase())
+        .join();
     return Scaffold(
       appBar: _tab == 1
           ? null
+          : _tab == 0
+          ? AppBar(
+              toolbarHeight: 68,
+              titleSpacing: 16,
+              title: Row(
+                children: [
+                  Tooltip(
+                    message: 'Profil',
+                    child: InkWell(
+                      onTap: _showProfile,
+                      customBorder: const CircleBorder(),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          color: questMaroon,
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          initials.isEmpty ? 'P' : initials,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontFamily: 'Poppins',
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Halo, $displayName!',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16.5,
+                            fontWeight: FontWeight.w700,
+                            color: questBrown,
+                          ),
+                        ),
+                        const Text(
+                          'Makassar · Sulawesi Selatan',
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: questMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Material(
+                    color: Colors.white,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: questBorder),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: IconButton(
+                      onPressed: _preferences,
+                      tooltip: 'Preferensi',
+                      icon: const Icon(
+                        Icons.tune_rounded,
+                        size: 20,
+                        color: questBrown,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            )
           : AppBar(
               title: Text(
-                [
-                  'Halo, ${user?.displayName ?? 'Penjelajah'}!',
-                  'Explore',
-                  'Paspor',
-                  'Reward lokal',
-                ][_tab],
+                ['Home', 'Explore', 'Paspor', 'Reward lokal'][_tab],
               ),
               actions: [
                 IconButton(
