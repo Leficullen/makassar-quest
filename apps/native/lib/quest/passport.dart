@@ -9,6 +9,8 @@ import 'package:image_picker/image_picker.dart';
 import 'api.dart';
 import 'catalog.dart';
 import 'components.dart';
+import 'live_camera_stub.dart'
+    if (dart.library.js_interop) 'live_camera_web.dart';
 
 class CaptureScreen extends StatefulWidget {
   const CaptureScreen({super.key, required this.api, this.experience});
@@ -21,7 +23,12 @@ class CaptureScreen extends StatefulWidget {
 
 class _CaptureScreenState extends State<CaptureScreen> {
   final _picker = ImagePicker();
-  XFile? _photo;
+  late final LiveCameraController? _camera = LiveCameraController.supported
+      ? LiveCameraController()
+      : null;
+  bool _cameraReady = false;
+  bool _cameraStarting = false;
+  String? _photoName;
   Uint8List? _preview;
   Json? _recognition;
   List<Experience> _catalog = [];
@@ -35,13 +42,74 @@ class _CaptureScreenState extends State<CaptureScreen> {
   void initState() {
     super.initState();
     _restorePhoto();
+    if (_camera != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _preview == null) _startLiveCamera();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _camera?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _startLiveCamera() async {
+    final camera = _camera;
+    if (camera == null || _cameraStarting) return;
+    setState(() {
+      _cameraStarting = true;
+      _error = null;
+    });
+    final ok = await camera.start();
+    if (!mounted) return;
+    setState(() {
+      _cameraStarting = false;
+      _cameraReady = ok;
+    });
+  }
+
+  Future<void> _captureLiveFrame() async {
+    final camera = _camera;
+    if (camera == null || !_cameraReady || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final bytes = await camera.capture();
+      if (!mounted) return;
+      if (bytes == null || bytes.isEmpty) {
+        setState(
+          () => _error = 'Gagal mengambil gambar dari kamera. Coba lagi.',
+        );
+        return;
+      }
+      if (bytes.length > 5 * 1024 * 1024) {
+        setState(() => _error = 'Ukuran foto maksimal 5 MB.');
+        return;
+      }
+      camera.stop();
+      setState(() {
+        _cameraReady = false;
+        _photoName = 'capture.jpg';
+        _preview = bytes;
+        _recognition = null;
+        _selection = null;
+        _showManualPicker = false;
+        _consent = false;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _restorePhoto() async {
     if (kIsWeb) return;
     try {
       final response = await _picker.retrieveLostData();
-      if (mounted && _photo == null && response.files?.isNotEmpty == true) {
+      if (mounted && _preview == null && response.files?.isNotEmpty == true) {
         await _setPhoto(response.files!.first);
       }
     } on Exception {
@@ -92,19 +160,22 @@ class _CaptureScreenState extends State<CaptureScreen> {
     }
     final bytes = await photo.readAsBytes();
     if (!mounted) return;
+    _camera?.stop();
     setState(() {
-      _photo = photo;
+      _cameraReady = false;
+      _photoName = photo.name;
       _preview = bytes;
       _recognition = null;
       _selection = null;
+      _showManualPicker = false;
       _consent = false;
     });
   }
 
   Future<void> _upload() async {
-    final photo = _photo;
+    final photoName = _photoName;
     final bytes = _preview;
-    if (photo == null || bytes == null || !_consent) return;
+    if (photoName == null || bytes == null || !_consent) return;
     setState(() {
       _busy = true;
       _uploading = true;
@@ -115,7 +186,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
         await widget.api.get('experiences', {'limit': '50'}),
       ).map(Experience.new).toList();
       final result = await widget.api.recognize(
-        filename: photo.name,
+        filename: photoName,
         bytes: bytes,
       );
       final candidates = (result['candidateIds'] as List).cast<String>();
@@ -170,15 +241,22 @@ class _CaptureScreenState extends State<CaptureScreen> {
 
   bool _showManualPicker = false;
 
-  void _discardPhoto() => setState(() {
-    _photo = null;
-    _preview = null;
-    _recognition = null;
-    _selection = null;
-    _showManualPicker = false;
-    _consent = false;
-    _error = null;
-  });
+  void _discardPhoto() {
+    setState(() {
+      _photoName = null;
+      _preview = null;
+      _recognition = null;
+      _selection = null;
+      _showManualPicker = false;
+      _consent = false;
+      _error = null;
+    });
+    if (_camera != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _preview == null) _startLiveCamera();
+      });
+    }
+  }
 
   void _showCaptureHelp() {
     showModalBottomSheet<void>(
@@ -283,53 +361,138 @@ class _CaptureScreenState extends State<CaptureScreen> {
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xff5b3723),
+                  color: const Color(0xff3a2315),
                   borderRadius: BorderRadius.circular(26),
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.2),
                   ),
                 ),
+                clipBehavior: Clip.antiAlias,
                 child: Stack(
                   children: [
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const QuestArt(
-                              'camera-permission',
-                              height: 150,
-                              width: 160,
+                    if (_camera != null)
+                      Positioned.fill(child: _camera.buildPreview()),
+                    if (!_cameraReady)
+                      Positioned.fill(
+                        child: ColoredBox(
+                          color: const Color(0xff5b3723),
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (_cameraStarting) ...[
+                                    const CircularProgressIndicator(
+                                      color: questGold,
+                                    ),
+                                    const SizedBox(height: 16),
+                                    const Text(
+                                      'Menghubungkan kamera…',
+                                      style: TextStyle(
+                                        color: questCream,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ] else ...[
+                                    Container(
+                                      width: 72,
+                                      height: 72,
+                                      decoration: BoxDecoration(
+                                        color: questGold.withValues(
+                                          alpha: 0.18,
+                                        ),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: questGold.withValues(
+                                            alpha: 0.65,
+                                          ),
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: const Icon(
+                                        Icons.photo_camera_outlined,
+                                        color: questGold,
+                                        size: 34,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      widget.experience != null
+                                          ? 'Potret ${widget.experience!.name}'
+                                          : 'Siap menangkap momen Makassar?',
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontFamily: 'Poppins',
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    if (_camera != null) ...[
+                                      const SizedBox(height: 10),
+                                      OutlinedButton.icon(
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor: questGold,
+                                          side: const BorderSide(
+                                            color: questGold,
+                                          ),
+                                        ),
+                                        onPressed: _startLiveCamera,
+                                        icon: const Icon(
+                                          Icons.videocam_outlined,
+                                          size: 18,
+                                        ),
+                                        label: const Text('Aktifkan Kamera'),
+                                      ),
+                                    ],
+                                  ],
+                                  if (_error != null) ...[
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      _error!,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        color: questGold,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ),
-                            const SizedBox(height: 14),
-                            Text(
-                              widget.experience != null
-                                  ? 'Potret ${widget.experience!.name}'
-                                  : 'Siap menangkap momen Makassar?',
-                              textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                    if (_cameraReady && widget.experience != null)
+                      Positioned(
+                        left: 16,
+                        right: 16,
+                        bottom: 18,
+                        child: Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.56),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              'Potret ${widget.experience!.name}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontFamily: 'Poppins',
                                 color: Colors.white,
-                                fontSize: 16,
+                                fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            if (_error != null) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                _error!,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: questGold,
-                                  fontSize: 12.5,
-                                ),
-                              ),
-                            ],
-                          ],
+                          ),
                         ),
                       ),
-                    ),
                     for (final alignment in const [
                       Alignment.topLeft,
                       Alignment.topRight,
@@ -363,7 +526,11 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   onTap: _busy ? null : () => _pick(ImageSource.gallery),
                 ),
                 GestureDetector(
-                  onTap: _busy ? null : () => _pick(ImageSource.camera),
+                  onTap: _busy
+                      ? null
+                      : _cameraReady
+                      ? _captureLiveFrame
+                      : () => _pick(ImageSource.camera),
                   child: Container(
                     width: 74,
                     height: 74,
@@ -530,7 +697,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_photo == null) return _captureEntry();
+    if (_preview == null) return _captureEntry();
     if (!_uploading && _recognition == null) return _previewScreen();
     if (_uploading) {
       return Scaffold(
