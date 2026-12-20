@@ -31,7 +31,7 @@ async function discovery(req: Request, res: Response, user: ActiveUser | null) {
     user && !preferences ? readPreferences(user.id) : emptyPreferences,
     user ? prisma.memory.findMany({ where: { userId: user.id }, distinct: ["experienceId"], select: { experienceId: true } }) : [],
     user ? prisma.verifiedVisit.findMany({ where: { userId: user.id }, select: { experienceId: true } }) : [],
-    env.DEMO_MODE && (env.NODE_ENV !== "production" || process.env.DEPLOYMENT_ENVIRONMENT === "staging") ? prisma.campaignRequirement.findMany({
+    env.DEMO_MODE ? prisma.campaignRequirement.findMany({
       where: { campaign: {
         active: true, isDemo: true, quotaRemaining: { gt: 0 },
         startsAt: { lte: now }, endsAt: { gt: now }, merchant: { active: true, isDemo: true },
