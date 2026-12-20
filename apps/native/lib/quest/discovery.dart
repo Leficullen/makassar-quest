@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -84,24 +86,50 @@ class DiscoveryScreen extends StatefulWidget {
   State<DiscoveryScreen> createState() => _DiscoveryScreenState();
 }
 
+class _QoqoTurn {
+  _QoqoTurn({required this.id, required this.prompt});
+
+  final int id;
+  final String prompt;
+  Json? data;
+  String? error;
+  bool loading = true;
+  int altOffset = 0;
+  bool typed = false;
+}
+
 class _DiscoveryScreenState extends State<DiscoveryScreen> {
   final _prompt = TextEditingController();
+  final _chatScroll = ScrollController();
+  final List<_QoqoTurn> _turns = [];
+  int _turnSeq = 0;
   late String? _submitted = widget.initialPrompt?.trim().isNotEmpty == true
       ? widget.initialPrompt!.trim()
       : null;
   late Json? _location = widget.initialLocation;
   bool _locating = false;
   int _selectedNext = 0;
-  int _altOffset = 0;
   late Future<Json> _data = _load();
 
-  Future<Json> _load() => widget.api.send(
+  @override
+  void initState() {
+    super.initState();
+    if (widget.ask && _submitted != null) {
+      final firstPrompt = _submitted!;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _sendChatTurn(firstPrompt);
+      });
+    }
+  }
+
+  Future<Json> _load([String? promptOverride]) => widget.api.send(
     'POST',
     widget.next ? 'discovery/next' : 'discovery',
     body: {
       if (widget.guestPreferences != null)
         'preferences': widget.guestPreferences,
-      if (_submitted != null) 'prompt': _submitted,
+      if ((promptOverride ?? _submitted) != null)
+        'prompt': promptOverride ?? _submitted,
       if (_location != null) 'location': _location,
     },
   );
@@ -115,25 +143,94 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
   @override
   void dispose() {
     _prompt.dispose();
+    _chatScroll.dispose();
     super.dispose();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_chatScroll.hasClients) return;
+      _chatScroll.animateTo(
+        _chatScroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+      );
+    });
   }
 
   void _refresh() => setState(() {
     _selectedNext = 0;
-    _altOffset = 0;
     _data = _load();
   });
+
+  Future<void> _sendChatTurn(String text) async {
+    final turn = _QoqoTurn(id: ++_turnSeq, prompt: text);
+    setState(() {
+      _submitted = text;
+      _turns.add(turn);
+    });
+    _scrollToBottom();
+    try {
+      final result = await _load(text);
+      if (!mounted) return;
+      setState(() {
+        turn.data = result;
+        turn.loading = false;
+      });
+      _scrollToBottom();
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        turn.error = failureText(error);
+        turn.loading = false;
+        turn.typed = true;
+      });
+      _scrollToBottom();
+    }
+  }
+
+  Future<void> _retryTurn(_QoqoTurn turn) async {
+    setState(() {
+      turn.loading = true;
+      turn.error = null;
+      turn.data = null;
+      turn.typed = false;
+      turn.altOffset = 0;
+    });
+    _scrollToBottom();
+    try {
+      final result = await _load(turn.prompt);
+      if (!mounted) return;
+      setState(() {
+        turn.data = result;
+        turn.loading = false;
+      });
+      _scrollToBottom();
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        turn.error = failureText(error);
+        turn.loading = false;
+        turn.typed = true;
+      });
+      _scrollToBottom();
+    }
+  }
 
   void _submit([String? preset]) {
     FocusScope.of(context).unfocus();
     final text = (preset ?? _prompt.text).trim();
     if (text.isEmpty) return;
+    if (widget.ask && _turns.any((t) => t.loading)) return;
     _prompt.clear();
-    setState(() {
-      _submitted = text;
-      _altOffset = 0;
-      _data = _load();
-    });
+    if (widget.ask) {
+      _sendChatTurn(text);
+    } else {
+      setState(() {
+        _submitted = text;
+        _data = _load();
+      });
+    }
   }
 
   Future<void> _useLocation() async {
@@ -319,323 +416,391 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     );
   }
 
-  Widget _buildAskScreen(BuildContext context) => Column(
-    children: [
-      Expanded(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            if (_submitted == null) return;
-            _refresh();
-            await _data.catchError((Object _) => <String, dynamic>{});
-          },
+  Widget _buildAskScreen(BuildContext context) {
+    final busy = _turns.any((turn) => turn.loading);
+    return Column(
+      children: [
+        Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            physics: const AlwaysScrollableScrollPhysics(),
+            controller: _chatScroll,
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
             children: [
-              if (_submitted == null)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const QuestArt('qoqo', width: 58, height: 66),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: QuestCard(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Text(
-                              'Qoqo',
-                              style: TextStyle(
-                                color: questMaroon,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              'Hai! Lagi cari kuliner, oleh-oleh, atau wisata sejarah di Makassar? Ceritain aja waktumu atau keinginanmu di bawah, ya.',
-                              style: TextStyle(
-                                color: questBrown,
-                                fontSize: 13.5,
-                                height: 1.45,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              if (_submitted?.isNotEmpty == true) ...[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      constraints: const BoxConstraints(maxWidth: 280),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      decoration: const BoxDecoration(
-                        color: questMaroon,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(18),
-                          topRight: Radius.circular(18),
-                          bottomLeft: Radius.circular(18),
-                          bottomRight: Radius.circular(6),
-                        ),
-                      ),
-                      child: Text(
-                        _submitted!,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                RemoteContent(
-                  loading: const _DiscoveryLoading(),
-                  future: _data,
-                  retry: _refresh,
-                  builder: (data) {
-                    final allRows = jsonItems(data);
-                    final rows = allRows.isEmpty
-                        ? allRows
-                        : [
-                            ...allRows.skip(_altOffset % allRows.length),
-                            ...allRows.take(_altOffset % allRows.length),
-                          ];
-                    final rawReply = (data['reply'] as String?)?.trim();
-                    final topExp = rows.isNotEmpty
-                        ? Experience(rows.first['experience'] as Json)
-                        : null;
-                    final topReason = rows.isNotEmpty
-                        ? (rows.first['reason'] as String?)?.trim()
-                        : null;
-                    final qoqoReply =
-                        (_altOffset == 0 &&
-                            rawReply != null &&
-                            rawReply.isNotEmpty)
-                        ? rawReply
-                        : topExp != null
-                        ? 'Aku pilihkan ${topExp.name}${topExp.area != null ? ' di ${topExp.area}' : ''} karena ${topReason?.toLowerCase() ?? 'cocok dengan pilihanmu'}. ${topExp.description}'
-                        : 'Aku belum nemu tempat yang pas dengan permintaan itu. Coba ubah kata kuncinya, ya!';
-                    final primary = rows.take(2).toList();
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (data['fallbackReason'] != null)
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: questCream.withValues(alpha: 0.7),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: questBorder),
-                            ),
-                            child: const Text(
-                              'Qoqo sedang tidak tersedia. Rekomendasi memakai aturan katalog.',
-                              style: TextStyle(
-                                color: questMuted,
-                                fontSize: 12.5,
-                              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const QuestArt('qoqo', width: 54, height: 62),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: QuestCard(
+                      padding: const EdgeInsets.all(14),
+                      child: const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Qoqo',
+                            style: TextStyle(
+                              color: questMaroon,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const QuestArt('qoqo', width: 52, height: 60),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: QuestCard(
-                                padding: const EdgeInsets.all(14),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        const Text(
-                                          'Qoqo',
-                                          style: TextStyle(
-                                            color: questMaroon,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                        if (data['source'] == 'AI') ...[
-                                          const SizedBox(width: 4),
-                                          const Icon(
-                                            Icons.auto_awesome,
-                                            size: 13,
-                                            color: questGold,
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      qoqoReply,
-                                      style: const TextStyle(
-                                        color: questBrown,
-                                        fontSize: 13.5,
-                                        height: 1.45,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        if (primary.isNotEmpty)
-                          for (var i = 0; i < primary.length; i++) ...[
-                            if (i > 0) const SizedBox(height: 10),
-                            ExperienceCard(
-                              item: Experience(
-                                primary[i]['experience'] as Json,
-                              ),
-                              reason: primary[i]['reason'] as String,
-                              onTap: () => widget.onOpen(
-                                Experience(primary[i]['experience'] as Json),
-                                primary[i]['reason'] as String,
-                              ),
-                            ),
-                          ]
-                        else
-                          QuestCard(
-                            child: Text(
-                              data['emptyReason'] == 'FILTERS_TOO_STRICT'
-                                  ? 'Belum ada pengalaman yang cocok. Coba sesuaikan preferensi.'
-                                  : 'Katalog belum tersedia.',
-                            ),
-                          ),
-                        if (allRows.length > 2) ...[
-                          const SizedBox(height: 12),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(0, 38),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 8,
-                                ),
-                                side: const BorderSide(color: questBorder),
-                                backgroundColor: Colors.white,
-                                foregroundColor: questBrown,
-                              ),
-                              onPressed: () => setState(() {
-                                _altOffset = (_altOffset + 2) % allRows.length;
-                              }),
-                              icon: const Icon(Icons.refresh_rounded, size: 16),
-                              label: const Text(
-                                'Cari alternatif lain',
-                                style: TextStyle(fontSize: 12.5),
-                              ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Hai! Lagi cari kuliner, oleh-oleh, atau wisata sejarah di Makassar? Ceritain aja waktumu atau keinginanmu di bawah, ya.',
+                            style: TextStyle(
+                              color: questBrown,
+                              fontSize: 13.5,
+                              height: 1.45,
                             ),
                           ),
                         ],
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Qoqo hanya merekomendasikan tempat dari katalog terkurasi. Cek harga dan jam di lokasi.',
-                          style: TextStyle(
-                            color: questMuted,
-                            fontSize: 11.5,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-      Container(
-        decoration: const BoxDecoration(
-          color: questSurface,
-          border: Border(top: BorderSide(color: questBorder)),
-        ),
-        child: SafeArea(
-          top: false,
-          minimum: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (var i = 0; i < _qoqoQuickPrompts.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 8),
-                      _quickPromptChip(
-                        _qoqoQuickPrompts[i],
-                        () => _submit(_qoqoQuickPrompts[i]),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _prompt,
-                      maxLength: 500,
-                      onSubmitted: (_) => _submit(),
-                      textInputAction: TextInputAction.send,
-                      decoration: const InputDecoration(
-                        hintText: 'Tulis pertanyaanmu...',
-                        hintStyle: TextStyle(color: questMuted, fontSize: 14),
-                        counterText: '',
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        prefixIcon: Icon(
-                          Icons.auto_awesome,
-                          size: 18,
-                          color: questMaroon,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Material(
-                    color: questMaroon,
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: IconButton(
-                      onPressed: _submit,
-                      tooltip: 'Kirim pertanyaan',
-                      icon: const Icon(
-                        Icons.send_rounded,
-                        color: Colors.white,
-                        size: 20,
                       ),
                     ),
                   ),
                 ],
               ),
+              for (final turn in _turns) ...[
+                const SizedBox(height: 16),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: questMaroon,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(18),
+                        topRight: Radius.circular(18),
+                        bottomLeft: Radius.circular(18),
+                        bottomRight: Radius.circular(6),
+                      ),
+                    ),
+                    child: Text(
+                      turn.prompt,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                if (turn.loading)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const QuestArt('loading-qoqo', width: 52, height: 60),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: QuestCard(
+                          padding: const EdgeInsets.all(14),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Qoqo',
+                                style: TextStyle(
+                                  color: questMaroon,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              SizedBox(height: 6),
+                              _TypingIndicator(),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                else if (turn.error != null)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const QuestArt('qoqo', width: 52, height: 60),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: QuestCard(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                turn.error!,
+                                style: const TextStyle(
+                                  color: questBrown,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              TextButton(
+                                onPressed: () => _retryTurn(turn),
+                                child: const Text('Coba lagi'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                else
+                  _buildAskTurnResult(context, turn),
+              ],
             ],
           ),
         ),
-      ),
-    ],
-  );
+        Container(
+          decoration: const BoxDecoration(
+            color: questSurface,
+            border: Border(top: BorderSide(color: questBorder)),
+          ),
+          child: SafeArea(
+            top: false,
+            minimum: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < _qoqoQuickPrompts.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        _quickPromptChip(
+                          _qoqoQuickPrompts[i],
+                          busy ? () {} : () => _submit(_qoqoQuickPrompts[i]),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _prompt,
+                        enabled: !busy,
+                        maxLength: 500,
+                        onSubmitted: (_) => _submit(),
+                        textInputAction: TextInputAction.send,
+                        decoration: const InputDecoration(
+                          hintText: 'Tulis pertanyaanmu...',
+                          hintStyle: TextStyle(color: questMuted, fontSize: 14),
+                          counterText: '',
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          prefixIcon: Icon(
+                            Icons.auto_awesome,
+                            size: 18,
+                            color: questMaroon,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Material(
+                      color: busy
+                          ? questMaroon.withValues(alpha: 0.45)
+                          : questMaroon,
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: IconButton(
+                        onPressed: busy ? null : _submit,
+                        tooltip: 'Kirim pertanyaan',
+                        icon: busy
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.send_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAskTurnResult(BuildContext context, _QoqoTurn turn) {
+    final data = turn.data!;
+    final allRows = jsonItems(data);
+    final rows = allRows.isEmpty
+        ? allRows
+        : [
+            ...allRows.skip(turn.altOffset % allRows.length),
+            ...allRows.take(turn.altOffset % allRows.length),
+          ];
+    final rawReply = (data['reply'] as String?)?.trim();
+    final topExp = rows.isNotEmpty
+        ? Experience(rows.first['experience'] as Json)
+        : null;
+    final topReason = rows.isNotEmpty
+        ? (rows.first['reason'] as String?)?.trim()
+        : null;
+    final qoqoReply =
+        (turn.altOffset == 0 && rawReply != null && rawReply.isNotEmpty)
+        ? rawReply
+        : topExp != null
+        ? 'Aku pilihkan ${topExp.name}${topExp.area != null ? ' di ${topExp.area}' : ''} karena ${topReason?.toLowerCase() ?? 'cocok dengan pilihanmu'}. ${topExp.description}'
+        : 'Aku belum nemu tempat yang pas dengan permintaan itu. Coba ubah kata kuncinya, ya!';
+    final primary = rows.take(2).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (data['fallbackReason'] != null)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: questCream.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: questBorder),
+            ),
+            child: const Text(
+              'Qoqo sedang tidak tersedia. Rekomendasi memakai aturan katalog.',
+              style: TextStyle(color: questMuted, fontSize: 12.5),
+            ),
+          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const QuestArt('qoqo', width: 52, height: 60),
+            const SizedBox(width: 10),
+            Expanded(
+              child: QuestCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Text(
+                          'Qoqo',
+                          style: TextStyle(
+                            color: questMaroon,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (data['source'] == 'AI') ...[
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.auto_awesome,
+                            size: 13,
+                            color: questGold,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    _TypewriterText(
+                      key: ValueKey('reply-${turn.id}-${turn.altOffset}'),
+                      text: qoqoReply,
+                      completed: turn.typed,
+                      onDone: () {
+                        if (!mounted || turn.typed) return;
+                        setState(() => turn.typed = true);
+                        _scrollToBottom();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (turn.typed) ...[
+          const SizedBox(height: 12),
+          QuestReveal(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (primary.isNotEmpty)
+                  for (var i = 0; i < primary.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 10),
+                    ExperienceCard(
+                      item: Experience(primary[i]['experience'] as Json),
+                      reason: primary[i]['reason'] as String,
+                      onTap: () => widget.onOpen(
+                        Experience(primary[i]['experience'] as Json),
+                        primary[i]['reason'] as String,
+                      ),
+                    ),
+                  ]
+                else
+                  QuestCard(
+                    child: Text(
+                      data['emptyReason'] == 'FILTERS_TOO_STRICT'
+                          ? 'Belum ada pengalaman yang cocok. Coba sesuaikan preferensi.'
+                          : 'Katalog belum tersedia.',
+                    ),
+                  ),
+                if (allRows.length > 2) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 38),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        side: const BorderSide(color: questBorder),
+                        backgroundColor: Colors.white,
+                        foregroundColor: questBrown,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          turn.altOffset =
+                              (turn.altOffset + 2) % allRows.length;
+                          turn.typed = false;
+                        });
+                        _scrollToBottom();
+                      },
+                      icon: const Icon(Icons.refresh_rounded, size: 16),
+                      label: const Text(
+                        'Cari alternatif lain',
+                        style: TextStyle(fontSize: 12.5),
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 10),
+                const Text(
+                  'Qoqo hanya merekomendasikan tempat dari katalog terkurasi. Cek harga dan jam di lokasi.',
+                  style: TextStyle(
+                    color: questMuted,
+                    fontSize: 11.5,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 
   Widget _buildNextScreen(BuildContext context) => RemoteContent(
     loading: const Padding(
@@ -1111,6 +1276,144 @@ class _DiscoveryLoading extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _TypingIndicator extends StatefulWidget {
+  const _TypingIndicator();
+
+  @override
+  State<_TypingIndicator> createState() => _TypingIndicatorState();
+}
+
+class _TypingIndicatorState extends State<_TypingIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return const Text(
+        'Qoqo sedang mengetik…',
+        style: TextStyle(color: questMuted, fontSize: 13),
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnimatedBuilder(
+          animation: _controller,
+          builder: (_, _) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(3, (index) {
+              final phase = ((_controller.value * 3) - index) % 3;
+              final bounce = phase < 1
+                  ? (1 - (phase * 2 - 1).abs()).clamp(0.0, 1.0)
+                  : 0.0;
+              return Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Transform.translate(
+                  offset: Offset(0, -4 * bounce),
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: questMaroon.withValues(alpha: 0.35 + 0.65 * bounce),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+        const SizedBox(width: 6),
+        const Text(
+          'Qoqo sedang mengetik…',
+          style: TextStyle(color: questMuted, fontSize: 12.5),
+        ),
+      ],
+    );
+  }
+}
+
+class _TypewriterText extends StatefulWidget {
+  const _TypewriterText({
+    super.key,
+    required this.text,
+    required this.completed,
+    required this.onDone,
+  });
+
+  final String text;
+  final bool completed;
+  final VoidCallback onDone;
+
+  @override
+  State<_TypewriterText> createState() => _TypewriterTextState();
+}
+
+class _TypewriterTextState extends State<_TypewriterText> {
+  Timer? _timer;
+  int _visibleChars = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.completed || widget.text.isEmpty) {
+      _visibleChars = widget.text.length;
+      if (!widget.completed) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => widget.onDone());
+      }
+      return;
+    }
+    _timer = Timer.periodic(const Duration(milliseconds: 18), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        _visibleChars = (_visibleChars + 2).clamp(0, widget.text.length);
+      });
+      if (_visibleChars >= widget.text.length) {
+        timer.cancel();
+        widget.onDone();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final instant =
+        widget.completed || MediaQuery.disableAnimationsOf(context);
+    if (instant && _visibleChars < widget.text.length) {
+      _timer?.cancel();
+      _visibleChars = widget.text.length;
+      WidgetsBinding.instance.addPostFrameCallback((_) => widget.onDone());
+    }
+    final shown = instant
+        ? widget.text
+        : widget.text.substring(0, _visibleChars.clamp(0, widget.text.length));
+    final typing = !instant && _visibleChars < widget.text.length;
+    return Text(
+      typing ? '$shown▍' : shown,
+      style: const TextStyle(color: questBrown, fontSize: 13.5, height: 1.45),
+    );
+  }
 }
 
 typedef PreferenceResult = ({Json preferences, Json? location});
