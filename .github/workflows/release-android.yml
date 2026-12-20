@@ -1,0 +1,158 @@
+name: Release Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    environment: android-release
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    defaults:
+      run:
+        working-directory: apps/native
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Resolve APK version
+        id: version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version: *//p' pubspec.yaml)
+          if [[ ! "$version" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$ ]]; then
+            echo "::error::Set pubspec.yaml version to MAJOR.MINOR.PATCH+BUILD."
+            exit 1
+          fi
+          name="${BASH_REMATCH[1]}"
+          # Keep this offset fixed once APKs are distributed.
+          code=$((GITHUB_RUN_NUMBER + 1))
+          {
+            echo "name=$name"
+            echo "code=$code"
+            echo "tag=apk-v$name-build.$code"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.8
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+      - name: Build and verify signed APK
+        shell: bash
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          ANDROID_STAGING_API_BASE_URL: ${{ vars.ANDROID_STAGING_API_BASE_URL }}
+          CATALOG_R2_BASE_URL: ${{ vars.CATALOG_R2_BASE_URL }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_API_KEY }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BUILD_NAME: ${{ steps.version.outputs.name }}
+          BUILD_CODE: ${{ steps.version.outputs.code }}
+          APK_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/staging ]]; then
+            API_BASE_URL="$ANDROID_STAGING_API_BASE_URL"
+          fi
+          if [[ "$API_BASE_URL" != https://?* ]]; then
+            echo "::error::Configure the HTTPS API URL for this branch."
+            exit 1
+          fi
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub environment secret $name."
+              exit 1
+            fi
+          done
+          umask 077
+          export ANDROID_KEYSTORE_PATH
+          ANDROID_KEYSTORE_PATH=$(mktemp "$RUNNER_TEMP/makassar-android.XXXXXX")
+          trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          unset ANDROID_KEYSTORE_BASE64
+
+          maps_enabled=false
+          if [[ -n "$GOOGLE_MAPS_API_KEY" ]]; then maps_enabled=true; fi
+          flutter build apk --release \
+            --build-name="$BUILD_NAME" --build-number="$BUILD_CODE" \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=CATALOG_R2_BASE_URL="$CATALOG_R2_BASE_URL" \
+            --dart-define=GOOGLE_MAPS_ENABLED="$maps_enabled"
+
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          mkdir -p release-assets
+          cp build/app/outputs/flutter-apk/app-release.apk "release-assets/makassar-quest-$APK_TAG.apk"
+          cd release-assets
+          "$apksigner" verify --print-certs "makassar-quest-$APK_TAG.apk"
+          sha256sum "makassar-quest-$APK_TAG.apk" > SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: makassar-quest-android
+          path: apps/native/release-assets/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: makassar-quest-android
+          path: release-assets
+
+      - name: Publish APK on the built commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          APK_TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          cd release-assets
+          sha256sum --check SHA256SUMS.txt
+          # Create a lightweight tag or confirm that a retry owns the same commit.
+          if ! gh api --method POST "repos/$GH_REPO/git/refs" \
+            -f ref="refs/tags/$APK_TAG" -f sha="$GITHUB_SHA" >/dev/null; then
+            tagged_sha=$(gh api "repos/$GH_REPO/git/ref/tags/$APK_TAG" --jq '.object.sha')
+            if [[ "$tagged_sha" != "$GITHUB_SHA" ]]; then
+              echo "::error::The APK tag already points to another commit."
+              exit 1
+            fi
+          fi
+          draft=$(gh release view "$APK_TAG" --json isDraft --jq '.isDraft' 2>/dev/null || true)
+          case "$draft" in
+            false) echo "Release already published for $GITHUB_SHA." ;;
+            true)
+              gh release upload "$APK_TAG" "makassar-quest-$APK_TAG.apk" SHA256SUMS.txt --clobber
+              gh release edit "$APK_TAG" --draft=false
+              ;;
+            *)
+              gh release create "$APK_TAG" \
+                "makassar-quest-$APK_TAG.apk" SHA256SUMS.txt \
+                --verify-tag --title "Makassar Quest Android $APK_TAG" \
+                --notes "Signed Android APK built from commit $GITHUB_SHA."
+              ;;
+          esac
