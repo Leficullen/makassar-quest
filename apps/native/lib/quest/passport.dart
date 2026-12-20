@@ -193,7 +193,12 @@ class _CaptureScreenState extends State<CaptureScreen> {
         bytes: bytes,
       );
       final candidates = (result['candidateIds'] as List).cast<String>();
-      String? suggested = candidates.isNotEmpty ? candidates.first : null;
+      final openedId = widget.experience?.id;
+      String? suggested = candidates.isEmpty
+          ? null
+          : openedId != null && candidates.contains(openedId)
+          ? openedId
+          : candidates.first;
       if (!catalog.any((item) => item.id == suggested)) suggested = null;
       if (!mounted) return;
       setState(() {
@@ -775,6 +780,12 @@ class _CaptureScreenState extends State<CaptureScreen> {
         .firstOrNull;
     final aiMatched =
         selectedItem != null && _aiCandidates.contains(selectedItem.id);
+    final otherAiMatches = _catalog
+        .where(
+          (item) =>
+              _aiCandidates.contains(item.id) && item.id != selectedItem?.id,
+        )
+        .toList();
     final showPicker = _showManualPicker || !aiMatched;
 
     return Scaffold(
@@ -878,6 +889,41 @@ class _CaptureScreenState extends State<CaptureScreen> {
                       ],
                     ),
                   ),
+                  if (otherAiMatches.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Kandidat lain yang mirip:',
+                      style: TextStyle(
+                        color: questMuted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        for (final alt in otherAiMatches)
+                          ActionChip(
+                            label: Text(
+                              alt.name,
+                              style: const TextStyle(
+                                color: questBrown,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            backgroundColor: Colors.white,
+                            side: const BorderSide(color: questBorder),
+                            shape: const StadiumBorder(),
+                            onPressed: _busy
+                                ? null
+                                : () => setState(() => _selection = alt.id),
+                          ),
+                      ],
+                    ),
+                  ],
                 ] else ...[
                   Text(
                     'Objek belum dikenali di katalog',
