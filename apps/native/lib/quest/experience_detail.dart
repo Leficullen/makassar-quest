@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'catalog.dart';
+import 'catalog_images.dart';
 import 'code_scan.dart';
 import 'components.dart';
 
@@ -35,8 +36,16 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
   late Future<Experience> _experience = _load();
   late Future<bool> _visit = _readVisit();
 
-  Future<Experience> _load() =>
-      widget.api.get('experiences/${widget.initial.id}').then(Experience.new);
+  Future<Experience> _load() async {
+    try {
+      return Experience(
+        await widget.api.get('experiences/${widget.initial.id}'),
+      );
+    } on QuestFailure catch (error) {
+      if (error.statusCode == null) return widget.initial;
+      rethrow;
+    }
+  }
 
   Future<bool> _readVisit() async {
     if (!widget.tourist) return false;
@@ -96,6 +105,18 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
       builder: (item) => ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
+          if (!item.isCoto)
+            CatalogImages(
+              id: item.id,
+              fallback: ExperienceCategoryIcon(category: item.category),
+              loadPlaces: item.data['placesPhotosAvailable'] == true
+                  ? () async => jsonItems(
+                      await widget.api.get(
+                        'experiences/${item.id}/place-photos',
+                      ),
+                    )
+                  : null,
+            ),
           if (item.isCoto)
             ClipRRect(
               borderRadius: BorderRadius.circular(18),

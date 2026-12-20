@@ -51,6 +51,7 @@ jobs:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           GOOGLE_SERVER_CLIENT_ID: ${{ vars.GOOGLE_SERVER_CLIENT_ID }}
           GOOGLE_MAPS_WEB_API_KEY: ${{ vars.GOOGLE_MAPS_WEB_API_KEY }}
+          CATALOG_R2_BASE_URL: ${{ vars.CATALOG_R2_BASE_URL }}
         run: |
           maps_enabled=false
           if [ -n "$GOOGLE_MAPS_WEB_API_KEY" ]; then maps_enabled=true; fi
@@ -59,7 +60,8 @@ jobs:
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID" \
             --dart-define=GOOGLE_MAPS_ENABLED="$maps_enabled" \
-            --dart-define=GOOGLE_MAPS_WEB_API_KEY="$GOOGLE_MAPS_WEB_API_KEY"
+            --dart-define=GOOGLE_MAPS_WEB_API_KEY="$GOOGLE_MAPS_WEB_API_KEY" \
+            --dart-define=CATALOG_R2_BASE_URL="$CATALOG_R2_BASE_URL"
           cp build/web/index.html build/web/404.html
 
       - uses: actions/configure-pages@v5

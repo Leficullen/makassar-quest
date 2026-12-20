@@ -1,0 +1,451 @@
+[
+  {
+    "experienceId": "real_pallubasa_serigala",
+    "name": "Pallubasa Serigala",
+    "query": "Pallubasa Serigala, Jl. Serigala No. 56, Mamajang Dalam, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. Serigala No. 56, Mamajang Dalam",
+    "expectedLocation": {
+      "latitude": -5.15932,
+      "longitude": 119.42104
+    },
+    "coordinatePrecision": "third_party_point",
+    "priority": true,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "pallubasa",
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [
+      "fallback_commons_198479267",
+      "fallback_commons_31360783"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_coto_paraikatte",
+    "name": "Coto Paraikatte",
+    "query": "Coto Paraikatte, Jl. A. P. Pettarani No. 125, Bua Kana, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. A. P. Pettarani No. 125, Bua Kana",
+    "expectedLocation": {
+      "latitude": -5.15683,
+      "longitude": 119.43638
+    },
+    "coordinatePrecision": "third_party_point",
+    "priority": true,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "coto",
+    "fallbackImageIds": [
+      "fallback_commons_198479133",
+      "fallback_commons_31360754"
+    ],
+    "pendingFallbackImageIds": [],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_coto_nusantara",
+    "name": "Coto Nusantara",
+    "query": "Coto Nusantara, Jl. Nusantara Baru No. 86, Pattunuang, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. Nusantara Baru No. 86, Pattunuang",
+    "expectedLocation": {
+      "latitude": -5.12871,
+      "longitude": 119.40745
+    },
+    "coordinatePrecision": "third_party_point",
+    "priority": true,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "coto",
+    "fallbackImageIds": [
+      "fallback_commons_198479133",
+      "fallback_commons_31360754"
+    ],
+    "pendingFallbackImageIds": [],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_konro_karebosi",
+    "name": "Konro Karebosi",
+    "query": "Konro Karebosi, Jl. Gunung Lompobattang No. 41–43, Pisang Utara, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. Gunung Lompobattang No. 41–43, Pisang Utara",
+    "expectedLocation": {
+      "latitude": -5.13443,
+      "longitude": 119.41516
+    },
+    "coordinatePrecision": "third_party_point",
+    "priority": true,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "konro",
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [
+      "fallback_commons_85893951",
+      "fallback_commons_65225786"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_sop_saudara_irian",
+    "name": "Sop Saudara Irian",
+    "query": "Sop Saudara Irian, Jl. A. P. Pettarani No. 17, Karuwisi, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. A. P. Pettarani No. 17, Karuwisi",
+    "expectedLocation": {
+      "latitude": -5.1585,
+      "longitude": 119.43696
+    },
+    "coordinatePrecision": "third_party_point",
+    "priority": true,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "sop_saudara",
+    "fallbackImageIds": [],
+    "pendingFallbackImageIds": [
+      "fallback_commons_48599527",
+      "fallback_commons_31360786"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_bravo_andalas",
+    "name": "Warung Bravo Pisang Ijo",
+    "query": "Warung Bravo Pisang Ijo, Jl. Andalas No. 254, Parang Layang, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. Andalas No. 254, Parang Layang",
+    "expectedLocation": null,
+    "coordinatePrecision": "unknown",
+    "priority": false,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "pisang_ijo",
+    "fallbackImageIds": [
+      "fallback_commons_198479813",
+      "fallback_commons_74801226"
+    ],
+    "pendingFallbackImageIds": [],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_jalangkote_lasinrang",
+    "name": "Jalangkote Lasinrang Ibu Lily",
+    "query": "Jalangkote Lasinrang Ibu Lily, Kawasan Lasinrang, Kota Makassar, Indonesia",
+    "referenceAddress": "Kawasan Lasinrang",
+    "expectedLocation": null,
+    "coordinatePrecision": "unknown",
+    "priority": false,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "jalangkote",
+    "fallbackImageIds": [
+      "fallback_commons_98927449"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_73232951",
+      "fallback_commons_89128573"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_cahaya",
+    "name": "Cahaya Oleh-Oleh",
+    "query": "Cahaya Oleh-Oleh, Jl. Sulawesi No. 181, Wajo Baru, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. Sulawesi No. 181, Wajo Baru",
+    "expectedLocation": {
+      "latitude": -5.13718,
+      "longitude": 119.40813
+    },
+    "coordinatePrecision": "historical_third_party_point",
+    "priority": true,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "regional_souvenirs",
+    "fallbackImageIds": [
+      "fallback_commons_89128568",
+      "fallback_commons_89128570",
+      "fallback_commons_198518250"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_144046160"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_kota_daeng",
+    "name": "Toko Oleh-Oleh Kota Daeng",
+    "query": "Toko Oleh-Oleh Kota Daeng, Jl. Perintis Kemerdekaan, Sudiang, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. Perintis Kemerdekaan, Sudiang",
+    "expectedLocation": null,
+    "coordinatePrecision": "unknown",
+    "priority": false,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "regional_souvenirs",
+    "fallbackImageIds": [
+      "fallback_commons_89128568",
+      "fallback_commons_89128570",
+      "fallback_commons_198518250"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_144046160"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_losari_oleh",
+    "name": "Losari Oleh-Oleh",
+    "query": "Losari Oleh-Oleh, Jl. Somba Opu No. 95, Bulo Gading, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. Somba Opu No. 95, Bulo Gading",
+    "expectedLocation": null,
+    "coordinatePrecision": "unknown",
+    "priority": false,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "regional_souvenirs",
+    "fallbackImageIds": [
+      "fallback_commons_89128568",
+      "fallback_commons_89128570",
+      "fallback_commons_198518250"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_144046160"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_rejeki",
+    "name": "Toko Rejeki Oleh-Oleh Makassar",
+    "query": "Toko Rejeki Oleh-Oleh Makassar, Jl. Somba Opu No. 38, Bulo Gading, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. Somba Opu No. 38, Bulo Gading",
+    "expectedLocation": null,
+    "coordinatePrecision": "unknown",
+    "priority": false,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "regional_souvenirs",
+    "fallbackImageIds": [
+      "fallback_commons_89128568",
+      "fallback_commons_89128570",
+      "fallback_commons_198518250"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_144046160"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_serba_ole",
+    "name": "Toko Serba Ole-Ole",
+    "query": "Toko Serba Ole-Ole, Jl. Somba Opu No. 143, Bulo Gading, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. Somba Opu No. 143, Bulo Gading",
+    "expectedLocation": null,
+    "coordinatePrecision": "unknown",
+    "priority": false,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "regional_souvenirs",
+    "fallbackImageIds": [
+      "fallback_commons_89128568",
+      "fallback_commons_89128570",
+      "fallback_commons_198518250"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_144046160"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_makassar_handicraft",
+    "name": "Makassar Handicraft",
+    "query": "Makassar Handicraft, Jl. Somba Opu No. 8–12, Bulo Gading, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. Somba Opu No. 8–12, Bulo Gading",
+    "expectedLocation": null,
+    "coordinatePrecision": "unknown",
+    "priority": false,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "regional_crafts",
+    "fallbackImageIds": [
+      "fallback_commons_73951847"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_131339853",
+      "fallback_commons_188873121",
+      "fallback_commons_157817603"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_keradjinan",
+    "name": "Toko Keradjinan",
+    "query": "Toko Keradjinan, Jl. Somba Opu, Bulo Gading, Kota Makassar, Indonesia",
+    "referenceAddress": "Jl. Somba Opu, Bulo Gading",
+    "expectedLocation": null,
+    "coordinatePrecision": "unknown",
+    "priority": false,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "regional_crafts",
+    "fallbackImageIds": [
+      "fallback_commons_73951847"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_131339853",
+      "fallback_commons_188873121",
+      "fallback_commons_157817603"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  },
+  {
+    "experienceId": "real_unggul",
+    "name": "Toko Kerajinan Unggul",
+    "query": "Toko Kerajinan Unggul, Kota Makassar, Kota Makassar, Indonesia",
+    "referenceAddress": "Kota Makassar",
+    "expectedLocation": null,
+    "coordinatePrecision": "unknown",
+    "priority": false,
+    "placeId": null,
+    "matchStatus": "PENDING_MANUAL_MATCH",
+    "matchCriteria": [
+      "Exact store name or confirmed alias",
+      "Street/branch/address and city match",
+      "Compare approximate public coordinate if available; never accept on distance alone",
+      "Reject conflicting branches or ambiguous names"
+    ],
+    "photoTarget": 3,
+    "photoLimit": 5,
+    "photoStatus": "NOT_FETCHED",
+    "fallbackPool": "regional_crafts",
+    "fallbackImageIds": [
+      "fallback_commons_73951847"
+    ],
+    "pendingFallbackImageIds": [
+      "fallback_commons_131339853",
+      "fallback_commons_188873121",
+      "fallback_commons_157817603"
+    ],
+    "partnershipStatus": "NOT_CONFIRMED"
+  }
+]

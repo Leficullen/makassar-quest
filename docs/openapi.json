@@ -2872,6 +2872,98 @@
           }
         }
       }
+    },
+    "/experiences/{id}/place-photos": {
+      "get": {
+        "operationId": "getVerifiedPlacePhotos",
+        "summary": "Get reviewed Google Places photos on demand",
+        "description": "Returns an empty list when unavailable or not verified. Responses must not be cached.",
+        "tags": [
+          "Catalog"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ephemeral photo URLs and required attribution",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "maxItems": 5,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "url",
+                          "googleMapsUri",
+                          "authors"
+                        ],
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "googleMapsUri": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "authors": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "displayName",
+                                "uri"
+                              ],
+                              "properties": {
+                                "displayName": {
+                                  "type": "string"
+                                },
+                                "uri": {
+                                  "type": "string",
+                                  "format": "uri"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Experience not found"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3182,6 +3274,10 @@
       "Experience": {
         "type": "object",
         "properties": {
+          "placesPhotosAvailable": {
+            "type": "boolean",
+            "description": "Detail only. True when a reviewed merchant has on-demand Places photos configured."
+          },
           "id": {
             "type": "string",
             "format": "uuid"
