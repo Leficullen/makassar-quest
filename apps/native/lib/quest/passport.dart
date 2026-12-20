@@ -948,54 +948,100 @@ class _PassportScreenState extends State<PassportScreen> {
           }
         },
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: questMaroon,
                 borderRadius: BorderRadius.circular(24),
+                boxShadow: const [
+                  BoxShadow(color: Color(0xff631212), offset: Offset(0, 4)),
+                ],
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: DefaultTextStyle(
-                      style: const TextStyle(color: Colors.white, fontSize: 15),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: questGold.withValues(alpha: 0.45),
+                    width: 1.2,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('PASPOR PENJELAJAH'),
-                          Text(
-                            widget.displayName,
-                            style: const TextStyle(
-                              fontSize: 23,
-                              fontWeight: FontWeight.bold,
+                          const Text(
+                            'PASPOR PENJELAJAH',
+                            style: TextStyle(
+                              color: questGold,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.1,
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          Text('$count dari $total penemuan'),
-                          const SizedBox(height: 8),
-                          LinearProgressIndicator(
-                            value: total == 0
-                                ? 0
-                                : (count / total).clamp(0.0, 1.0),
-                            color: questGold,
+                          const SizedBox(height: 4),
+                          Text(
+                            widget.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              color: Colors.white,
+                              fontSize: 21,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const Text(
+                            'Level: Penjelajah Makassar',
+                            style: TextStyle(color: questCream, fontSize: 12),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            '$count dari $total penemuan',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: LinearProgressIndicator(
+                              value: total == 0
+                                  ? 0
+                                  : (count / total).clamp(0.0, 1.0),
+                              minHeight: 7,
+                              backgroundColor: Colors.black.withValues(
+                                alpha: 0.28,
+                              ),
+                              color: questGold,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  const QuestArt('qoqo-passport', width: 98, height: 110),
-                ],
+                    const SizedBox(width: 8),
+                    const QuestArt('qoqo-passport', width: 92, height: 104),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.white,
+                side: const BorderSide(color: questBorder),
+              ),
               onPressed: widget.explore,
-              child: const Text('Lanjut jelajahi'),
+              child: const Text('Lanjut Jelajahi'),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -1005,7 +1051,27 @@ class _PassportScreenState extends State<PassportScreen> {
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
                         selected: _collection == group,
-                        label: Text(group ?? 'Semua'),
+                        showCheckmark: true,
+                        checkmarkColor: questGold,
+                        selectedColor: questMaroon,
+                        backgroundColor: Colors.white,
+                        side: BorderSide(
+                          color: _collection == group
+                              ? questMaroon
+                              : questBorder,
+                        ),
+                        shape: const StadiumBorder(),
+                        label: Text(
+                          group ?? 'Semua',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: _collection == group
+                                ? Colors.white
+                                : questBrown,
+                          ),
+                        ),
                         onSelected: (_) => setState(() => _collection = group),
                       ),
                     ),
@@ -1015,29 +1081,42 @@ class _PassportScreenState extends State<PassportScreen> {
             for (final group in groups.entries.where(
               (row) => _collection == null || row.key == _collection,
             )) ...[
-              const SizedBox(height: 16),
-              Text(group.key, style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final item in group.value)
-                    _StampTile(
-                      item: item,
-                      stamp: stamps[item.collectible['id']],
-                      open: (stamp) => Navigator.push(
-                        context,
-                        MaterialPageRoute<void>(
-                          builder: (_) => _StampDetail(
-                            api: widget.api,
-                            stamp: stamp,
+              const SizedBox(height: 18),
+              Text(
+                group.key,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(color: questBrown),
+              ),
+              const SizedBox(height: 12),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final tileWidth = (constraints.maxWidth - 24) / 3;
+                  return Wrap(
+                    spacing: 12,
+                    runSpacing: 16,
+                    children: [
+                      for (final item in group.value)
+                        SizedBox(
+                          width: tileWidth,
+                          child: _StampTile(
                             item: item,
+                            stamp: stamps[item.collectible['id']],
+                            open: (stamp) => Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => _StampDetail(
+                                  api: widget.api,
+                                  stamp: stamp,
+                                  item: item,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                ],
+                    ],
+                  );
+                },
               ),
             ],
           ],
@@ -1060,11 +1139,11 @@ class _StampTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final collected = stamp;
-    return SizedBox(
-      width: 105,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: collected == null ? null : () => open(collected),
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: collected == null ? null : () => open(collected),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
           children: [
             QuestStampArt(
@@ -1073,17 +1152,35 @@ class _StampTile extends StatelessWidget {
               locked: collected == null,
               size: 72,
             ),
+            const SizedBox(height: 6),
             Text(
               item.collectible['name'] as String,
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: collected == null ? questMuted : questBrown,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                height: 1.25,
+              ),
             ),
+            const SizedBox(height: 2),
             Text(
               collected == null ? 'Belum terbuka' : 'Terkoleksi',
-              style: const TextStyle(fontSize: 12),
+              style: TextStyle(
+                color: collected == null ? questMuted : questMaroon,
+                fontSize: 11,
+                fontWeight: collected == null
+                    ? FontWeight.w400
+                    : FontWeight.w600,
+              ),
             ),
-            if (item.isDemo) const SimulationLabel(),
+            if (item.isDemo)
+              const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: SimulationLabel(),
+              ),
           ],
         ),
       ),
@@ -1120,41 +1217,171 @@ class _StampDetailState extends State<_StampDetail> {
         _data = _load();
       }),
       builder: (data) {
-        return ListView(
-          padding: const EdgeInsets.all(16),
+        final memories = jsonItems(data, 'memories');
+        final verified = data['isVerifiedVisit'] == true;
+        final collection = widget.item.collectible['collection'] as String?;
+
+        return Column(
           children: [
-            if (widget.item.isDemo) const SimulationLabel(),
-            Text(
-              widget.stamp['name'] as String,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            Text(
-              data['isVerifiedVisit'] == true
-                  ? 'Kunjungan terverifikasi'
-                  : 'Kunjungan belum diverifikasi',
-            ),
-            for (final memory in jsonItems(data, 'memories'))
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: QuestCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      _MemoryPhoto(
-                        key: ValueKey(memory['id']),
-                        api: widget.api,
-                        memoryId: memory['id'] as String,
+                      QuestStampArt(
+                        category: widget.item.category,
+                        isCoto: widget.item.isCoto,
+                        size: 96,
                       ),
-                      Text(displayWita(memory['capturedAt'] as String)),
-                      Text(
-                        memory['source'] == 'AI'
-                            ? 'Dikenali Qoqo'
-                            : 'Dipilih manual',
-                      ),
+                      const SizedBox(width: 8),
+                      const QuestArt('qoqo', width: 52, height: 60),
                     ],
                   ),
+                  const SizedBox(height: 14),
+                  if (widget.item.isDemo)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: 4),
+                        child: SimulationLabel(),
+                      ),
+                    ),
+                  Text(
+                    widget.stamp['name'] as String,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.headlineSmall?.copyWith(color: questBrown),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    [
+                      if (collection != null) collection,
+                      verified
+                          ? 'Kunjungan terverifikasi'
+                          : 'Kunjungan belum diverifikasi',
+                    ].join(' · '),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: questMuted, fontSize: 13),
+                  ),
+                  const SizedBox(height: 18),
+                  QuestCard(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (memories.isNotEmpty)
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: _MemoryPhoto(
+                              key: ValueKey(memories.first['id']),
+                              api: widget.api,
+                              memoryId: memories.first['id'] as String,
+                            ),
+                          )
+                        else
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: ExperienceHeroIllustration(
+                              category: widget.item.category,
+                              height: 160,
+                            ),
+                          ),
+                        const SizedBox(height: 14),
+                        const Text(
+                          'Cerita',
+                          style: TextStyle(
+                            color: questMaroon,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          widget.item.description,
+                          style: const TextStyle(
+                            color: questBrown,
+                            fontSize: 13.5,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Tempat: ${widget.item.name}${widget.item.area != null ? ' (${widget.item.area})' : ''}',
+                          style: const TextStyle(
+                            color: questMuted,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                        if (memories.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            '${displayWita(memories.first['capturedAt'] as String)} · ${memories.first['source'] == 'AI' ? 'Dikenali Qoqo' : 'Dipilih manual'}',
+                            style: const TextStyle(
+                              color: questMuted,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (memories.length > 1) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      'Kenangan lainnya (${memories.length - 1})',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(color: questBrown),
+                    ),
+                    for (final memory in memories.skip(1))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: QuestCard(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: _MemoryPhoto(
+                                  key: ValueKey(memory['id']),
+                                  api: widget.api,
+                                  memoryId: memory['id'] as String,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                '${displayWita(memory['capturedAt'] as String)} · ${memory['source'] == 'AI' ? 'Dikenali Qoqo' : 'Dipilih manual'}',
+                                style: const TextStyle(
+                                  color: questMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+            Container(
+              decoration: const BoxDecoration(
+                color: questSurface,
+                border: Border(top: BorderSide(color: questBorder)),
+              ),
+              child: SafeArea(
+                top: false,
+                minimum: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  child: const Text('Tutup'),
                 ),
               ),
+            ),
           ],
         );
       },
