@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { rankExperiences } from "./discovery";
 import { createGeminiClient } from "./gemini";
-import { interpretIntent, recognizePhoto } from "./interpretation";
+import { composeQoqoReply, interpretIntent, recognizePhoto } from "./interpretation";
 
 const preferences = { interests: ["CULINARY"], durationMinutes: 30, budgetMaxIdr: 25_000, area: null };
 const demo = {
@@ -27,14 +27,26 @@ test("recognition drops unknown IDs and intent rejects unsupported categories", 
   const candidates = [{ id, name: "Coto", recognitionHint: null }];
   assert.deepEqual(await recognizePhoto(async () => ({ candidateIds: [unknown, id, id] }), new Uint8Array(), candidates), [id]);
   await assert.rejects(interpretIntent(async () => ({
-    interests: ["UNKNOWN"], area: null, durationMinutes: null, budgetMaxIdr: null, reply: null,
+    interests: ["UNKNOWN"], area: null, durationMinutes: null, budgetMaxIdr: null,
   }), "Kuliner", ["CULINARY"], []), /GEMINI_INVALID_OUTPUT/);
-  const parsed = await interpretIntent(async () => ({
-    interests: ["SOUVENIR"], area: null, durationMinutes: null, budgetMaxIdr: null,
-    reply: "Siap! Ini rekomendasi tempat oleh-oleh khas Makassar yang cocok buat kamu.",
-  }), "mau beli oleh-oleh", ["CULINARY", "SOUVENIR"], []);
-  assert.deepEqual(parsed.interests, ["SOUVENIR"]);
-  assert.match(parsed.reply ?? "", /oleh-oleh/);
+  const reply = await composeQoqoReply(
+    async () => ({
+      reply: "Aku pilihkan Cahaya Oleh-Oleh di Wajo karena cocok untuk berburu oleh-oleh khas Makassar dengan durasi singkat sekitar 30 menit.",
+    }),
+    "mau beli oleh-oleh",
+    [{
+      name: "Cahaya Oleh-Oleh",
+      category: "SOUVENIR",
+      area: "Wajo",
+      description: "Toko oleh-oleh khas Makassar.",
+      durationMinutes: 30,
+      priceMinIdr: null,
+      priceMaxIdr: null,
+      distanceKm: null,
+      reason: "Sesuai minat yang kamu pilih",
+    }],
+  );
+  assert.match(reply, /Cahaya Oleh-Oleh/);
 });
 
 test("Gemini uses at most one timeout retry", async () => {

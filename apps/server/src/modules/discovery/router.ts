@@ -8,7 +8,7 @@ import { productAccess } from "../../product-access";
 import { rateLimit } from "../../rate-limit";
 import { type DiscoveryContext, rankExperiences } from "../ai/discovery";
 import { GeminiFailure } from "../ai/gemini";
-import { interpretIntent } from "../ai/interpretation";
+import { composeQoqoReply, interpretIntent } from "../ai/interpretation";
 import { catalogRows, categoryCode, experienceView } from "../catalog/repository";
 import { emptyPreferences, preferenceSchema, readPreferences } from "../preferences/router";
 
@@ -54,7 +54,6 @@ async function discovery(req: Request, res: Response, user: ActiveUser | null) {
         budgetMaxIdr: inferred.budgetMaxIdr ?? current.budgetMaxIdr,
         area: inferred.area || current.area,
       };
-      reply = inferred.reply;
       source = "AI";
     } catch (error) {
       fallbackReason = error instanceof GeminiFailure ? error.code : "GEMINI_UNAVAILABLE";
@@ -64,6 +63,30 @@ async function discovery(req: Request, res: Response, user: ActiveUser | null) {
   const rewarding = new Set(upcoming.map(({ experienceId }) => experienceId));
   const realRows = rows.some((row) => !row.isDemo) ? rows.filter((row) => !row.isDemo) : rows;
   const items = rankExperiences(realRows.map(experienceView), context, location ?? null, explored, rewarding);
+  if (prompt && source === "AI") {
+    try {
+      reply = await composeQoqoReply(
+        gemini,
+        prompt,
+        items.map(({ experience, distanceKm, reason }) => ({
+          name: experience.name,
+          category: experience.category,
+          area: experience.area,
+          description: experience.description,
+          durationMinutes: experience.durationMinutes,
+          priceMinIdr: experience.priceMinIdr,
+          priceMaxIdr: experience.priceMaxIdr,
+          distanceKm,
+          reason,
+        })),
+      );
+    } catch {
+      const top = items[0];
+      reply = top
+        ? `Aku pilihkan ${top.experience.name}${top.experience.area ? ` di ${top.experience.area}` : ""} karena ${top.reason.toLowerCase()}. ${top.experience.description}`
+        : "Aku belum menemukan tempat yang cocok dengan semua kriteriamu. Coba ubah kata kunci atau longgarkan preferensi, ya!";
+    }
+  }
   res.json({
     items, source, fallbackReason, reply,
     emptyReason: items.length ? null : rows.length ? "FILTERS_TOO_STRICT" : "NO_ACTIVE_EXPERIENCES",

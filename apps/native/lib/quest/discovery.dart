@@ -262,10 +262,16 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
             builder: (data) {
               final rows = jsonItems(data);
               final rawReply = (data['reply'] as String?)?.trim();
+              final topExp = rows.isNotEmpty
+                  ? Experience(rows.first['experience'] as Json)
+                  : null;
+              final topReason = rows.isNotEmpty
+                  ? (rows.first['reason'] as String?)?.trim()
+                  : null;
               final qoqoReply = (rawReply != null && rawReply.isNotEmpty)
                   ? rawReply
-                  : rows.isNotEmpty
-                  ? 'Ini rekomendasi dari katalog yang paling pas buat permintaan kamu!'
+                  : topExp != null
+                  ? 'Aku pilihkan ${topExp.name}${topExp.area != null ? ' di ${topExp.area}' : ''} karena ${topReason?.toLowerCase() ?? 'cocok dengan pilihanmu'}. ${topExp.description}'
                   : 'Aku belum nemu tempat yang pas dengan permintaan itu. Coba ubah kata kuncinya, ya!';
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
