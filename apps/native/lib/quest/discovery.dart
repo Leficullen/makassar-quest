@@ -224,15 +224,32 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
           const SizedBox(height: 8),
         ],
         if (widget.ask && _submitted?.isNotEmpty == true)
-          Align(
-            alignment: Alignment.centerRight,
-            child: Card(
-              color: questMaroon,
-              child: Padding(
-                padding: const EdgeInsets.all(14),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 280),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                decoration: const BoxDecoration(
+                  color: questMaroon,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(18),
+                    topRight: Radius.circular(18),
+                    bottomLeft: Radius.circular(18),
+                    bottomRight: Radius.circular(6),
+                  ),
+                ),
                 child: Text(
                   _submitted!,
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    height: 1.4,
+                  ),
                 ),
               ),
             ),
@@ -244,16 +261,81 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
             retry: _refresh,
             builder: (data) {
               final rows = jsonItems(data);
+              final rawReply = (data['reply'] as String?)?.trim();
+              final qoqoReply = (rawReply != null && rawReply.isNotEmpty)
+                  ? rawReply
+                  : rows.isNotEmpty
+                  ? 'Ini rekomendasi dari katalog yang paling pas buat permintaan kamu!'
+                  : 'Aku belum nemu tempat yang pas dengan permintaan itu. Coba ubah kata kuncinya, ya!';
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (data['fallbackReason'] != null)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 8),
-                      child: Text(
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: questCream.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: questBorder),
+                      ),
+                      child: const Text(
                         'Qoqo sedang tidak tersedia. Rekomendasi memakai aturan katalog.',
+                        style: TextStyle(color: questMuted, fontSize: 12.5),
                       ),
                     ),
+                  if (widget.ask) ...[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const QuestArt('qoqo', width: 52, height: 60),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: QuestCard(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Text(
+                                      'Qoqo',
+                                      style: TextStyle(
+                                        color: questMaroon,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    if (data['source'] == 'AI') ...[
+                                      const SizedBox(width: 4),
+                                      const Icon(
+                                        Icons.auto_awesome,
+                                        size: 13,
+                                        color: questGold,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  qoqoReply,
+                                  style: const TextStyle(
+                                    color: questBrown,
+                                    fontSize: 13.5,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   if (rows.isNotEmpty)
                     widget.next || widget.ask
                         ? ExperienceCard(

@@ -41,6 +41,7 @@ async function discovery(req: Request, res: Response, user: ActiveUser | null) {
   ]);
   const current: DiscoveryContext = preferences ?? saved;
   let fallbackReason: string | null = null;
+  let reply: string | null = null;
   let source = "RULE";
   let context = current;
   if (prompt && rows.length) {
@@ -48,11 +49,12 @@ async function discovery(req: Request, res: Response, user: ActiveUser | null) {
       const inferred = await interpretIntent(gemini, prompt, categoryCode.options,
         [...new Set(rows.flatMap(({ area }) => area ? [area] : []))]);
       context = {
-        interests: current.interests.length ? current.interests : inferred.interests,
-        durationMinutes: current.durationMinutes ?? inferred.durationMinutes,
-        budgetMaxIdr: current.budgetMaxIdr ?? inferred.budgetMaxIdr,
-        area: current.area || inferred.area,
+        interests: inferred.interests.length ? inferred.interests : current.interests,
+        durationMinutes: inferred.durationMinutes ?? current.durationMinutes,
+        budgetMaxIdr: inferred.budgetMaxIdr ?? current.budgetMaxIdr,
+        area: inferred.area || current.area,
       };
+      reply = inferred.reply;
       source = "AI";
     } catch (error) {
       fallbackReason = error instanceof GeminiFailure ? error.code : "GEMINI_UNAVAILABLE";
@@ -63,7 +65,7 @@ async function discovery(req: Request, res: Response, user: ActiveUser | null) {
   const realRows = rows.some((row) => !row.isDemo) ? rows.filter((row) => !row.isDemo) : rows;
   const items = rankExperiences(realRows.map(experienceView), context, location ?? null, explored, rewarding);
   res.json({
-    items, source, fallbackReason,
+    items, source, fallbackReason, reply,
     emptyReason: items.length ? null : rows.length ? "FILTERS_TOO_STRICT" : "NO_ACTIVE_EXPERIENCES",
   });
 }

@@ -27,8 +27,14 @@ test("recognition drops unknown IDs and intent rejects unsupported categories", 
   const candidates = [{ id, name: "Coto", recognitionHint: null }];
   assert.deepEqual(await recognizePhoto(async () => ({ candidateIds: [unknown, id, id] }), new Uint8Array(), candidates), [id]);
   await assert.rejects(interpretIntent(async () => ({
-    interests: ["UNKNOWN"], area: null, durationMinutes: null, budgetMaxIdr: null,
+    interests: ["UNKNOWN"], area: null, durationMinutes: null, budgetMaxIdr: null, reply: null,
   }), "Kuliner", ["CULINARY"], []), /GEMINI_INVALID_OUTPUT/);
+  const parsed = await interpretIntent(async () => ({
+    interests: ["SOUVENIR"], area: null, durationMinutes: null, budgetMaxIdr: null,
+    reply: "Siap! Ini rekomendasi tempat oleh-oleh khas Makassar yang cocok buat kamu.",
+  }), "mau beli oleh-oleh", ["CULINARY", "SOUVENIR"], []);
+  assert.deepEqual(parsed.interests, ["SOUVENIR"]);
+  assert.match(parsed.reply ?? "", /oleh-oleh/);
 });
 
 test("Gemini uses at most one timeout retry", async () => {
