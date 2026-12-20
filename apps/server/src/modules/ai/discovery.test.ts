@@ -27,7 +27,7 @@ test("recognition drops unknown IDs and intent rejects unsupported categories", 
   const candidates = [{ id, name: "Coto", recognitionHint: null }];
   assert.deepEqual(await recognizePhoto(async () => ({ candidateIds: [unknown, id, id] }), new Uint8Array(), candidates), [id]);
   await assert.rejects(interpretIntent(async () => ({
-    interests: ["UNKNOWN"], area: null, durationMinutes: null, budgetMaxIdr: null,
+    interests: ["UNKNOWN"], area: null, durationMinutes: null, budgetMaxIdr: null, keywords: [],
   }), "Kuliner", ["CULINARY"], []), /GEMINI_INVALID_OUTPUT/);
   const reply = await composeQoqoReply(
     async () => ({
@@ -82,4 +82,8 @@ test("research dataset preserves unknown distance, budget and time behavior", as
   const priced = all.find((item) => item.priceMaxIdr !== null && item.priceMaxIdr > 50_000)!;
   assert.equal(rankExperiences([priced], { ...base, budgetMaxIdr: 50_000 }, zero, null, new Set()).length, 0);
   assert.equal(rankExperiences([byName("Pallubasa Serigala")], base, null, null, new Set())[0]!.distanceKm, null);
+  const pisangIjo = rankExperiences(all, { ...base, interests: ["CULINARY"], keywords: ["pisang ijo"] }, null, null, new Set());
+  assert.ok(pisangIjo.length >= 2);
+  assert.ok(pisangIjo.every(({ experience }) => experience.name.toLowerCase().includes("pisang ijo")));
+  assert.match(pisangIjo[0]!.reason, /Sesuai topik yang kamu cari/);
 });
