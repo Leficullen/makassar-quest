@@ -83,13 +83,20 @@ class _PlacePhotoGalleryState extends State<PlacePhotoGallery> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           widget.fallback,
-          if (_loading)
-            const LinearProgressIndicator()
-          else if (!_attempted)
-            TextButton(
-              onPressed: _load,
-              child: const Text('Lihat foto Google Maps'),
+          if (_loading) ...[
+            const SizedBox(height: 8),
+            const ClipRRect(
+              borderRadius: BorderRadius.all(Radius.circular(999)),
+              child: LinearProgressIndicator(minHeight: 4),
             ),
+          ] else if (!_attempted) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _load,
+              icon: const Icon(Icons.photo_library_outlined, size: 18),
+              label: const Text('Lihat foto Google Maps'),
+            ),
+          ],
         ],
       );
     }
