@@ -53,6 +53,7 @@ async function discovery(req: Request, res: Response, user: ActiveUser | null) {
         durationMinutes: inferred.durationMinutes ?? current.durationMinutes,
         budgetMaxIdr: inferred.budgetMaxIdr ?? current.budgetMaxIdr,
         area: inferred.area || current.area,
+        keywords: inferred.keywords,
       };
       source = "AI";
     } catch (error) {

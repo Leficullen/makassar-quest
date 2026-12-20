@@ -5,11 +5,14 @@ export type DiscoveryContext = {
   durationMinutes: number | null;
   budgetMaxIdr: number | null;
   area: string | null;
+  keywords?: string[];
 };
 
 type Candidate = {
   id: string;
   category: string;
+  name?: string;
+  description?: string;
   durationMinutes: number | null;
   priceMaxIdr: number | null;
   location: Geo | null;
@@ -32,11 +35,23 @@ export function rankExperiences<T extends Candidate>(
   explored: ReadonlySet<string> | null, rewarded: ReadonlySet<string>,
 ) {
   const { interests, durationMinutes, budgetMaxIdr, area } = preferences;
-  return candidates.filter((item) =>
+  const keywords = (preferences.keywords ?? [])
+    .map((term) => term.trim().toLowerCase())
+    .filter((term) => term.length >= 2);
+  const filtered = candidates.filter((item) =>
     (durationMinutes === null || item.durationMinutes === null || item.durationMinutes <= durationMinutes) &&
     (budgetMaxIdr === null || item.priceMaxIdr === null || item.priceMaxIdr <= budgetMaxIdr) &&
     (!area || item.area?.toLowerCase() === area.toLowerCase()),
-  ).map((experience) => {
+  );
+  const matchesKeyword = (item: T) => {
+    if (!keywords.length) return false;
+    const haystack = `${item.name ?? ""} ${item.description ?? ""}`.toLowerCase();
+    return keywords.some((term) => haystack.includes(term));
+  };
+  const keywordMatched = keywords.length ? filtered.filter(matchesKeyword) : [];
+  const pool = keywordMatched.length ? keywordMatched : filtered;
+
+  return pool.map((experience) => {
     const distanceKm = location && experience.location && !experience.isDemo
       ? straightLineKm(location, experience.location)
       : null;
@@ -45,6 +60,7 @@ export function rankExperiences<T extends Candidate>(
       factors.push({ weight, score, reason: score > 0 ? reason : null });
     };
 
+    if (keywordMatched.length) add(0.40, 1, "Sesuai topik yang kamu cari");
     if (interests.length) add(0.35, Number(interests.includes(experience.category)), "Sesuai minat yang kamu pilih");
     if (distanceKm !== null) add(0.25, Math.max(0, 1 - distanceKm / 10), "Dekat berdasarkan jarak garis lurus");
     if (durationMinutes !== null && experience.durationMinutes !== null) {
