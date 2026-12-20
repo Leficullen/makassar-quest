@@ -98,6 +98,7 @@ class ExperienceCard extends StatelessWidget {
                 color: questCream,
                 borderRadius: BorderRadius.circular(12),
               ),
+              clipBehavior: Clip.antiAlias,
               child: item.isCoto
                   ? const Padding(
                       padding: EdgeInsets.all(7),
@@ -140,21 +141,103 @@ class ExperienceCard extends StatelessWidget {
 }
 
 class ExperienceCategoryIcon extends StatelessWidget {
-  const ExperienceCategoryIcon({super.key, required this.category});
+  const ExperienceCategoryIcon({
+    super.key,
+    required this.category,
+    this.size = 42,
+  });
   final String category;
+  final double size;
+
+  static Color tintFor(String category) => switch (category) {
+    'CULINARY' => const Color(0xfffbe5ab),
+    'HERITAGE' || 'CULTURE' => const Color(0xfff4e1cf),
+    'NATURE' => const Color(0xffdcefe2),
+    'CRAFT' || 'SOUVENIR' => const Color(0xfff8e3d0),
+    'HIDDEN_GEM' => const Color(0xffe4ebf5),
+    'MOMENT' => const Color(0xfff9e4c8),
+    _ => questCream,
+  };
+
+  static String artFor(String category) => switch (category) {
+    'CULINARY' => 'interest-food',
+    'HERITAGE' => 'interest-heritage',
+    'CULTURE' => 'interest-culture',
+    'NATURE' => 'interest-nature',
+    'CRAFT' || 'SOUVENIR' => 'interest-market',
+    'HIDDEN_GEM' => 'interest-hidden',
+    'MOMENT' => 'interest-photo',
+    _ => 'interest-hidden',
+  };
 
   @override
-  Widget build(BuildContext context) => Icon(
-    switch (category) {
-      'CULINARY' => Icons.restaurant_outlined,
-      'CULTURE' || 'HERITAGE' => Icons.account_balance_outlined,
-      'NATURE' => Icons.park_outlined,
-      'CRAFT' || 'SOUVENIR' => Icons.storefront_outlined,
-      _ => Icons.explore_outlined,
-    },
-    size: 32,
-    color: questMaroon,
+  Widget build(BuildContext context) => ColoredBox(
+    color: tintFor(category),
+    child: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: QuestArt(artFor(category), width: size, height: size),
+      ),
+    ),
   );
+}
+
+class ExperienceHeroIllustration extends StatelessWidget {
+  const ExperienceHeroIllustration({
+    super.key,
+    required this.category,
+    this.height = 240,
+  });
+
+  final String category;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final gradient = switch (category) {
+      'NATURE' => const [Color(0xffffe2a8), Color(0xff4a88b5)],
+      'CULINARY' => const [Color(0xffffe0a3), Color(0xffe8a962)],
+      'CRAFT' || 'SOUVENIR' => const [Color(0xfffbe6bd), Color(0xffd79b68)],
+      _ => const [Color(0xffffdaa1), Color(0xff315583)],
+    };
+    final centerAsset = switch (category) {
+      'HERITAGE' => 'assets/launch/fort.svg',
+      'CULTURE' => 'assets/launch/mosque.svg',
+      'NATURE' => 'assets/launch/pinisi.svg',
+      'CULINARY' => 'assets/quest/coto-detail.svg',
+      'CRAFT' || 'SOUVENIR' => 'assets/launch/house.svg',
+      _ => 'assets/quest/travel-qoqo.svg',
+    };
+    return SizedBox(
+      width: double.infinity,
+      height: height,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: gradient,
+                ),
+              ),
+            ),
+          ),
+          const Positioned.fill(child: QuestArt('losari')),
+          Padding(
+            padding: const EdgeInsets.only(top: 24, bottom: 8),
+            child: SvgPicture.asset(
+              centerAsset,
+              height: height * 0.62,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class CatalogScreen extends StatefulWidget {

@@ -244,16 +244,12 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 : SizedBox(
                     height: 156,
                     width: double.infinity,
-                    child: ColoredBox(
-                      color: questCream,
-                      child: CatalogImages(
-                        id: item.id,
-                        compact: true,
-                        fallback: Center(
-                          child: ExperienceCategoryIcon(
-                            category: item.category,
-                          ),
-                        ),
+                    child: CatalogImages(
+                      id: item.id,
+                      compact: true,
+                      fallback: ExperienceHeroIllustration(
+                        category: item.category,
+                        height: 156,
                       ),
                     ),
                   ),
