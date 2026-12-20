@@ -14,11 +14,13 @@ class CatalogImages extends StatefulWidget {
     required this.id,
     required this.fallback,
     this.compact = false,
+    this.edgeToEdge = false,
     this.loadPlaces,
   });
   final String id;
   final Widget fallback;
   final bool compact;
+  final bool edgeToEdge;
   final Future<List<Json>> Function()? loadPlaces;
   @override
   State<CatalogImages> createState() => _CatalogImagesState();
@@ -157,20 +159,28 @@ class _CatalogImagesState extends State<CatalogImages> {
     final attribution = photo['attribution'] as String?;
     final source = photo['source'] as String?;
     final license = photo['license'] as String?;
+    final isWikimedia =
+        (attribution?.contains('Wikimedia Commons') ?? false) ||
+        (source?.contains('wikimedia.org') ?? false);
+    final sourceLabel = isWikimedia
+        ? 'Sumber foto (Wikimedia Commons)'
+        : 'Sumber foto';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          height: 224,
-          decoration: BoxDecoration(
-            color: questCream,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: questBorder),
-            boxShadow: const [
-              BoxShadow(color: Color(0xffdec9ac), offset: Offset(0, 3)),
-            ],
-          ),
+          height: widget.edgeToEdge ? 248 : 224,
+          decoration: widget.edgeToEdge
+              ? const BoxDecoration(color: questCream)
+              : BoxDecoration(
+                  color: questCream,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: questBorder),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0xffdec9ac), offset: Offset(0, 3)),
+                  ],
+                ),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             children: [
@@ -182,8 +192,9 @@ class _CatalogImagesState extends State<CatalogImages> {
               ),
               if (label != null)
                 Positioned(
-                  top: 12,
-                  left: 12,
+                  top: widget.edgeToEdge ? 58 : 12,
+                  right: widget.edgeToEdge ? 16 : null,
+                  left: widget.edgeToEdge ? null : 12,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -306,69 +317,31 @@ class _CatalogImagesState extends State<CatalogImages> {
             ],
           ),
         ),
-        if (attribution != null || source != null || license != null) ...[
-          const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: questCream.withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: questBorder),
+        if (source != null || license != null)
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              widget.edgeToEdge ? 20 : 4,
+              8,
+              widget.edgeToEdge ? 20 : 4,
+              0,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Wrap(
+              spacing: 14,
+              runSpacing: 4,
               children: [
-                if (attribution != null)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 1.5),
-                        child: Icon(
-                          Icons.photo_camera_outlined,
-                          size: 13.5,
-                          color: questMuted,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          attribution,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: questMuted,
-                            fontSize: 11.5,
-                            height: 1.35,
-                          ),
-                        ),
-                      ),
-                    ],
+                if (source != null)
+                  _CreditLink(
+                    label: sourceLabel,
+                    onTap: () => _openExternal(source),
                   ),
-                if (source != null || license != null) ...[
-                  if (attribution != null) const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 4,
-                    children: [
-                      if (source != null)
-                        _CreditLink(
-                          label: 'Sumber foto',
-                          onTap: () => _openExternal(source),
-                        ),
-                      if (license != null)
-                        _CreditLink(
-                          label: 'Lisensi',
-                          onTap: () => _openExternal(license),
-                        ),
-                    ],
+                if (license != null)
+                  _CreditLink(
+                    label: 'Lisensi',
+                    onTap: () => _openExternal(license),
                   ),
-                ],
               ],
             ),
           ),
-        ],
       ],
     );
   }

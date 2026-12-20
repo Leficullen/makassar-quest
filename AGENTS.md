@@ -37,6 +37,7 @@ Gunakan prefix `feat/` untuk branch feature dan specialist di repo ini.
 - `bun run dev:server` menjalankan Express. Gunakan `GET /api/v1/health` untuk kesiapan PostgreSQL.
 - Jalankan `bash scripts/verify-mvp.sh` untuk alur Coto dan uji konkurensi di PostgreSQL sementara. Tambahkan `--android DEVICE_ID` untuk integrasi emulator.
 - Dari `apps/native`, jalankan `flutter pub get`, `flutter analyze` dan `flutter test`.
+- Workflow Android menandatangani dan menerbitkan APK pada push ke `main`. Setup keystore, GitHub Environment, serta cara uji tanpa publikasi ada di `docs/ANDROID_RELEASE.md`.
 
 ## Better Fullstack project context
 
