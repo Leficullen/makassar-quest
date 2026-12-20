@@ -32,6 +32,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Uint8List? _preview;
   Json? _recognition;
   List<Experience> _catalog = [];
+  List<String> _aiCandidates = [];
   String? _selection;
   bool _consent = false;
   bool _busy = false;
@@ -96,6 +97,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
         _photoName = 'capture.jpg';
         _preview = bytes;
         _recognition = null;
+        _aiCandidates = [];
         _selection = null;
         _showManualPicker = false;
         _consent = false;
@@ -166,6 +168,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
       _photoName = photo.name;
       _preview = bytes;
       _recognition = null;
+      _aiCandidates = [];
       _selection = null;
       _showManualPicker = false;
       _consent = false;
@@ -190,13 +193,13 @@ class _CaptureScreenState extends State<CaptureScreen> {
         bytes: bytes,
       );
       final candidates = (result['candidateIds'] as List).cast<String>();
-      String? suggested = widget.experience?.id;
-      if (candidates.isNotEmpty) suggested = candidates.first;
+      String? suggested = candidates.isNotEmpty ? candidates.first : null;
       if (!catalog.any((item) => item.id == suggested)) suggested = null;
       if (!mounted) return;
       setState(() {
         _catalog = catalog;
         _recognition = result;
+        _aiCandidates = candidates;
         _selection = suggested;
       });
     } on Exception catch (error) {
@@ -246,6 +249,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
       _photoName = null;
       _preview = null;
       _recognition = null;
+      _aiCandidates = [];
       _selection = null;
       _showManualPicker = false;
       _consent = false;
@@ -769,7 +773,9 @@ class _CaptureScreenState extends State<CaptureScreen> {
     final selectedItem = _catalog
         .where((item) => item.id == _selection)
         .firstOrNull;
-    final showPicker = _showManualPicker || selectedItem == null;
+    final aiMatched =
+        selectedItem != null && _aiCandidates.contains(selectedItem.id);
+    final showPicker = _showManualPicker || !aiMatched;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Hasil pengenalan')),
@@ -807,7 +813,9 @@ class _CaptureScreenState extends State<CaptureScreen> {
                       child: SimulationLabel(),
                     ),
                   Text(
-                    'Kami menemukan ${selectedItem.name}!',
+                    aiMatched
+                        ? 'Kami menemukan ${selectedItem.name}!'
+                        : selectedItem.name,
                     style: Theme.of(
                       context,
                     ).textTheme.headlineSmall?.copyWith(color: questBrown),
@@ -872,15 +880,19 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   ),
                 ] else ...[
                   Text(
-                    'Pilih pengalaman yang sesuai',
+                    'Objek belum dikenali di katalog',
                     style: Theme.of(
                       context,
                     ).textTheme.titleLarge?.copyWith(color: questBrown),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _recognition!['message'] as String,
-                    style: const TextStyle(color: questMuted, fontSize: 13.5),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Qoqo tidak menemukan makanan, landmark, atau oleh-oleh Makassar yang cocok pada foto ini. Coba foto ulang objeknya lebih dekat, atau pilih secara manual di bawah.',
+                    style: TextStyle(
+                      color: questMuted,
+                      fontSize: 13.5,
+                      height: 1.45,
+                    ),
                   ),
                 ],
                 if (showPicker) ...[
@@ -889,7 +901,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                     initialValue: _selection,
                     isExpanded: true,
                     decoration: const InputDecoration(
-                      labelText: 'Pilih pengalaman dari katalog',
+                      labelText: 'Pilih pengalaman secara manual',
                     ),
                     items: [
                       for (final item in _catalog)
@@ -936,16 +948,16 @@ class _CaptureScreenState extends State<CaptureScreen> {
                     onPressed: _busy
                         ? null
                         : () {
-                            if (!_showManualPicker && selectedItem != null) {
+                            if (aiMatched && !_showManualPicker) {
                               setState(() => _showManualPicker = true);
                             } else {
-                              _pick(ImageSource.gallery);
+                              _discardPhoto();
                             }
                           },
                     child: Text(
-                      !_showManualPicker && selectedItem != null
+                      aiMatched && !_showManualPicker
                           ? 'Bukan Ini'
-                          : 'Ganti Foto',
+                          : 'Foto Ulang',
                     ),
                   ),
                 ],
