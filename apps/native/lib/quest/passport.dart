@@ -580,22 +580,12 @@ class _StampTile extends StatelessWidget {
         onTap: collected == null ? null : () => open(collected),
         child: Column(
           children: [
-            if (item.isCoto && collected != null)
-              const QuestArt('coto-stamp', width: 72, height: 72)
-            else
-              CircleAvatar(
-                radius: 36,
-                backgroundColor: collected == null
-                    ? questCream
-                    : const Color(0xfffbe5ab),
-                child: Icon(
-                  collected == null
-                      ? Icons.lock_outline
-                      : Icons.verified_outlined,
-                  size: 33,
-                  color: questBrown,
-                ),
-              ),
+            QuestStampArt(
+              category: item.category,
+              isCoto: item.isCoto,
+              locked: collected == null,
+              size: 72,
+            ),
             Text(
               item.collectible['name'] as String,
               textAlign: TextAlign.center,

@@ -146,7 +146,11 @@ class _QuestShellState extends State<QuestShell> {
                 details: QuestCard(
                   child: Row(
                     children: [
-                      const QuestArt('stamp-taste', width: 54, height: 54),
+                      QuestStampArt(
+                        category: item?.category,
+                        isCoto: item?.isCoto ?? false,
+                        size: 54,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(

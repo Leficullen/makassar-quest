@@ -333,18 +333,11 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
                           padding: const EdgeInsets.all(14),
                           child: Row(
                             children: [
-                              if (item.isCoto)
-                                const QuestArt(
-                                  'coto-stamp',
-                                  width: 52,
-                                  height: 52,
-                                )
-                              else
-                                const QuestArt(
-                                  'stamp-taste',
-                                  width: 52,
-                                  height: 52,
-                                ),
+                              QuestStampArt(
+                                category: item.category,
+                                isCoto: item.isCoto,
+                                size: 54,
+                              ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(

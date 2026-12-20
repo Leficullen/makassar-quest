@@ -28,6 +28,45 @@ class QuestArt extends StatelessWidget {
   );
 }
 
+class QuestStampArt extends StatelessWidget {
+  const QuestStampArt({
+    super.key,
+    required this.category,
+    this.size = 54,
+    this.locked = false,
+    this.isCoto = false,
+  });
+
+  final String? category;
+  final double size;
+  final bool locked;
+  final bool isCoto;
+
+  static String assetFor(
+    String? category, {
+    bool locked = false,
+    bool isCoto = false,
+  }) {
+    if (locked) return 'stamp-terkunci';
+    if (isCoto) return 'coto-stamp';
+    return switch (category) {
+      'CULINARY' => 'stamp-taste',
+      'HERITAGE' || 'CULTURE' => 'stamp-heritage',
+      'CRAFT' || 'SOUVENIR' => 'stamp-made-in',
+      'HIDDEN_GEM' || 'NATURE' => 'stamp-hidden',
+      'MOMENT' => 'stamp-moments',
+      _ => 'stamp-taste',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) => QuestArt(
+    assetFor(category, locked: locked, isCoto: isCoto),
+    width: size,
+    height: size,
+  );
+}
+
 class SimulationLabel extends StatelessWidget {
   const SimulationLabel({super.key});
 
