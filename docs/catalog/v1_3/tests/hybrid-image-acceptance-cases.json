@@ -1,0 +1,74 @@
+[
+  {
+    "testId": "HYB-01",
+    "input": "Exact photo location opens",
+    "expected": "Existing cover/gallery first, original keys unchanged.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "HYB-02",
+    "input": "Merchant without verified Places ID with ready illustration",
+    "expected": "Category image visibly labeled; no fabricated photo or branch.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "HYB-03",
+    "input": "Merchant with pending-only illustration",
+    "expected": "Category icon; pending candidate never requested or shown.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "HYB-04",
+    "input": "Review a same-name wrong branch Google match",
+    "expected": "Reject; do not persist ID or call photos.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "HYB-05",
+    "input": "Verified match returns 3 suitable photos with authorAttributions",
+    "expected": "Show provider and per-image attribution, cap 5, no persistent caching.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "HYB-06",
+    "input": "Place Photos returns zero/timeout/403/429",
+    "expected": "Fall back without crash; no automatic request loop.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "HYB-07",
+    "input": "Inspect permanent storage and app bundle",
+    "expected": "No Google photo bytes, names, URLs, metadata or API credentials stored.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "HYB-08",
+    "input": "Open same fallback across 5 souvenir merchants",
+    "expected": "Shared pool referenced, no duplicate R2 objects, illustration label visible.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "HYB-09",
+    "input": "Offline mode for Coto, Konro, landmark",
+    "expected": "Coto illustration, Konro icon, existing exact landmark; no claim of venue match.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "HYB-10",
+    "input": "Reimport twice and compare DB snapshot",
+    "expected": "No unrelated changes, same stable IDs, no duplicate catalog keys.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "HYB-11",
+    "input": "Open preview/credit of every ready fallback",
+    "expected": "Author/source/license and image modification accessible, no implied merchant affiliation.",
+    "status": "NOT_RUN"
+  },
+  {
+    "testId": "HYB-12",
+    "input": "Inspect fallback on the AI recommendation screen",
+    "expected": "Only presentation changes; no ranking/distance/reward effects.",
+    "status": "NOT_RUN"
+  }
+]

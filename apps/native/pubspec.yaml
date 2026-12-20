@@ -20,6 +20,7 @@ dependencies:
   mobile_scanner: ^7.5.1
   pointer_interceptor: ^0.10.1+3
   qr_flutter: ^4.1.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -35,6 +36,63 @@ flutter:
     - assets/auth/
     - assets/launch/
     - assets/quest/
+    - assets/catalog/manifest.json
+    - assets/catalog/akkarena/
+    - assets/catalog/fallback/coto/198479133/
+    - assets/catalog/fallback/coto/31360754/
+    - assets/catalog/fallback/jalangkote/98927449/
+    - assets/catalog/fallback/pisang_ijo/198479813/
+    - assets/catalog/fallback/pisang_ijo/74801226/
+    - assets/catalog/fallback/regional_crafts/73951847/
+    - assets/catalog/fallback/regional_souvenirs/198518250/
+    - assets/catalog/fallback/regional_souvenirs/89128568/
+    - assets/catalog/fallback/regional_souvenirs/89128570/
+    - assets/catalog/fort_rotterdam/
+    - assets/catalog/fort_rotterdam/gallery/108454129/
+    - assets/catalog/fort_rotterdam/gallery/188872482/
+    - assets/catalog/fort_rotterdam/gallery/188872500/
+    - assets/catalog/fort_rotterdam/gallery/188874751/
+    - assets/catalog/la_galigo/
+    - assets/catalog/la_galigo/gallery/188873293/
+    - assets/catalog/la_galigo/gallery/193498850/
+    - assets/catalog/la_galigo/gallery/193498851/
+    - assets/catalog/losari/
+    - assets/catalog/losari/gallery/190752146/
+    - assets/catalog/losari/gallery/61625792/
+    - assets/catalog/losari/gallery/78635806/
+    - assets/catalog/losari/gallery/89646998/
+    - assets/catalog/makam_tallo/
+    - assets/catalog/makam_tallo/gallery/199779517/
+    - assets/catalog/makam_tallo/gallery/199779522/
+    - assets/catalog/makam_tallo/gallery/199779529/
+    - assets/catalog/makam_tallo/gallery/199779540/
+    - assets/catalog/mandala/
+    - assets/catalog/mandala/gallery/188873974/
+    - assets/catalog/mandala/gallery/199757016/
+    - assets/catalog/masjid_99/
+    - assets/catalog/masjid_99/gallery/163003248/
+    - assets/catalog/masjid_99/gallery/181544404/
+    - assets/catalog/masjid_99/gallery/188601600/
+    - assets/catalog/masjid_99/gallery/188872494/
+    - assets/catalog/masjid_raya/
+    - assets/catalog/masjid_raya/gallery/116027606/
+    - assets/catalog/masjid_raya/gallery/188873060/
+    - assets/catalog/masjid_raya/gallery/4438766/
+    - assets/catalog/museum_kota/
+    - assets/catalog/museum_kota/gallery/156851894/
+    - assets/catalog/museum_kota/gallery/156851899/
+    - assets/catalog/museum_kota/gallery/156851909/
+    - assets/catalog/museum_kota/gallery/156851912/
+    - assets/catalog/paotere/
+    - assets/catalog/paotere/gallery/198728860/
+    - assets/catalog/paotere/gallery/198728868/
+    - assets/catalog/paotere/gallery/198730240/
+    - assets/catalog/samalona/
+    - assets/catalog/samalona/gallery/200360187/
+    - assets/catalog/samalona/gallery/76229524/
+    - assets/catalog/samalona/gallery/85005450/
+    - assets/catalog/taman_macan/
+    - assets/catalog/taman_macan/gallery/195127571/
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/Poppins-OFL.txt
   fonts:

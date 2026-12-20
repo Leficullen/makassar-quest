@@ -31,7 +31,8 @@ Gunakan prefix `feat/` untuk branch feature dan specialist di repo ini.
 ## Perintah relevan
 
 - `bun run --filter @makassar-quest/api openapi:verify` memeriksa OpenAPI scaffold.
-- Importer katalog dan sample offer memakai dry-run default dan hanya menerima database lokal terisolasi; lihat `docs/DATASET_INTEGRATION.md`.
+- Importer katalog dan sample offer memakai dry-run default. Katalog juga memiliki mode khusus Zenbook dengan pemeriksaan target dan backup; lihat `docs/DATASET_INTEGRATION.md`.
+- Untuk gambar katalog hybrid jalankan `python3 scripts/validate-hybrid-assets.py` dan `bun test scripts/places-photos.test.ts`. Konfigurasi R2, syarat aktivasi Places, dan cakupan uji ada di `docs/catalog/v1_3/ACCEPTANCE.md`.
 - `bun run db:generate` membuat Prisma Client. Jalankan `db:deploy`, `db:status`, dan `db:seed` dengan URL database dev/test yang eksplisit.
 - `bun run dev:server` menjalankan Express. Gunakan `GET /api/v1/health` untuk kesiapan PostgreSQL.
 - Jalankan `bash scripts/verify-mvp.sh` untuk alur Coto dan uji konkurensi di PostgreSQL sementara. Tambahkan `--android DEVICE_ID` untuk integrasi emulator.
