@@ -1258,7 +1258,7 @@ class _StampDetailState extends State<_StampDetail> {
                   const SizedBox(height: 4),
                   Text(
                     [
-                      if (collection != null) collection,
+                      ?collection,
                       verified
                           ? 'Kunjungan terverifikasi'
                           : 'Kunjungan belum diverifikasi',
