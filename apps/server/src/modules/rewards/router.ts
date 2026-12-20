@@ -16,7 +16,7 @@ const redemptionQuery = z.strictObject({
 const limitVoucherAction = rateLimit(30);
 const newestRedemptions = [{ redeemedAt: "desc" }, { id: "asc" }] as const;
 
-const sampleOffersEnabled = env.DEMO_MODE && (env.NODE_ENV !== "production" || process.env.DEPLOYMENT_ENVIRONMENT === "staging");
+const sampleOffersEnabled = env.DEMO_MODE;
 
 function demoOnly() {
   if (!sampleOffersEnabled) throw new ApiError(404, "NOT_FOUND", "Fitur simulasi tidak tersedia.");

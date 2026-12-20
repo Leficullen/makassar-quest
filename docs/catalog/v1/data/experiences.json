@@ -98,15 +98,37 @@
     "id": "real_bravo_andalas",
     "category": "CULINARY",
     "name": "Warung Bravo Pisang Ijo",
-    "description": "Singgah untuk mencicipi es pisang ijo.",
+    "description": "Singgah untuk mencicipi es pisang ijo legendaris Makassar di kawasan Andalas.",
     "area": "Bontoala",
-    "location": null,
+    "location": {
+      "latitude": -5.12258,
+      "longitude": 119.41792
+    },
     "durationMinutes": 30,
-    "priceMinIdr": null,
-    "priceMaxIdr": null,
+    "priceMinIdr": 20000,
+    "priceMaxIdr": 35000,
     "imageAsset": null,
-    "recognitionHint": "Objek/produk yang sesuai dengan Warung Bravo Pisang Ijo; tidak membuktikan lokasi toko atau kunjungan.",
+    "recognitionHint": "Warung Bravo Pisang Ijo. Es Pisang Ijo khas Makassar: irisan pisang dibalut kulit adonan tepung berwarna hijau pandan, disajikan dengan bubur sumsum putih lembut, sirup cocopandan merah/pink, dan es serut atau es batu; tidak membuktikan lokasi toko atau kunjungan.",
     "collectibleId": "stamp_real_bravo_andalas",
+    "active": true,
+    "isDemo": false
+  },
+  {
+    "id": "real_muda_mudi_pisang_ijo",
+    "category": "CULINARY",
+    "name": "RM Muda Mudi (Es Pisang Ijo)",
+    "description": "Nikmati es pisang ijo klasik Makassar di rumah makan legendaris kawasan Maricaya.",
+    "area": "Makassar",
+    "location": {
+      "latitude": -5.15019,
+      "longitude": 119.42171
+    },
+    "durationMinutes": 35,
+    "priceMinIdr": 35000,
+    "priceMaxIdr": 38000,
+    "imageAsset": null,
+    "recognitionHint": "RM Muda Mudi Es Pisang Ijo. Es Pisang Ijo khas Makassar: irisan pisang dibalut kulit adonan tepung berwarna hijau pandan, disajikan dengan bubur sumsum putih lembut, sirup cocopandan merah/pink, dan es serut atau es batu; tidak membuktikan lokasi toko atau kunjungan.",
+    "collectibleId": "stamp_real_muda_mudi_pisang_ijo",
     "active": true,
     "isDemo": false
   },

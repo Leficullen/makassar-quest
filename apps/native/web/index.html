@@ -49,6 +49,75 @@
         opened.opener = null;
         return true;
       };
+      window.makassarCamera = (function () {
+        const views = new Map();
+        const streams = new Map();
+        return {
+          createView: function (id) {
+            const video = document.createElement('video');
+            video.autoplay = true;
+            video.playsInline = true;
+            video.muted = true;
+            video.setAttribute('playsinline', '');
+            video.setAttribute('muted', '');
+            video.style.width = '100%';
+            video.style.height = '100%';
+            video.style.objectFit = 'cover';
+            video.style.display = 'block';
+            video.style.background = '#3a2315';
+            views.set(id, video);
+            return video;
+          },
+          start: async function (id) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+            this.stop(id);
+            const video = views.get(id);
+            if (!video) return false;
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+                audio: false,
+              });
+              streams.set(id, stream);
+              video.srcObject = stream;
+              await video.play();
+              return true;
+            } catch (_) {
+              return false;
+            }
+          },
+          capture: function (id) {
+            const video = views.get(id);
+            if (!video || !video.videoWidth || !video.videoHeight) return '';
+            const maxDim = 1440;
+            const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+            const width = Math.max(1, Math.round(video.videoWidth * scale));
+            const height = Math.max(1, Math.round(video.videoHeight * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return '';
+            ctx.drawImage(video, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            const comma = dataUrl.indexOf(',');
+            return comma >= 0 ? dataUrl.slice(comma + 1) : '';
+          },
+          stop: function (id) {
+            const stream = streams.get(id);
+            if (stream) {
+              for (const track of stream.getTracks()) track.stop();
+              streams.delete(id);
+            }
+            const video = views.get(id);
+            if (video) video.srcObject = null;
+          },
+          dispose: function (id) {
+            this.stop(id);
+            views.delete(id);
+          },
+        };
+      })();
     </script>
   </head>
   <body>
