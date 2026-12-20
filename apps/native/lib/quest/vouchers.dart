@@ -19,7 +19,7 @@ const rewardStatus = {
   'LOCKED': 'Terkunci',
   'ELIGIBLE': 'Tersedia',
   'CLAIMED': 'Diklaim',
-  'REDEEMED': 'Ditukar',
+  'REDEEMED': 'Sudah digunakan',
   'EXPIRED': 'Kedaluwarsa',
 };
 
@@ -30,6 +30,44 @@ const rewardReasons = {
   'QUOTA_EXHAUSTED': 'Kuota habis.',
   'INACTIVE': 'Kampanye tidak aktif.',
 };
+
+/// Picks the most fitting Makassar Quest SVG artwork for a reward or voucher.
+String rewardArtFor(String title, [String merchantName = '']) {
+  final text = '$title $merchantName'.toLowerCase();
+  if (text.contains('pisang') || text.contains('camilan')) {
+    return 'pisang-reward';
+  }
+  if (text.contains('bingkisan') ||
+      text.contains('oleh') ||
+      text.contains('souvenir') ||
+      text.contains('pasar') ||
+      text.contains('arunika')) {
+    return 'interest-market';
+  }
+  if (text.contains('kriya') ||
+      text.contains('miniatur') ||
+      text.contains('phinisi') ||
+      text.contains('tenun') ||
+      text.contains('layar') ||
+      text.contains('qalontara')) {
+    return 'interest-culture';
+  }
+  if (text.contains('coto') ||
+      text.contains('kopi') ||
+      text.contains('kuliner') ||
+      text.contains('jalangkote') ||
+      text.contains('buras') ||
+      text.contains('markisa') ||
+      text.contains('pesisir')) {
+    return 'interest-food';
+  }
+  if (text.contains('benteng') ||
+      text.contains('sejarah') ||
+      text.contains('rotterdam')) {
+    return 'interest-heritage';
+  }
+  return 'pisang-reward';
+}
 
 class RewardsScreen extends StatefulWidget {
   const RewardsScreen({
@@ -58,6 +96,18 @@ class _RewardsScreenState extends State<RewardsScreen> {
   void _reload() => setState(() {
     _items = _load();
   });
+
+  void _switchSection(int id) {
+    if (id != 0 && !widget.tourist) {
+      widget.requireLogin();
+      return;
+    }
+    if (_section == id) return;
+    setState(() {
+      _section = id;
+      _items = _load();
+    });
+  }
 
   Future<void> _open(Json row) async {
     final destination = await Navigator.push<_VoucherDestination>(
@@ -88,35 +138,12 @@ class _RewardsScreenState extends State<RewardsScreen> {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      const Padding(
-        padding: EdgeInsets.all(12),
-        child: Text('Voucher simulasi tidak berlaku di bisnis nyata.'),
-      ),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            for (final (id, label) in [
-              (0, 'Explore'),
-              (1, 'Voucher saya'),
-              (2, 'Riwayat'),
-            ])
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  selected: _section == id,
-                  label: Text(label),
-                  onSelected: (_) {
-                    if (id != 0 && !widget.tourist) {
-                      return widget.requireLogin();
-                    }
-                    _section = id;
-                    _reload();
-                  },
-                ),
-              ),
-          ],
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+        child: _SegmentedTabs(
+          selected: _section,
+          labels: const ['Explore', 'Voucher Saya', 'Riwayat'],
+          onSelect: _switchSection,
         ),
       ),
       Expanded(
@@ -131,6 +158,9 @@ class _RewardsScreenState extends State<RewardsScreen> {
                       ((_section == 1) == (row['status'] == 'CLAIMED')),
                 )
                 .toList();
+            final showQoqoTip = _section == 1 && items.isNotEmpty;
+            final showFooter = _section == 0 && items.isNotEmpty;
+            final extraCount = (showQoqoTip ? 1 : 0) + (showFooter ? 1 : 0);
             return RefreshIndicator(
               onRefresh: () async {
                 _reload();
@@ -138,24 +168,44 @@ class _RewardsScreenState extends State<RewardsScreen> {
               },
               child: ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                itemCount: items.isEmpty ? 1 : items.length,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                itemCount: items.isEmpty ? 1 : items.length + extraCount,
                 itemBuilder: (_, index) {
                   if (items.isEmpty) {
-                    return QuestFeedback(
-                      art: 'empty-rewards',
-                      title: _section == 0
-                          ? 'Belum ada reward'
-                          : 'Belum ada voucher',
-                      message: _section == 0
-                          ? 'Reward muncul saat ada merchant yang berpartisipasi.'
-                          : 'Voucher akan muncul setelah kamu melakukan klaim.',
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 24),
+                      child: QuestFeedback(
+                        art: 'empty-rewards',
+                        title: _section == 0
+                            ? 'Belum ada reward'
+                            : _section == 1
+                            ? 'Belum ada voucher aktif'
+                            : 'Belum ada riwayat voucher',
+                        message: _section == 0
+                            ? 'Reward muncul saat ada merchant yang berpartisipasi.'
+                            : _section == 1
+                            ? 'Klaim reward dari tab Explore untuk menampilkan QR voucher di sini.'
+                            : 'Voucher yang sudah dipakai atau kedaluwarsa akan tercatat di sini.',
+                      ),
                     );
+                  }
+                  if (index == items.length) {
+                    if (showQoqoTip) return const _QoqoVoucherTip();
+                    if (showFooter) {
+                      return const Padding(
+                        padding: EdgeInsets.only(top: 4),
+                        child: Text(
+                          'Semua merchant dan nilai reward simulasi tidak berlaku di bisnis nyata.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12, color: questMuted),
+                        ),
+                      );
+                    }
                   }
                   final item = items[index];
                   return _RewardCard(
                     data: item,
-                    action: _section == 0 ? 'Lihat syarat' : 'Lihat voucher',
+                    section: _section,
                     onTap: () => _open(item),
                   );
                 },
@@ -169,51 +219,374 @@ class _RewardsScreenState extends State<RewardsScreen> {
   );
 }
 
-class _RewardCard extends StatelessWidget {
-  const _RewardCard({required this.data, this.onTap, this.action});
-  final Json data;
-  final VoidCallback? onTap;
-  final String? action;
+class _SegmentedTabs extends StatelessWidget {
+  const _SegmentedTabs({
+    required this.selected,
+    required this.labels,
+    required this.onSelect,
+  });
+
+  final int selected;
+  final List<String> labels;
+  final ValueChanged<int> onSelect;
 
   @override
-  Widget build(BuildContext context) => QuestCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => Container(
+    height: 44,
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: questCream,
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: questBorder),
+    ),
+    child: Row(
       children: [
-        Row(
-          children: [
-            if ((data['title'] as String).contains('Pisang Ijo'))
-              const QuestArt('pisang-reward', width: 64, height: 64)
-            else
-              const QuestArt('rewards', width: 56, height: 56),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (data['isDemo'] == true) const SimulationLabel(),
-                  Text(
-                    data['title'] as String,
-                    style: Theme.of(context).textTheme.titleMedium,
+        for (var i = 0; i < labels.length; i++)
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onSelect(i),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: selected == i ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: selected == i
+                      ? const [
+                          BoxShadow(
+                            color: Color(0x184A2B1A),
+                            blurRadius: 4,
+                            offset: Offset(0, 1),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Text(
+                  labels[i],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: selected == i
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: selected == i ? questBrown : questMuted,
                   ),
-                  Text(data['merchantName'] as String),
-                  Text(
-                    rewardStatus[data['status']] ?? '',
-                    style: const TextStyle(color: questMaroon),
-                  ),
-                ],
+                ),
               ),
             ),
-          ],
-        ),
-        if (onTap != null)
-          Align(
-            alignment: Alignment.centerRight,
-            child: OutlinedButton(onPressed: onTap, child: Text(action!)),
           ),
       ],
     ),
   );
+}
+
+class _QoqoVoucherTip extends StatelessWidget {
+  const _QoqoVoucherTip();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        const QuestArt('qoqo', width: 56, height: 56),
+        const SizedBox(width: 10),
+        Expanded(
+          child: QuestCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: const Text(
+              'Tunjukkan QR ke kasir saat membayar, ya.',
+              style: TextStyle(
+                fontSize: 13,
+                color: questBrown,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _StatusStyle {
+  const _StatusStyle({
+    required this.label,
+    required this.bg,
+    required this.fg,
+    required this.icon,
+  });
+
+  final String label;
+  final Color bg;
+  final Color fg;
+  final IconData icon;
+}
+
+_StatusStyle _statusStyleFor(Json data) {
+  final status = data['status'] as String? ?? 'LOCKED';
+  final lockedReasons = (data['lockedReasons'] as List?) ?? const [];
+  if (status == 'ELIGIBLE') {
+    return const _StatusStyle(
+      label: 'Tersedia',
+      bg: Color(0xFFE3F6EB),
+      fg: Color(0xFF1B7A46),
+      icon: Icons.check_circle_outline,
+    );
+  }
+  if (status == 'CLAIMED') {
+    return const _StatusStyle(
+      label: 'Diklaim',
+      bg: questBlue,
+      fg: Color(0xFF1F5A8C),
+      icon: Icons.confirmation_number_outlined,
+    );
+  }
+  if (status == 'REDEEMED') {
+    return const _StatusStyle(
+      label: 'Sudah digunakan',
+      bg: Color(0xFFF2ECE4),
+      fg: questMuted,
+      icon: Icons.check_circle_outline,
+    );
+  }
+  if (status == 'EXPIRED') {
+    return const _StatusStyle(
+      label: 'Kedaluwarsa',
+      bg: Color(0xFFFDE8E8),
+      fg: questMaroon,
+      icon: Icons.schedule,
+    );
+  }
+  if (lockedReasons.contains('QUOTA_EXHAUSTED')) {
+    return const _StatusStyle(
+      label: 'Kuota habis',
+      bg: Color(0xFFFEF3D6),
+      fg: Color(0xFF9A6700),
+      icon: Icons.hourglass_empty,
+    );
+  }
+  return const _StatusStyle(
+    label: 'Terkunci',
+    bg: Color(0xFFF2ECE4),
+    fg: questMuted,
+    icon: Icons.lock_outline,
+  );
+}
+
+class _RewardCard extends StatelessWidget {
+  const _RewardCard({required this.data, required this.section, this.onTap});
+
+  final Json data;
+  final int section;
+  final VoidCallback? onTap;
+
+  String _subtitleText() {
+    final status = data['status'] as String? ?? '';
+    final lockedReasons = (data['lockedReasons'] as List?) ?? const [];
+    if (status == 'REDEEMED' && data['redeemedAt'] is String) {
+      return 'Dipakai ${displayWita(data['redeemedAt'] as String)}';
+    }
+    if (status == 'EXPIRED' && data['expiresAt'] is String) {
+      return 'Berakhir ${displayWita(data['expiresAt'] as String)}';
+    }
+    if (status == 'CLAIMED' && data['expiresAt'] is String) {
+      return 'Berlaku s.d. ${displayWita(data['expiresAt'] as String)}';
+    }
+    if (lockedReasons.contains('QUOTA_EXHAUSTED')) {
+      return 'Kuota habis';
+    }
+    if (data['endsAt'] is String) {
+      final minSpend = data['minSpendIdr'] as int?;
+      final date = displayWita(data['endsAt'] as String);
+      return minSpend != null
+          ? 'Min. ${rupiah(minSpend)} · s.d. $date'
+          : 'Berlaku s.d. $date';
+    }
+    return '';
+  }
+
+  Widget _buildActionButton() {
+    final status = data['status'] as String? ?? 'LOCKED';
+    final lockedReasons = (data['lockedReasons'] as List?) ?? const [];
+    final isQuotaOut =
+        status == 'LOCKED' && lockedReasons.contains('QUOTA_EXHAUSTED');
+
+    const compactPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
+    const compactSize = Size(0, 36);
+
+    if (status == 'CLAIMED') {
+      return FilledButton(
+        onPressed: onTap,
+        style: FilledButton.styleFrom(
+          backgroundColor: questGold,
+          foregroundColor: questBrown,
+          minimumSize: compactSize,
+          padding: compactPadding,
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+        ),
+        child: const Text('Tampilkan QR'),
+      );
+    }
+    if (status == 'ELIGIBLE' && section == 0) {
+      return FilledButton(
+        onPressed: onTap,
+        style: FilledButton.styleFrom(
+          backgroundColor: questMaroon,
+          foregroundColor: Colors.white,
+          minimumSize: compactSize,
+          padding: compactPadding,
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+        ),
+        child: const Text('Klaim'),
+      );
+    }
+    if (status == 'REDEEMED' || status == 'EXPIRED' || isQuotaOut) {
+      final label = status == 'REDEEMED'
+          ? 'Terpakai'
+          : status == 'EXPIRED'
+          ? 'Kedaluwarsa'
+          : 'Habis';
+      return GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFECE6DE),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: questMuted,
+            ),
+          ),
+        ),
+      );
+    }
+    return OutlinedButton(
+      onPressed: onTap,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: questBrown,
+        side: const BorderSide(color: questBorder, width: 1.4),
+        minimumSize: compactSize,
+        padding: compactPadding,
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+      child: const Text('Lihat syarat'),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = data['title'] as String;
+    final merchantName = data['merchantName'] as String;
+    final subtitle = _subtitleText();
+    final style = _statusStyleFor(data);
+    final art = rewardArtFor(title, merchantName);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: QuestCard(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: questSurface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: questBorder),
+                  ),
+                  alignment: Alignment.center,
+                  child: QuestArt(art, width: 46, height: 46),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (data['isDemo'] == true)
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 2),
+                          child: SimulationLabel(),
+                        ),
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontSize: 15, height: 1.25),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        merchantName,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: questMuted,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      if (subtitle.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: questMuted,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: style.bg,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(style.icon, size: 14, color: style.fg),
+                      const SizedBox(width: 5),
+                      Text(
+                        style.label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: style.fg,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                if (onTap != null) _buildActionButton(),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _CampaignDetail extends StatefulWidget {
@@ -265,24 +638,14 @@ class _CampaignDetailState extends State<_CampaignDetail> {
   }
 
   Future<void> _claim(Json data) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showModalBottomSheet<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          data['isDemo'] == true ? 'Klaim voucher simulasi?' : 'Klaim voucher?',
-        ),
-        content: Text(data['title'] as String),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Klaim'),
-          ),
-        ],
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
+      builder: (context) => _ClaimConfirmSheet(data: data),
     );
     if (confirmed != true || !mounted) return;
     setState(() => _claiming = true);
@@ -304,6 +667,46 @@ class _CampaignDetailState extends State<_CampaignDetail> {
     }
   }
 
+  Widget _buildBottomBar(Json data) {
+    final Widget button;
+    if (data['voucherId'] != null) {
+      button = FilledButton(
+        onPressed: () => _showVoucher(data['voucherId'] as String),
+        child: const Text('Lihat Voucher'),
+      );
+    } else if (!widget.tourist) {
+      button = FilledButton(
+        onPressed: widget.requireLogin,
+        child: const Text('Masuk untuk Klaim'),
+      );
+    } else if (data['status'] == 'ELIGIBLE') {
+      button = FilledButton(
+        onPressed: _claiming ? null : () => _claim(data),
+        child: Text(_claiming ? 'Mengklaim…' : 'Klaim Voucher'),
+      );
+    } else {
+      final lockedReasons = (data['lockedReasons'] as List?) ?? const [];
+      final label = lockedReasons.contains('QUOTA_EXHAUSTED')
+          ? 'Kuota Habis'
+          : data['status'] == 'EXPIRED'
+          ? 'Voucher Kedaluwarsa'
+          : 'Selesaikan Syarat Kunjungan';
+      button = FilledButton(onPressed: null, child: Text(label));
+    }
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: questSurface,
+        border: Border(top: BorderSide(color: questBorder)),
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        child: button,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Detail reward')),
@@ -312,59 +715,263 @@ class _CampaignDetailState extends State<_CampaignDetail> {
       retry: _refresh,
       builder: (result) {
         final (data, experiences) = result;
+        final title = data['title'] as String;
+        final merchantName = data['merchantName'] as String;
+        final art = rewardArtFor(title, merchantName);
         final required = (data['requiredExperienceIds'] as List).cast<String>();
         final missing = (data['missingExperienceIds'] as List).cast<String>();
+        final lockedReasons = (data['lockedReasons'] as List).cast<String>();
         final experienceNames = {
           for (final row in experiences)
             row['id'] as String: row['name'] as String,
         };
-        return ListView(
-          padding: const EdgeInsets.all(16),
+        final discountPercent = data['discountPercent'] as int;
+        final minSpendIdr = data['minSpendIdr'] as int;
+        final quotaRemaining = data['quotaRemaining'] as int;
+        final quotaTotal = data['quotaTotal'] as int;
+        final endsAt = displayWita(data['endsAt'] as String);
+
+        return Column(
           children: [
-            _RewardCard(data: data),
-            const SizedBox(height: 14),
-            QuestCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
-                  Text(
-                    'Potongan ${data['discountPercent']}% · min. ${rupiah(data['minSpendIdr'] as int)}',
-                  ),
-                  Text(
-                    'Kuota ${data['quotaRemaining']} / ${data['quotaTotal']}',
-                  ),
-                  Text('Berakhir ${displayWita(data['endsAt'] as String)}'),
-                  const SizedBox(height: 12),
-                  const Text('Syarat kunjungan'),
-                  for (final id in required)
-                    Text(
-                      '${missing.contains(id) ? '○' : '✓'} ${experienceNames[id] ?? 'Pengalaman katalog'}',
+                  // Pastel gold hero banner matching Figma 20 Reward Detail
+                  Container(
+                    height: 156,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFBE5AB),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFFEED38E)),
                     ),
-                  for (final reason in (data['lockedReasons'] as List))
-                    Text(rewardReasons[reason] ?? ''),
+                    child: Stack(
+                      children: [
+                        Center(child: QuestArt(art, height: 112)),
+                        if (data['isDemo'] == true)
+                          Positioned(
+                            top: 12,
+                            left: 12,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.92),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: const SimulationLabel(),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    title,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.headlineSmall?.copyWith(height: 1.25),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    merchantName,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: questMuted,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  QuestCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    child: Column(
+                      children: [
+                        _DetailRow('Nilai', 'Diskon $discountPercent%'),
+                        const Divider(height: 16, color: questBorder),
+                        _DetailRow('Min. belanja', rupiah(minSpendIdr)),
+                        const Divider(height: 16, color: questBorder),
+                        _DetailRow(
+                          'Sisa kuota',
+                          '$quotaRemaining dari $quotaTotal',
+                        ),
+                        const Divider(height: 16, color: questBorder),
+                        _DetailRow('Berlaku', 'Sampai $endsAt'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  for (final id in required)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Icon(
+                            missing.contains(id)
+                                ? Icons.radio_button_unchecked
+                                : Icons.check_circle,
+                            size: 18,
+                            color: missing.contains(id)
+                                ? questMuted
+                                : questGold,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              missing.contains(id)
+                                  ? 'Perlu check-in: ${experienceNames[id] ?? 'Pengalaman katalog'}'
+                                  : 'Syarat terpenuhi: ${experienceNames[id] ?? 'Pengalaman katalog'}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: missing.contains(id)
+                                    ? FontWeight.w500
+                                    : FontWeight.w600,
+                                color: missing.contains(id)
+                                    ? questMuted
+                                    : questBrown,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  for (final reason in lockedReasons)
+                    if (rewardReasons[reason] != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text(
+                          rewardReasons[reason]!,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: questMaroon,
+                          ),
+                        ),
+                      ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Syarat & ketentuan',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleSmall?.copyWith(fontSize: 14),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    data['isDemo'] == true
+                        ? '1 voucher per akun. Tidak bisa digabung promo lain. Tidak bisa diuangkan. Voucher simulasi hanya untuk demo dan tidak berlaku di bisnis nyata.'
+                        : '1 voucher per akun. Tidak bisa digabung promo lain. Tidak bisa diuangkan. Perlu akun untuk klaim.',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: questMuted,
+                      height: 1.45,
+                    ),
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            if (data['voucherId'] != null)
-              FilledButton(
-                onPressed: () => _showVoucher(data['voucherId'] as String),
-                child: const Text('Lihat voucher'),
-              )
-            else if (!widget.tourist)
-              FilledButton(
-                onPressed: widget.requireLogin,
-                child: const Text('Masuk'),
-              )
-            else if (data['status'] == 'ELIGIBLE')
-              FilledButton(
-                onPressed: _claiming ? null : () => _claim(data),
-                child: Text(_claiming ? 'Mengklaim…' : 'Klaim voucher'),
-              ),
+            _buildBottomBar(data),
           ],
         );
       },
     ),
+  );
+}
+
+class _ClaimConfirmSheet extends StatelessWidget {
+  const _ClaimConfirmSheet({required this.data});
+
+  final Json data;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: questBorder,
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Center(
+            child: QuestArt('voucher-diskon', width: 82, height: 58),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            data['isDemo'] == true
+                ? 'Klaim voucher simulasi ini?'
+                : 'Klaim voucher ini?',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 18),
+          _DetailRow('Merchant', data['merchantName'] as String),
+          const SizedBox(height: 10),
+          _DetailRow('Nilai', 'Diskon ${data['discountPercent']}%'),
+          const SizedBox(height: 10),
+          _DetailRow(
+            'Berlaku',
+            'Sampai ${displayWita(data['endsAt'] as String)}',
+          ),
+          const SizedBox(height: 22),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ya, Klaim'),
+          ),
+          const SizedBox(height: 6),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        flex: 2,
+        child: Text(
+          label,
+          style: const TextStyle(fontSize: 13, color: questMuted),
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        flex: 3,
+        child: Text(
+          value,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: questBrown,
+          ),
+        ),
+      ),
+    ],
   );
 }
 
@@ -410,7 +1017,8 @@ class _VoucherDetailState extends State<VoucherDetail>
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: questCream,
     appBar: AppBar(
-      title: const Text('Voucher'),
+      backgroundColor: questCream,
+      title: const Text('Voucher aktif'),
       actions: [
         IconButton(
           onPressed: _refresh,
@@ -430,7 +1038,9 @@ class _VoucherDetailState extends State<VoucherDetail>
           return ListView(
             padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
             children: [
-              const SimulationLabel(),
+              if (voucher['isDemo'] == true)
+                const Center(child: SimulationLabel()),
+              const SizedBox(height: 8),
               QuestFeedback(
                 art: 'empty-rewards',
                 title: 'Voucher sudah kedaluwarsa',
@@ -446,53 +1056,181 @@ class _VoucherDetailState extends State<VoucherDetail>
           );
         }
         final token = voucher['token'] as String?;
-        return RefreshIndicator(
-          onRefresh: () async {
-            _refresh();
-            await _voucher.catchError((Object _) => <String, dynamic>{});
-          },
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: [
-              _RewardCard(data: voucher),
-              const SizedBox(height: 16),
-              QuestCard(
-                child: Column(
+        final expiresAt = displayWita(voucher['expiresAt'] as String);
+        return Column(
+          children: [
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  _refresh();
+                  await _voucher.catchError((Object _) => <String, dynamic>{});
+                },
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                  physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    if (token != null) ...[
-                      QrImageView(data: token, size: 195),
-                      SelectableText(token, textAlign: TextAlign.center),
-                      TextButton.icon(
-                        onPressed: () async {
-                          await Clipboard.setData(ClipboardData(text: token));
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Kode disalin')),
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.copy),
-                        label: const Text('Salin kode'),
+                    // Dark brown success status pill matching Figma 21
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
                       ),
-                    ],
-                    Text(
-                      'Berlaku sampai ${displayWita(voucher['expiresAt'] as String)}',
+                      decoration: BoxDecoration(
+                        color: questBrown,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.check_circle, color: questGold, size: 18),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Voucher berhasil diklaim',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    // Gold-bordered white QR ticket card matching Figma 21
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: questGold, width: 1.6),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x224A2B1A),
+                            blurRadius: 10,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+                      child: Column(
+                        children: [
+                          if (voucher['isDemo'] == true)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 4),
+                              child: SimulationLabel(),
+                            ),
+                          Text(
+                            voucher['title'] as String,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            voucher['merchantName'] as String,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: questMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          if (token != null) ...[
+                            QrImageView(
+                              data: token,
+                              size: 196,
+                              eyeStyle: const QrEyeStyle(
+                                eyeShape: QrEyeShape.square,
+                                color: questBrown,
+                              ),
+                              dataModuleStyle: const QrDataModuleStyle(
+                                dataModuleShape: QrDataModuleShape.square,
+                                color: questBrown,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            SelectableText(
+                              token,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: questMaroon,
+                                letterSpacing: 0.4,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            TextButton.icon(
+                              onPressed: () async {
+                                await Clipboard.setData(
+                                  ClipboardData(text: token),
+                                );
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Kode voucher disalin'),
+                                    ),
+                                  );
+                                }
+                              },
+                              icon: const Icon(Icons.copy, size: 16),
+                              label: const Text('Salin kode'),
+                            ),
+                          ],
+                          Text(
+                            'Berlaku sampai $expiresAt',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: questMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    // Cara pakai card matching Figma 21
+                    QuestCard(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Cara pakai',
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleSmall?.copyWith(fontSize: 14),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            voucher['isDemo'] == true
+                                ? '1. Datang ke merchant simulasi sebelum masa berlaku habis.\n'
+                                      '2. Tunjukkan QR atau kode voucher ke kasir.\n'
+                                      '3. Satu voucher hanya bisa ditukar sekali.'
+                                : '1. Datang ke merchant sebelum masa berlaku habis.\n'
+                                      '2. Tunjukkan QR atau kode voucher ke kasir.\n'
+                                      '3. Satu voucher hanya bisa ditukar sekali.',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: questMuted,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-              if (token != null)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    voucher['isDemo'] == true
-                        ? 'Tunjukkan QR atau kode ke merchant simulasi. Voucher ini hanya bisa ditukar sekali.'
-                        : 'Tunjukkan QR atau kode ke merchant. Voucher ini hanya bisa ditukar sekali.',
-                  ),
-                ),
-            ],
-          ),
+            ),
+            SafeArea(
+              top: false,
+              minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: FilledButton(
+                onPressed: _refresh,
+                child: const Text('Tunjukkan ke Kasir · Cek Status'),
+              ),
+            ),
+          ],
         );
       },
     ),
@@ -522,68 +1260,45 @@ class _VoucherRedeemed extends StatelessWidget {
                   QuestReveal(
                     child: Column(
                       children: [
-                        const QuestArt('voucher-celebration', height: 210),
-                        const SizedBox(height: 12),
-                        const QuestArt('voucher-used', height: 100),
-                        const SizedBox(height: 12),
+                        const QuestArt('voucher-celebration', height: 196),
+                        const SizedBox(height: 10),
+                        const QuestArt('voucher-used', height: 68),
+                        const SizedBox(height: 14),
                         Text(
                           'Voucher berhasil dipakai!',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.headlineSmall,
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 8),
                         const Text(
                           'Terima kasih sudah mendukung usaha lokal Makassar.',
                           style: TextStyle(color: questMuted),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
                         QuestCard(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
-                            vertical: 8,
+                            vertical: 12,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (voucher['isDemo'] == true)
-                                const SimulationLabel(),
-                              for (final (label, value) in [
-                                ('Merchant', voucher['merchantName'] as String),
-                                ('Reward', voucher['title'] as String),
-                                if (redeemedAt != null)
-                                  ('Tanggal', displayWita(redeemedAt)),
-                              ])
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 4,
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        flex: 2,
-                                        child: Text(
-                                          label,
-                                          style: const TextStyle(
-                                            color: questMuted,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        flex: 3,
-                                        child: Text(
-                                          value,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                const Padding(
+                                  padding: EdgeInsets.only(bottom: 8),
+                                  child: SimulationLabel(),
                                 ),
+                              _DetailRow(
+                                'Merchant',
+                                voucher['merchantName'] as String,
+                              ),
+                              const SizedBox(height: 8),
+                              _DetailRow('Reward', voucher['title'] as String),
+                              if (redeemedAt != null) ...[
+                                const SizedBox(height: 8),
+                                _DetailRow('Tanggal', displayWita(redeemedAt)),
+                              ],
                             ],
                           ),
                         ),
